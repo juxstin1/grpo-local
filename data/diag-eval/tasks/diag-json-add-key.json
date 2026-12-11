@@ -1,0 +1,32 @@
+{
+ "name": "diag-json-add-key",
+ "prompt": "add a timeout setting of 30 to config.json",
+ "files": {
+  "config.json": "{\n  \"host\": \"127.0.0.1\",\n  \"port\": 8080,\n  \"retries\": {\"max\": 3, \"backoff\": 1.5}\n}\n"
+ },
+ "check": {
+  "unchanged": [],
+  "run": [
+   {
+    "cmd": [
+     "python",
+     "-m",
+     "pytest",
+     "-q",
+     "-p",
+     "no:cacheprovider",
+     "_hidden_test_grader.py"
+    ],
+    "hidden": {
+     "_hidden_test_grader.py": "import json\ndef test_config():\n    c = json.load(open(\"config.json\", encoding=\"utf-8\"))\n    assert c[\"timeout\"] == 30\n    assert c[\"host\"] == \"127.0.0.1\" and c[\"port\"] == 8080\n    assert c[\"retries\"] == {\"max\": 3, \"backoff\": 1.5}\n"
+    }
+   }
+  ]
+ },
+ "source": {
+  "spec": "31 diag-eval",
+  "split": "tasks",
+  "canary": false,
+  "what": "JSON edit that must stay valid"
+ }
+}

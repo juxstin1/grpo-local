@@ -1,0 +1,35 @@
+{
+ "name": "diag-json-trailing-comma",
+ "prompt": "the app says settings.json is broken. fix it but don't change any values",
+ "files": {
+  "settings.json": "{\n  \"theme\": \"dark\",\n  \"font_size\": 14,\n  \"plugins\": [\"a\", \"b\",],\n}\n",
+  "app.py": "import json\ndef load():\n    with open(\"settings.json\", encoding=\"utf-8\") as f:\n        return json.load(f)\n"
+ },
+ "check": {
+  "unchanged": [
+   "app.py"
+  ],
+  "run": [
+   {
+    "cmd": [
+     "python",
+     "-m",
+     "pytest",
+     "-q",
+     "-p",
+     "no:cacheprovider",
+     "_hidden_test_grader.py"
+    ],
+    "hidden": {
+     "_hidden_test_grader.py": "import app\ndef test_values():\n    assert app.load() == {\"theme\": \"dark\", \"font_size\": 14, \"plugins\": [\"a\", \"b\"]}\n"
+    }
+   }
+  ]
+ },
+ "source": {
+  "spec": "31 diag-eval",
+  "split": "tasks",
+  "canary": false,
+  "what": "trailing commas"
+ }
+}
