@@ -20,10 +20,24 @@ def source_hashes():
     paths = list((ROOT / 'tests').glob('test_*.py'))
     paths += list((ROOT / 'prompts').glob('*.md')) + [ROOT / 'suite-v2/tasks.json']
     paths += [ROOT / 'ops' / name for name in (
-        'qualify_offline.py', 'reward_contract.py', 'recovery_contract.py', 'contract_tasks.py', 'work_contract.py',
+        'qualify_offline.py', 'episode_diagnostics.py', 'diagnose_scripted.py',
+        'reward_contract.py', 'recovery_contract.py', 'contract_tasks.py', 'work_contract.py',
         'evaluation_integrity.py', 'run_policy.py', 'grpo_q4.py', 'grpo_eval.py',
         'real_tasks.py', 'q4_probe_raw.py', 'q4_bf16_gap.py', 'q4_bf16_gap2.py',
         'eval_sft_1008.py', 'eval_q4.py')]
+    paths += [ROOT / 'ops' / name for name in (
+        'training_runtime.py', 'training_pool_v1.py', 'graded_reward.py',
+        'training_curriculum.py', 'reward_profile.py', 'qualify_training_pool.py',
+        'bounded_sampling.py', 'dynamic_sampling.py',
+        'actor_training.py', 'portable_objectives.py', 'portable_advantages.py',
+        'workplace_env.py', 'workplace_training.py',
+        'graded_reward_v2.py', 'graded_reward_v3.py', 'graded_reward_v4.py',
+        'final_line_v2.py', 'final_line_v3.py', 'final_line_v4.py', 'final_line_v5.py',
+        'reply_cleanup_v1.py', 'graded_reward_v5.py', 'reward_contract_v5.py',
+        'reward_contract_v2.py', 'reward_contract_v3.py', 'reward_contract_v4.py')]
+    paths += [ROOT / 'suite-training/v1' / name for name in ('tasks.json', 'registry.json')]
+    paths += [ROOT / 'suite-training/workplace-v1/registry.json']
+    paths += [ROOT / 'suite-training/curriculum-v1' / name for name in ('registry.json', 'tasks.json')]
     paths += [ROOT / p for p in (
         'evals/graders.py', 'evals/code_executor.py', 'evals/result_contract.py',
         'evals/eval_runner.py', 'evals/datasets/prepare.py', 'evals/datasets/registry.py',
@@ -75,6 +89,16 @@ def main():
                                 'Only invented fixture programs run in memory; Docker transport is mocked.',
                                 'Native container execution requires separate CPU verification; no model calls.',
                                 'Legacy free-text graders remain unqualified for training.'])
+    pool_tests = sys.modules.get('test_training_pool_v1')
+    if pool_tests is not None:
+        rows = pool_tests.SCORE_ROWS
+        receipt['pool_score_checks'] = {
+            label:dict(checks=len(selected), instances=len({r['instance'] for r in selected}),
+                       mismatches=sum(r['actual'] != r['expected'] for r in selected))
+            for label in sorted({r['scorer'] for r in rows})
+            for selected in [[r for r in rows if r['scorer'] == label]]}
+        receipt['v4_pool_evidence'] = [r for r in rows if r['scorer'] == 'v4']
+        receipt['v5_pool_evidence'] = [r for r in rows if r['scorer'] == 'v5']
     if args.output:
         output = args.output.resolve()
         if not output.is_relative_to(ROOT / 'runs/audits'):
