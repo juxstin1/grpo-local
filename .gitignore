@@ -31,3 +31,34 @@ _archive/**/*.tgz
 _archive/
 .planning/
 notebook/.obsidian/
+
+# Generated SFT weight binaries; retain configs, manifests, READMEs, and logs.
+!/adapters-sft-*/lora-*/
+/adapters-sft-*/**/*.safetensors
+/adapters-sft-*/**/*.gguf
+
+# Isolated repair checkouts; delivered source stays in the normal project paths.
+/.repair-worktrees/
+
+# Third-party clones and local model builds (multi-GB).
+/qwen-code/
+/q4/out/
+/q4/work/
+/q4/tools/
+
+# Bulky derived data: dataset pools and upstream parquet snapshots.
+/evals/data/registry-*/pools/
+/swe-gym-bridge/source/*.parquet
+
+# Private: real Bionic conversations, folder snapshots and probe outputs.
+/data/bionic-real/chats/
+/data/bionic-real/drafts/
+/data/bionic-real/probe/
+/data/bionic-real/tasks/
+/data/bionic-real/tasks-dropped/
+
+# Sealed diagnostic holdout: keep out of the public repo.
+/data/diag-eval/sealed/
+
+# Verbatim copies of third-party papers and READMEs used as research sources.
+/research/**/src-*
