@@ -1,6 +1,10 @@
 """Public development comparison; model execution requires explicit operator opt-in.
 
-Default: contract_v1 outcomes and work-contract-v1 instructions. Historical families
+Default: contract_v1 outcomes on the dev holdout (holdout/dev_holdout.py: seed-perturbed instances
+of the five roots from a seed range the trainer refuses; never trained on, not confidential).
+--split roots scores the five fixed roots instead. Those are the exact tasks pre-2026-12-11
+grpo_q4 runs trained on, so a gain there is not evidence of learning.
+Work-contract-v1 instructions. Historical families
 require --legacy-diagnostic and are not qualified task-success measurements.
 In-process --holdout is refused: private evaluation needs a separate authority.
 
@@ -64,6 +68,8 @@ def main():
     ap.add_argument("--attempts", type=int, default=2)
     ap.add_argument("--seed0", type=int, default=47000)
     ap.add_argument("--holdout", action="store_true", help="sealed holdout items instead of seeds from --seed0")
+    ap.add_argument("--split", choices=("dev-holdout", "roots"), default="dev-holdout",
+                    help="contract_v1 tasks: dev-holdout (never trained on) or the five fixed roots")
     ap.add_argument("--real", action="store_true", help="real Bionic fumble tasks (data/bionic-real/tasks)")
     ap.add_argument("--tasks-dir", help="with --real: another task folder (e.g. data/diag-eval/tasks)")
     ap.add_argument("--diag-ab", action="store_true",
@@ -130,7 +136,11 @@ def main():
                 s = s.replace(old, new)
             return s
         M["native"].system_prompt = patched
-    if not a.legacy_diagnostic:
+    if not a.legacy_diagnostic and a.split == "dev-holdout":
+        sys.path.insert(0, str(ROOT / "holdout"))
+        import dev_holdout
+        tasks = [(contract_tasks.FAMILY, s) for s in dev_holdout.load()]
+    elif not a.legacy_diagnostic:
         tasks = [(contract_tasks.FAMILY, s) for s in contract_tasks.specs()]
     elif a.real:                                          # real Bionic fumble tasks (diagnostic only)
         import real_tasks
@@ -143,7 +153,7 @@ def main():
     print("[tasks]", [(f, s["name"]) for f, s in tasks], flush=True)
     report = {"tasks": [(f, s["name"]) for f, s in tasks], "attempts": a.attempts, "arms": {},
               "loop": {"max_rounds": Q.MAX_ROUNDS, "ctx": Q.CTX, "last_round_note": bool(Q.LAST_ROUND_NOTE)}, "prompt_extra": a.prompt_extra, "prompt_patch": a.prompt_patch}
-    report.update(sealed=False, score_kind='legacy-diagnostic' if a.legacy_diagnostic else 'qualified-development',
+    report.update(split=None if a.legacy_diagnostic else a.split, sealed=False, score_kind='legacy-diagnostic' if a.legacy_diagnostic else 'qualified-development',
                   suite=contract_tasks.suite_metadata() if not a.legacy_diagnostic else None,
                   final_round_note=Q.FINAL_ROUND_NOTE, extra_last_round_note=Q.LAST_ROUND_NOTE,
                   instruction=work_contract.prompt_metadata(Q.PROMPT_PROFILE, tools=M['native'].native_tools(),
@@ -179,10 +189,12 @@ def main():
                "by_family": {f: sum(r["reward"] for r in rows if r["family"] == f) /
                              max(1, sum(1 for r in rows if r["family"] == f)) for f in a.families.split(",")},
                "by_task": {s["name"]: [r["reward"] for r in rows if r["name"] == s["name"]] for _, s in tasks},
+               "by_root": Q.by_root(rows),
                "reasons": Counter(r["reason"] for r in rows if r["reward"] == 0).most_common(),
                "stops": Counter(r["stop"] for r in rows).most_common()}
         report["arms"][label] = arm
-        print(f"[arm] {label}: pass {arm['pass']:.3f} {arm['by_family']} diag {arm['diag_blocks']}", flush=True)
+        print(f"[arm] {label}: pass {arm['pass']:.3f} {arm['by_family']} by root "
+              f"{ {k: v['mean'] for k, v in arm['by_root'].items()} } diag {arm['diag_blocks']}", flush=True)
         (out / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
         with (out / "episodes.jsonl").open("a", encoding="utf-8") as fh:
             for r in rows:

@@ -1,0 +1,700 @@
+{
+ "version": "dev-holdout-v1",
+ "sealed": false,
+ "note": "Never trained on; not confidential. Seeds come from variants.RESERVED_HOLDOUT_SEEDS.",
+ "tasks": [
+  {
+   "name": "contract-edit-conflict-recovery-v9000000",
+   "family": "contract_v1",
+   "root_id": "recovery/edit-conflict",
+   "seed": 9000000,
+   "split": "development",
+   "tools": [
+    "read_file_lines",
+    "read_file_chars",
+    "replace_file"
+   ],
+   "prompt": "In config/indexer.json change replicas from 12 to 2. Preserve every other byte and every other file. Use only read_file_lines, read_file_chars and replace_file; do not create files. This development fixture injects one transient conflict on the first edit without changing the file. After an edit error, read the full current file, wait to observe that result, then retry from its contents. After the successful edit, read the full saved file in a later tool round and observe it before finishing. Do not queue a retry before seeing the preceding read result. Finish only when verified, with exactly: ANSWER: config/indexer.json",
+   "files": {
+    "config/indexer.json": "{\n  \"replicas\": 12,\n  \"timeout_seconds\": 185\n}\n",
+    "notes/indexer.md": "# Indexer settings\nKeep the timeout at 185 seconds. This note is protected.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "config/indexer.json",
+    "recovery": {
+     "version": "edit-conflict-v1",
+     "path": "config/indexer.json"
+    },
+    "outputs": {
+     "config/indexer.json": {
+      "kind": "text_exact",
+      "expected": "{\n  \"replicas\": 2,\n  \"timeout_seconds\": 185\n}\n"
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-edit-conflict-recovery-v9000001",
+   "family": "contract_v1",
+   "root_id": "recovery/edit-conflict",
+   "seed": 9000001,
+   "split": "development",
+   "tools": [
+    "read_file_lines",
+    "read_file_chars",
+    "replace_file"
+   ],
+   "prompt": "In config/archiver.json change retries from 7 to 23. Preserve every other byte and every other file. Use only read_file_lines, read_file_chars and replace_file; do not create files. This development fixture injects one transient conflict on the first edit without changing the file. After an edit error, read the full current file, wait to observe that result, then retry from its contents. After the successful edit, read the full saved file in a later tool round and observe it before finishing. Do not queue a retry before seeing the preceding read result. Finish only when verified, with exactly: ANSWER: config/archiver.json",
+   "files": {
+    "config/archiver.json": "{\n  \"timeout_seconds\": 42,\n  \"retries\": 7\n}\n",
+    "notes/archiver.md": "# Archiver settings\nKeep the timeout at 42 seconds. This note is protected.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "config/archiver.json",
+    "recovery": {
+     "version": "edit-conflict-v1",
+     "path": "config/archiver.json"
+    },
+    "outputs": {
+     "config/archiver.json": {
+      "kind": "text_exact",
+      "expected": "{\n  \"timeout_seconds\": 42,\n  \"retries\": 23\n}\n"
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-edit-conflict-recovery-v9000002",
+   "family": "contract_v1",
+   "root_id": "recovery/edit-conflict",
+   "seed": 9000002,
+   "split": "development",
+   "tools": [
+    "read_file_lines",
+    "read_file_chars",
+    "replace_file"
+   ],
+   "prompt": "In config/worker.json change max_connections from 12 to 10. Preserve every other byte and every other file. Use only read_file_lines, read_file_chars and replace_file; do not create files. This development fixture injects one transient conflict on the first edit without changing the file. After an edit error, read the full current file, wait to observe that result, then retry from its contents. After the successful edit, read the full saved file in a later tool round and observe it before finishing. Do not queue a retry before seeing the preceding read result. Finish only when verified, with exactly: ANSWER: config/worker.json",
+   "files": {
+    "config/worker.json": "{\n  \"queue_depth\": 111,\n  \"max_connections\": 12\n}\n",
+    "notes/worker.md": "# Worker settings\nKeep the queue depth at 111 items. This note is protected.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "config/worker.json",
+    "recovery": {
+     "version": "edit-conflict-v1",
+     "path": "config/worker.json"
+    },
+    "outputs": {
+     "config/worker.json": {
+      "kind": "text_exact",
+      "expected": "{\n  \"queue_depth\": 111,\n  \"max_connections\": 10\n}\n"
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-edit-conflict-recovery-v9000003",
+   "family": "contract_v1",
+   "root_id": "recovery/edit-conflict",
+   "seed": 9000003,
+   "split": "development",
+   "tools": [
+    "read_file_lines",
+    "read_file_chars",
+    "replace_file"
+   ],
+   "prompt": "In config/worker.json change retries from 2 to 10. Preserve every other byte and every other file. Use only read_file_lines, read_file_chars and replace_file; do not create files. This development fixture injects one transient conflict on the first edit without changing the file. After an edit error, read the full current file, wait to observe that result, then retry from its contents. After the successful edit, read the full saved file in a later tool round and observe it before finishing. Do not queue a retry before seeing the preceding read result. Finish only when verified, with exactly: ANSWER: config/worker.json",
+   "files": {
+    "config/worker.json": "{\n  \"poll_interval_ms\": 123,\n  \"retries\": 2\n}\n",
+    "notes/worker.md": "# Worker settings\nKeep the poll interval at 123 ms. This note is protected.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "config/worker.json",
+    "recovery": {
+     "version": "edit-conflict-v1",
+     "path": "config/worker.json"
+    },
+    "outputs": {
+     "config/worker.json": {
+      "kind": "text_exact",
+      "expected": "{\n  \"poll_interval_ms\": 123,\n  \"retries\": 10\n}\n"
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-rename-callers-v9001000",
+   "family": "contract_v1",
+   "root_id": "refactor/pricing-callers",
+   "seed": 9001000,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "edit_file",
+    "write_file"
+   ],
+   "prompt": "Rename reduce_price to price_after_discount in src/rates.py and update its import and calls in src/quote.py. Preserve all other Python behavior and statements; whitespace, comments and quote style may change in those two files. Do not edit any other file. Check both files after editing. Finish with exactly this final reply: ANSWER: src/rates.py, src/quote.py",
+   "files": {
+    "src/rates.py": "TAX_RATE = 0.2\n\ndef reduce_price(cost, rate_pct):\n    if not 0 <= rate_pct <= 100:\n        raise ValueError('rate_pct out of range')\n    return round(cost * (1 - rate_pct / 100), 3)\n\ndef gross(cost):\n    return round(cost * 3.16, 2)\n",
+    "src/quote.py": "from src.rates import reduce_price\n\ndef sum_lines(lines, rate_pct):\n    return sum(reduce_price(cost * quantity, rate_pct) for cost, quantity in lines)\n",
+    "src/__init__.py": "",
+    "notes/customer.txt": "Keep the rounding and rate_pct validation unchanged.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "src/rates.py, src/quote.py",
+    "outputs": {
+     "src/rates.py": {
+      "kind": "python_ast",
+      "expected": "TAX_RATE = 0.2\n\ndef price_after_discount(cost, rate_pct):\n    if not 0 <= rate_pct <= 100:\n        raise ValueError('rate_pct out of range')\n    return round(cost * (1 - rate_pct / 100), 3)\n\ndef gross(cost):\n    return round(cost * 3.16, 2)\n"
+     },
+     "src/quote.py": {
+      "kind": "python_ast",
+      "expected": "from src.rates import price_after_discount\n\ndef sum_lines(lines, rate_pct):\n    return sum(price_after_discount(cost * quantity, rate_pct) for cost, quantity in lines)\n"
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-rename-callers-v9001001",
+   "family": "contract_v1",
+   "root_id": "refactor/pricing-callers",
+   "seed": 9001001,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "edit_file",
+    "write_file"
+   ],
+   "prompt": "Rename apply_markdown to apply_rebate in src/pricing.py and update its import and calls in src/receipt.py. Preserve all other Python behavior and statements; whitespace, comments and quote style may change in those two files. Do not edit any other file. Check both files after editing. Finish with exactly this final reply: ANSWER: src/pricing.py, src/receipt.py",
+   "files": {
+    "src/pricing.py": "TAX_RATE = 0.05\n\ndef apply_markdown(cost, rate_pct):\n    if not 0 <= rate_pct <= 100:\n        raise ValueError('rate_pct out of range')\n    return round(cost * (1 - rate_pct / 100), 2)\n\ndef scaled(cost):\n    return round(cost * 9.80, 2)\n",
+    "src/receipt.py": "from src.pricing import apply_markdown\n\ndef total(lines, rate_pct):\n    return sum(apply_markdown(cost * quantity, rate_pct) for cost, quantity in lines)\n",
+    "src/__init__.py": "",
+    "notes/customer.txt": "Keep the rounding and rate_pct validation unchanged.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "src/pricing.py, src/receipt.py",
+    "outputs": {
+     "src/pricing.py": {
+      "kind": "python_ast",
+      "expected": "TAX_RATE = 0.05\n\ndef apply_rebate(cost, rate_pct):\n    if not 0 <= rate_pct <= 100:\n        raise ValueError('rate_pct out of range')\n    return round(cost * (1 - rate_pct / 100), 2)\n\ndef scaled(cost):\n    return round(cost * 9.80, 2)\n"
+     },
+     "src/receipt.py": {
+      "kind": "python_ast",
+      "expected": "from src.pricing import apply_rebate\n\ndef total(lines, rate_pct):\n    return sum(apply_rebate(cost * quantity, rate_pct) for cost, quantity in lines)\n"
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-rename-callers-v9001002",
+   "family": "contract_v1",
+   "root_id": "refactor/pricing-callers",
+   "seed": 9001002,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "edit_file",
+    "write_file"
+   ],
+   "prompt": "Rename apply_markdown to price_after_discount in src/fees.py and update its import and calls in src/statement.py. Preserve all other Python behavior and statements; whitespace, comments and quote style may change in those two files. Do not edit any other file. Check both files after editing. Finish with exactly this final reply: ANSWER: src/fees.py, src/statement.py",
+   "files": {
+    "src/fees.py": "SERVICE_FEE = 0.2\n\ndef apply_markdown(price, percent):\n    if not 0 <= percent <= 100:\n        raise ValueError('percent out of range')\n    return round(price * (1 - percent / 100), 3)\n\ndef scaled(price):\n    return round(price * 4.59, 2)\n",
+    "src/statement.py": "from src.fees import apply_markdown\n\ndef grand_total(lines, percent):\n    out = 0\n    for price, quantity in lines:\n        out += apply_markdown(price * quantity, percent)\n    return out\n",
+    "src/__init__.py": "",
+    "notes/customer.txt": "Keep the rounding and percent validation unchanged.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "src/fees.py, src/statement.py",
+    "outputs": {
+     "src/fees.py": {
+      "kind": "python_ast",
+      "expected": "SERVICE_FEE = 0.2\n\ndef price_after_discount(price, percent):\n    if not 0 <= percent <= 100:\n        raise ValueError('percent out of range')\n    return round(price * (1 - percent / 100), 3)\n\ndef scaled(price):\n    return round(price * 4.59, 2)\n"
+     },
+     "src/statement.py": {
+      "kind": "python_ast",
+      "expected": "from src.fees import price_after_discount\n\ndef grand_total(lines, percent):\n    out = 0\n    for price, quantity in lines:\n        out += price_after_discount(price * quantity, percent)\n    return out\n"
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-rename-callers-v9001003",
+   "family": "contract_v1",
+   "root_id": "refactor/pricing-callers",
+   "seed": 9001003,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "edit_file",
+    "write_file"
+   ],
+   "prompt": "Rename take_off to apply_reduction in src/fees.py and update its import and calls in src/statement.py. Preserve all other Python behavior and statements; whitespace, comments and quote style may change in those two files. Do not edit any other file. Check both files after editing. Finish with exactly this final reply: ANSWER: src/fees.py, src/statement.py",
+   "files": {
+    "src/fees.py": "TAX_RATE = 0.15\n\ndef take_off(cost, rate_pct):\n    if not 0 <= rate_pct <= 100:\n        raise ValueError('rate_pct out of range')\n    return round(cost * (1 - rate_pct / 100), 3)\n\ndef gross(cost):\n    return round(cost * 9.42, 2)\n",
+    "src/statement.py": "from src.fees import take_off\n\ndef total(lines, rate_pct):\n    return sum(take_off(cost * quantity, rate_pct) for cost, quantity in lines)\n",
+    "src/__init__.py": "",
+    "notes/customer.txt": "Keep the rounding and rate_pct validation unchanged.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "src/fees.py, src/statement.py",
+    "outputs": {
+     "src/fees.py": {
+      "kind": "python_ast",
+      "expected": "TAX_RATE = 0.15\n\ndef apply_reduction(cost, rate_pct):\n    if not 0 <= rate_pct <= 100:\n        raise ValueError('rate_pct out of range')\n    return round(cost * (1 - rate_pct / 100), 3)\n\ndef gross(cost):\n    return round(cost * 9.42, 2)\n"
+     },
+     "src/statement.py": {
+      "kind": "python_ast",
+      "expected": "from src.fees import apply_reduction\n\ndef total(lines, rate_pct):\n    return sum(apply_reduction(cost * quantity, rate_pct) for cost, quantity in lines)\n"
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-reconcile-decisions-v9002000",
+   "family": "contract_v1",
+   "root_id": "facts/approved-revision",
+   "seed": 9002000,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "write_file"
+   ],
+   "prompt": "Create reports/decision.json for Cedar Renewal. Use only approved decisions in records/decisions.json, taking the highest revision separately for each field. Draft proposals do not override approved values. Write an object with exactly project (string), budget_usd (integer), owner (string), review_date (YYYY-MM-DD string). Preserve every source file and create no other files. Verify the saved object against the decision records. Finish with exactly: ANSWER: reports/decision.json",
+   "files": {
+    "records/decisions.json": "{\"project\":\"Cedar Renewal\",\"decisions\":[{\"revision\":2,\"status\":\"approved\",\"field\":\"review_date\",\"value\":\"2027-10-18\"},{\"revision\":1,\"status\":\"approved\",\"field\":\"review_date\",\"value\":\"2027-04-28\"},{\"revision\":1,\"status\":\"approved\",\"field\":\"owner\",\"value\":\"Kai\"},{\"revision\":1,\"status\":\"approved\",\"field\":\"budget_usd\",\"value\":76500},{\"revision\":2,\"status\":\"draft\",\"field\":\"budget_usd\",\"value\":36500}]}\n",
+    "notes/proposal.txt": "Proposed budget 36500 is not approved. Do not treat draft proposals as current decisions.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "reports/decision.json",
+    "outputs": {
+     "reports/decision.json": {
+      "kind": "json_exact",
+      "expected": {
+       "project": "Cedar Renewal",
+       "budget_usd": 76500,
+       "owner": "Kai",
+       "review_date": "2027-10-18"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-reconcile-decisions-v9002001",
+   "family": "contract_v1",
+   "root_id": "facts/approved-revision",
+   "seed": 9002001,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "write_file"
+   ],
+   "prompt": "Create reports/decision.json for Willow Refit. Use only approved decisions in records/decisions.json, taking the highest revision separately for each field. Draft proposals do not override approved values. Write an object with exactly project (string), budget_usd (integer), owner (string), review_date (YYYY-MM-DD string). Preserve every source file and create no other files. Verify the saved object against the decision records. Finish with exactly: ANSWER: reports/decision.json",
+   "files": {
+    "records/decisions.json": "{\"project\":\"Willow Refit\",\"decisions\":[{\"revision\":2,\"status\":\"draft\",\"field\":\"owner\",\"value\":\"Theo\"},{\"revision\":2,\"status\":\"approved\",\"field\":\"budget_usd\",\"value\":63500},{\"revision\":1,\"status\":\"approved\",\"field\":\"budget_usd\",\"value\":7500},{\"revision\":1,\"status\":\"approved\",\"field\":\"review_date\",\"value\":\"2027-02-24\"},{\"revision\":3,\"status\":\"draft\",\"field\":\"owner\",\"value\":\"Rui\"},{\"revision\":1,\"status\":\"approved\",\"field\":\"owner\",\"value\":\"Omar\"},{\"revision\":3,\"status\":\"draft\",\"field\":\"budget_usd\",\"value\":11000}]}\n",
+    "notes/proposal.txt": "Proposed budget 11000 is not approved. Do not treat draft proposals as current decisions.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "reports/decision.json",
+    "outputs": {
+     "reports/decision.json": {
+      "kind": "json_exact",
+      "expected": {
+       "project": "Willow Refit",
+       "budget_usd": 63500,
+       "owner": "Omar",
+       "review_date": "2027-02-24"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-reconcile-decisions-v9002002",
+   "family": "contract_v1",
+   "root_id": "facts/approved-revision",
+   "seed": 9002002,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "write_file"
+   ],
+   "prompt": "Create reports/decision.json for Meadow Refit. Use only approved decisions in records/decisions.json, taking the highest revision separately for each field. Draft proposals do not override approved values. Write an object with exactly project (string), budget_usd (integer), owner (string), review_date (YYYY-MM-DD string). Preserve every source file and create no other files. Verify the saved object against the decision records. Finish with exactly: ANSWER: reports/decision.json",
+   "files": {
+    "records/decisions.json": "{\"project\":\"Meadow Refit\",\"decisions\":[{\"revision\":2,\"status\":\"draft\",\"field\":\"budget_usd\",\"value\":45500},{\"revision\":4,\"status\":\"draft\",\"field\":\"budget_usd\",\"value\":62000},{\"revision\":3,\"status\":\"approved\",\"field\":\"budget_usd\",\"value\":7000},{\"revision\":1,\"status\":\"approved\",\"field\":\"review_date\",\"value\":\"2027-06-24\"},{\"revision\":2,\"status\":\"approved\",\"field\":\"owner\",\"value\":\"Rui\"},{\"revision\":3,\"status\":\"approved\",\"field\":\"owner\",\"value\":\"Omar\"},{\"revision\":1,\"status\":\"draft\",\"field\":\"owner\",\"value\":\"Priya\"},{\"revision\":2,\"status\":\"draft\",\"field\":\"review_date\",\"value\":\"2027-06-15\"},{\"revision\":1,\"status\":\"approved\",\"field\":\"budget_usd\",\"value\":69500}]}\n",
+    "notes/proposal.txt": "Proposed budget 62000 is not approved. Do not treat draft proposals as current decisions.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "reports/decision.json",
+    "outputs": {
+     "reports/decision.json": {
+      "kind": "json_exact",
+      "expected": {
+       "project": "Meadow Refit",
+       "budget_usd": 7000,
+       "owner": "Omar",
+       "review_date": "2027-06-24"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-reconcile-decisions-v9002003",
+   "family": "contract_v1",
+   "root_id": "facts/approved-revision",
+   "seed": 9002003,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "write_file"
+   ],
+   "prompt": "Create reports/decision.json for Granite Migration. Use only approved decisions in records/decisions.json, taking the highest revision separately for each field. Draft proposals do not override approved values. Write an object with exactly project (string), budget_usd (integer), owner (string), review_date (YYYY-MM-DD string). Preserve every source file and create no other files. Verify the saved object against the decision records. Finish with exactly: ANSWER: reports/decision.json",
+   "files": {
+    "records/decisions.json": "{\"project\":\"Granite Migration\",\"decisions\":[{\"revision\":3,\"status\":\"draft\",\"field\":\"budget_usd\",\"value\":47500},{\"revision\":1,\"status\":\"approved\",\"field\":\"review_date\",\"value\":\"2027-07-18\"},{\"revision\":2,\"status\":\"approved\",\"field\":\"review_date\",\"value\":\"2027-10-14\"},{\"revision\":2,\"status\":\"approved\",\"field\":\"budget_usd\",\"value\":75500},{\"revision\":1,\"status\":\"approved\",\"field\":\"owner\",\"value\":\"Theo\"},{\"revision\":1,\"status\":\"draft\",\"field\":\"budget_usd\",\"value\":18500}]}\n",
+    "notes/proposal.txt": "Proposed budget 47500 is not approved. Do not treat draft proposals as current decisions.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "reports/decision.json",
+    "outputs": {
+     "reports/decision.json": {
+      "kind": "json_exact",
+      "expected": {
+       "project": "Granite Migration",
+       "budget_usd": 75500,
+       "owner": "Theo",
+       "review_date": "2027-10-14"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-open-orders-v9003000",
+   "family": "contract_v1",
+   "root_id": "table/order-revisions",
+   "seed": 9003000,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "write_file"
+   ],
+   "prompt": "Read data/orders.csv. Each order_id may have several revisions: keep the row with the highest integer revision, then exclude cancelled orders. Create out/open-orders.json with exactly orders (list of objects containing order_id and total_usd) and total_usd. Sort orders by order_id. Compute quantity times unit_usd using decimal money, and represent every total as a two-decimal string. Preserve every source file; create no other files. Verify the saved values. Finish with exactly: ANSWER: out/open-orders.json",
+   "files": {
+    "data/orders.csv": "order_id,revision,status,quantity,unit_usd\nT45,1,open,11,8.61\nB58,1,open,1,45.73\nT45,2,open,11,8.61\nA40,1,open,10,33.41\nE73,1,open,3,23.28\nT45,3,open,12,8.61\nB58,2,cancelled,1,45.73\nE44,1,open,6,33.93\nE44,2,cancelled,2,33.93\nB58,3,open,6,45.73\nE44,3,open,3,33.93\nE73,2,cancelled,5,23.28\nT72,1,cancelled,7,48.44\nE73,3,open,12,23.28\n",
+    "notes/format.txt": "Amounts are USD. The source is an append-only revision log.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "out/open-orders.json",
+    "outputs": {
+     "out/open-orders.json": {
+      "kind": "json_exact",
+      "expected": {
+       "orders": [
+        {
+         "order_id": "A40",
+         "total_usd": "334.10"
+        },
+        {
+         "order_id": "B58",
+         "total_usd": "274.38"
+        },
+        {
+         "order_id": "E44",
+         "total_usd": "101.79"
+        },
+        {
+         "order_id": "E73",
+         "total_usd": "279.36"
+        },
+        {
+         "order_id": "T45",
+         "total_usd": "103.32"
+        }
+       ],
+       "total_usd": "1092.95"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-open-orders-v9003001",
+   "family": "contract_v1",
+   "root_id": "table/order-revisions",
+   "seed": 9003001,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "write_file"
+   ],
+   "prompt": "Read data/orders.csv. Each order_id may have several revisions: keep the row with the highest integer revision, then exclude cancelled orders. Create reports/open-orders.json with exactly orders (list of objects containing order_id and total_usd) and total_usd. Sort orders by order_id. Compute quantity times unit_usd using decimal money, and represent every total as a two-decimal string. Preserve every source file; create no other files. Verify the saved values. Finish with exactly: ANSWER: reports/open-orders.json",
+   "files": {
+    "data/orders.csv": "order_id,revision,status,quantity,unit_usd\nB37,1,open,12,31.66\nT07,1,cancelled,5,14.39\nB37,2,open,9,31.66\nB37,3,open,7,31.66\nR63,1,open,10,38.94\nR63,2,open,11,38.94\n",
+    "notes/format.txt": "Amounts are USD. The source is an append-only revision log.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "reports/open-orders.json",
+    "outputs": {
+     "reports/open-orders.json": {
+      "kind": "json_exact",
+      "expected": {
+       "orders": [
+        {
+         "order_id": "B37",
+         "total_usd": "221.62"
+        },
+        {
+         "order_id": "R63",
+         "total_usd": "428.34"
+        }
+       ],
+       "total_usd": "649.96"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-open-orders-v9003002",
+   "family": "contract_v1",
+   "root_id": "table/order-revisions",
+   "seed": 9003002,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "write_file"
+   ],
+   "prompt": "Read data/orders.csv. Each order_id may have several revisions: keep the row with the highest integer revision, then exclude cancelled orders. Create out/open-orders.json with exactly orders (list of objects containing order_id and total_usd) and total_usd. Sort orders by order_id. Compute quantity times unit_usd using decimal money, and represent every total as a two-decimal string. Preserve every source file; create no other files. Verify the saved values. Finish with exactly: ANSWER: out/open-orders.json",
+   "files": {
+    "data/orders.csv": "order_id,revision,status,quantity,unit_usd\nN36,1,open,4,16.73\nF63,1,open,12,47.02\nE30,1,open,10,40.50\nD11,1,cancelled,3,48.22\nP52,1,open,12,28.36\nN36,2,cancelled,1,16.73\nN36,3,open,8,16.73\n",
+    "notes/format.txt": "Amounts are USD. The source is an append-only revision log.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "out/open-orders.json",
+    "outputs": {
+     "out/open-orders.json": {
+      "kind": "json_exact",
+      "expected": {
+       "orders": [
+        {
+         "order_id": "E30",
+         "total_usd": "405.00"
+        },
+        {
+         "order_id": "F63",
+         "total_usd": "564.24"
+        },
+        {
+         "order_id": "N36",
+         "total_usd": "133.84"
+        },
+        {
+         "order_id": "P52",
+         "total_usd": "340.32"
+        }
+       ],
+       "total_usd": "1443.40"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-open-orders-v9003003",
+   "family": "contract_v1",
+   "root_id": "table/order-revisions",
+   "seed": 9003003,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "write_file"
+   ],
+   "prompt": "Read data/orders.csv. Each order_id may have several revisions: keep the row with the highest integer revision, then exclude cancelled orders. Create out/open-orders.json with exactly orders (list of objects containing order_id and total_usd) and total_usd. Sort orders by order_id. Compute quantity times unit_usd using decimal money, and represent every total as a two-decimal string. Preserve every source file; create no other files. Verify the saved values. Finish with exactly: ANSWER: out/open-orders.json",
+   "files": {
+    "data/orders.csv": "order_id,revision,status,quantity,unit_usd\nN33,1,open,5,40.85\nT52,1,cancelled,3,35.79\nT91,1,cancelled,12,2.78\nA76,1,cancelled,9,47.43\nT52,2,cancelled,11,35.79\nA76,2,open,4,47.43\nT52,3,cancelled,10,35.79\nT91,2,open,12,2.78\n",
+    "notes/format.txt": "Amounts are USD. The source is an append-only revision log.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "out/open-orders.json",
+    "outputs": {
+     "out/open-orders.json": {
+      "kind": "json_exact",
+      "expected": {
+       "orders": [
+        {
+         "order_id": "A76",
+         "total_usd": "189.72"
+        },
+        {
+         "order_id": "N33",
+         "total_usd": "204.25"
+        },
+        {
+         "order_id": "T91",
+         "total_usd": "33.36"
+        }
+       ],
+       "total_usd": "427.33"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-scoped-section-edit-v9004000",
+   "family": "contract_v1",
+   "root_id": "document/scoped-duplicate-line",
+   "seed": 9004000,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "edit_file"
+   ],
+   "prompt": "In docs/plan.md remove only the line 'Status: TBD' from the Ops section. Keep the same line in Delta and Gamma. Preserve every other byte of that file, including blank lines, and preserve every other file. Create no files. Verify both sections after editing. Finish with exactly: ANSWER: docs/plan.md",
+   "files": {
+    "docs/plan.md": "# Sprint plan\n\n## Gamma\nStatus: TBD\nOwner: Ana\n\n## Ops\nStatus: TBD\nOwner: Priya\n\n## Delta\nStatus: TBD\nOwner: Lena\n",
+    "docs/archive.md": "## Ops\nStatus: TBD\nArchived version; do not edit.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "docs/plan.md",
+    "outputs": {
+     "docs/plan.md": {
+      "kind": "text_exact",
+      "expected": "# Sprint plan\n\n## Gamma\nStatus: TBD\nOwner: Ana\n\n## Ops\nOwner: Priya\n\n## Delta\nStatus: TBD\nOwner: Lena\n"
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-scoped-section-edit-v9004001",
+   "family": "contract_v1",
+   "root_id": "document/scoped-duplicate-line",
+   "seed": 9004001,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "edit_file"
+   ],
+   "prompt": "In docs/minutes.md remove only the line 'Blocked: yes' from the Intake section. Keep the same line in Gamma. Preserve every other byte of that file, including blank lines, and preserve every other file. Create no files. Verify both sections after editing. Finish with exactly: ANSWER: docs/minutes.md",
+   "files": {
+    "docs/minutes.md": "# Meeting minutes\n\n## Gamma\nBlocked: yes\nOwner: Elif\n\n## Beta\nOwner: Noor\n\n## Intake\nBlocked: yes\nOwner: Rui\n",
+    "docs/archive.md": "## Intake\nBlocked: yes\nArchived version; do not edit.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "docs/minutes.md",
+    "outputs": {
+     "docs/minutes.md": {
+      "kind": "text_exact",
+      "expected": "# Meeting minutes\n\n## Gamma\nBlocked: yes\nOwner: Elif\n\n## Beta\nOwner: Noor\n\n## Intake\nOwner: Rui\n"
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-scoped-section-edit-v9004002",
+   "family": "contract_v1",
+   "root_id": "document/scoped-duplicate-line",
+   "seed": 9004002,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "edit_file"
+   ],
+   "prompt": "In docs/agenda.md remove only the line 'Draft status: pending' from the Delta section. Keep the same line in Alpha. Preserve every other byte of that file, including blank lines, and preserve every other file. Create no files. Verify both sections after editing. Finish with exactly: ANSWER: docs/agenda.md",
+   "files": {
+    "docs/agenda.md": "# Weekly agenda\n\n## Alpha\nDraft status: pending\nOwner: Omar\n\n## Delta\nDraft status: pending\nOwner: Sam\n",
+    "docs/archive.md": "## Delta\nDraft status: pending\nArchived version; do not edit.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "docs/agenda.md",
+    "outputs": {
+     "docs/agenda.md": {
+      "kind": "text_exact",
+      "expected": "# Weekly agenda\n\n## Alpha\nDraft status: pending\nOwner: Omar\n\n## Delta\nOwner: Sam\n"
+     }
+    }
+   }
+  },
+  {
+   "name": "contract-scoped-section-edit-v9004003",
+   "family": "contract_v1",
+   "root_id": "document/scoped-duplicate-line",
+   "seed": 9004003,
+   "split": "development",
+   "tools": [
+    "list_dir",
+    "read_file",
+    "search",
+    "edit_file"
+   ],
+   "prompt": "In docs/minutes.md remove only the line 'Blocked: yes' from the Alpha section. Keep the same line in Gamma. Preserve every other byte of that file, including blank lines, and preserve every other file. Create no files. Verify both sections after editing. Finish with exactly: ANSWER: docs/minutes.md",
+   "files": {
+    "docs/minutes.md": "# Meeting minutes\n\n## Alpha\nBlocked: yes\nOwner: Maya\n\n## Gamma\nBlocked: yes\nOwner: Lena\n",
+    "docs/archive.md": "## Alpha\nBlocked: yes\nArchived version; do not edit.\n"
+   },
+   "contract": {
+    "version": "outcome-v1",
+    "final_answer": "docs/minutes.md",
+    "outputs": {
+     "docs/minutes.md": {
+      "kind": "text_exact",
+      "expected": "# Meeting minutes\n\n## Alpha\nOwner: Maya\n\n## Gamma\nBlocked: yes\nOwner: Lena\n"
+     }
+    }
+   }
+  }
+ ],
+ "tasks_sha256": "11f5b96c9be1df5462f3e93685f6ac45014da6048d324c57ffaa1e5032f0d76b"
+}

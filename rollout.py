@@ -21,10 +21,11 @@ truncated; a trajectory whose FINAL turn is truncated is incomplete and earns
 no reward (see tasks.incomplete), and truncation rate is logged per step so a
 wrong budget is visible, not silent.
 
-The correctness core from before is unchanged: because sampler == trainer
-(same weights, no optimizer step until a whole group is sampled and scored),
-the logprobs recomputed at update time are bit-identical to sample-time
-logprobs - there is nothing to log on the rollout. If you move sampling to
+The correctness core from before is unchanged: sampler == trainer (same
+weights, no optimizer step until a whole group is sampled and scored), and
+rl.py scores at the same temperature the sampler used (top_p is 1.0), so the
+logprobs recomputed at update time are the sampling distribution's - there is
+nothing to log on the rollout. If you move sampling to
 an external engine (Llamacpp/ExLlama), THIS seam is where per-token logprobs
 must be captured and stored instead.
 """

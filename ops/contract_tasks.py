@@ -5,6 +5,7 @@ import json
 import hashlib
 from pathlib import Path
 import reward_contract as R
+import variants
 
 FAMILY = 'contract_v1'
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def suite_metadata():
     paths = [ROOT / 'suite-v2/tasks.json', Path(__file__), ROOT / 'ops/reward_contract.py',
-             ROOT / 'ops/recovery_contract.py', ROOT / 'ops/grpo_q4.py']
+             ROOT / 'ops/recovery_contract.py', ROOT / 'ops/grpo_q4.py', ROOT / 'ops/variants.py']
     return {'version': json.loads(paths[0].read_text(encoding='utf-8'))['version'], 'sealed': False,
             'source_sha256': {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}}
 
@@ -38,12 +39,45 @@ def make_task(spec, Task, *, execution=None):
 
 
 class TaskStream:
-    """Explicit finite development roots; repetitions do not create new coverage."""
-    def __init__(self):
+    """Training stream over the development roots, one root per draw in rotation.
+
+    variants=True (training default): each draw is a fresh seed-perturbed instance of its root
+    (ops/variants.py), seed = seed0 + index, so no instance repeats and the run never sees the
+    same answer files twice. Seeds in variants.RESERVED_HOLDOUT_SEEDS are refused: that range
+    belongs to holdout/dev_holdout.py, which training code never reads.
+
+    variants=False replays the five fixed roots (the pre-2026-12-11 behaviour). Repetitions do not
+    create new coverage; use it only to reproduce old runs.
+
+    state()/from_state() carry the position across a resume so task order continues.
+    """
+    def __init__(self, seed0: int = 46000, variants: bool = True):
+        if type(seed0) is not int or seed0 < 0:
+            raise R.InvalidReward('stream seed0 must be a non-negative integer')
         self.tasks = specs()
         self.index = 0
+        self.seed0 = seed0
+        self.variants = variants
 
     def next(self):
-        task = copy.deepcopy(self.tasks[self.index % len(self.tasks)])
+        root = self.tasks[self.index % len(self.tasks)]
+        seed = self.seed0 + self.index
         self.index += 1
-        return FAMILY, task
+        if not self.variants:
+            return FAMILY, copy.deepcopy(root)
+        if seed in variants.RESERVED_HOLDOUT_SEEDS:
+            raise R.InvalidReward('training stream reached the reserved holdout seed range')
+        return FAMILY, variants.make_variant(root['root_id'], seed)
+
+    def state(self) -> dict:
+        return {'index': self.index, 'seed0': self.seed0, 'variants': self.variants}
+
+    @classmethod
+    def from_state(cls, state: dict) -> 'TaskStream':
+        if not isinstance(state, dict) or set(state) != {'index', 'seed0', 'variants'}:
+            raise R.InvalidReward('invalid task stream state')
+        stream = cls(seed0=state['seed0'], variants=state['variants'])
+        if type(state['index']) is not int or state['index'] < 0:
+            raise R.InvalidReward('invalid task stream index')
+        stream.index = state['index']
+        return stream

@@ -27,14 +27,18 @@ class Config:
     total_steps: int = 2             # keep small to smoke-test
     seed: int = 0
 
-    temperature: float = 0.8
-    top_p: float = 0.95
+    temperature: float = 0.8         # rl.py scores logprobs at this same temperature
+    top_p: float = 1.0               # no truncation: a top-p cut can't be expressed in the scored logprob
     max_new_tokens: int = 3072       # per turn; thinking used ~1k on 17*23, 256 truncated everything
     max_seq_tokens: int = 6144       # whole trajectory (prompt+turns+obs); bounds VRAM, see vram.py
     max_turns: int = 6               # tool rounds before we force-stop
     thinking: bool = True            # Qwen3.5 thinking mode; reasoning is never scored
 
     raw_text: bool = False           # True = raw segments; False = Qwen chat template (verified)
+
+    # --- checkpoints ----------------------------------------------------------
+    save_every: int = 10             # adapter + optimizer + RNG every N steps (0 = only at the end)
+    ckpt_dir: str = "checkpoints"
 
     @property
     def torch_dtype(self) -> torch.dtype:

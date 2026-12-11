@@ -110,6 +110,8 @@ def turns_parsed(turns: list[Turn]) -> float:
 
 
 def last_answer(turns: list[Turn]) -> Optional[str]:
+    """Diagnostic only (logs): the last ANSWER line anywhere in the episode.
+    Rewards use final_answer(), which reads the terminal turn only."""
     for t in reversed(turns):
         m = ANSWER_RE.search(t.resp_text)
         if m:
@@ -124,34 +126,61 @@ def incomplete(turns: list[Turn]) -> bool:
     return bool(turns) and turns[-1].truncated
 
 
+def final_answer(turns: list[Turn], done: bool) -> Optional[str]:
+    """The ANSWER of the terminal turn, or None.
+
+    Only a finished episode counts (done, final turn not truncated), and only
+    its last turn: that turn must hold an ANSWER and no tool call. An ANSWER
+    written next to a tool call, or in an earlier turn, is not the answer -
+    otherwise "call any tool and guess in the same breath" scores."""
+    if not done or not turns or incomplete(turns):
+        return None
+    last = turns[-1].resp_text
+    if parse_action(last) is not None:
+        return None
+    m = ANSWER_RE.search(last)
+    return m.group(1).strip().strip(".") if m else None
+
+
+def saw_evidence(turns: list[Turn], evidence: str) -> bool:
+    """A tool observation before the final turn contained the evidence text,
+    i.e. the episode actually looked the answer up instead of guessing.
+
+    MockEnv echoes the argument on a miss ("not found: <arg>"), so an
+    observation only counts when the evidence did not come from the model's
+    own argument - else lookup "gain = 0.7" would "find" its own guess."""
+    for t in turns[:-1]:
+        action = parse_action(t.resp_text)
+        if evidence in t.obs_text and (action is None or evidence not in action[1]):
+            return True
+    return False
+
+
 def normalize(s: str) -> str:
     return s.strip().lower().rstrip(".")
 
 
 def reward_answer(turns: list[Turn], done: bool, ground_truth: str) -> float:
-    """1.0 if the final ANSWER equals ground truth, else 0.0. Never for a
-    truncated final turn."""
-    if incomplete(turns):
-        return 0.0
-    ans = last_answer(turns)
+    """1.0 if the terminal ANSWER equals ground truth, else 0.0. Never for an
+    unfinished or truncated episode. For answers that can't be guessed."""
+    ans = final_answer(turns, done)
     return 1.0 if ans is not None and normalize(ans) == normalize(ground_truth) else 0.0
 
 
-def reward_tool_discipline(turns: list[Turn], done: bool, ground_truth: str) -> float:
-    """Tool-correctness bucket: must use >=1 valid action AND answer right.
+def reward_tool_discipline(turns: list[Turn], done: bool, ground_truth: str, evidence: str) -> float:
+    """For guessable answers: full credit needs the answer to have been SEEN.
 
-    Punishes guessing without a tool: an answer with zero tool calls caps at
-    the format reward but never reaches the full 1.0.
+    1.0  terminal ANSWER correct and an earlier observation contained `evidence`
+    0.5  correct but never observed (a guess, with or without junk tool calls)
+    0.0  wrong, missing, unfinished or truncated
+
+    Previously any parseable tool call counted, so one junk lookup plus a coin
+    flip on "audio or ui" earned 1.0 half the time.
     """
-    if incomplete(turns):
+    ans = final_answer(turns, done)
+    if ans is None or normalize(ans) != normalize(ground_truth):
         return 0.0
-    ans = last_answer(turns)
-    correct = ans is not None and normalize(ans) == normalize(ground_truth)
-    if correct and used_tool(turns):
-        return 1.0
-    if correct and not used_tool(turns):
-        return 0.5
-    return 0.0
+    return 1.0 if saw_evidence(turns, evidence) else 0.5
 
 
 def make_tasks() -> list[Task]:
@@ -182,7 +211,8 @@ def make_tasks() -> list[Task]:
                 "threads (audio or ui). Find where it is read and name the thread.\n"
                 "Report only: audio or ui"
             ),
-            reward_fn=lambda turns, done: reward_tool_discipline(turns, done, "ui"),
+            # grep "pan" -> "ui_thread.cpp:0: ..."; the file name is the evidence
+            reward_fn=lambda turns, done: reward_tool_discipline(turns, done, "ui", evidence="ui_thread.cpp"),
             ground_truth="ui",
         )
 
@@ -194,7 +224,8 @@ def make_tasks() -> list[Task]:
                 "Using the tools, find the value of the config key gain.\n"
                 "Report only the number."
             ),
-            reward_fn=lambda turns, done: reward_tool_discipline(turns, done, g),
+            # lookup gain -> "value of gain = 0.7"
+            reward_fn=lambda turns, done: reward_tool_discipline(turns, done, g, evidence=f"gain = {g}"),
             ground_truth=g,
         )
 

@@ -17,11 +17,13 @@ Growth path (one seam to swap at a time):
 from __future__ import annotations
 
 import argparse
+import dataclasses
+from pathlib import Path
 import random
 import sys
 
 import torch
-from peft import LoraConfig, get_peft_model
+from peft import LoraConfig, PeftModel, get_peft_model
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
 try:  # Qwen3.5 needs transformers >= 5.x (run via .venv); absent on 4.x
@@ -29,6 +31,7 @@ try:  # Qwen3.5 needs transformers >= 5.x (run via .venv); absent on 4.x
 except ImportError:
     Qwen3_5ForConditionalGeneration = None
 
+import ckpt
 import vram
 from config import Config
 from context import encode_prompt
@@ -51,7 +54,7 @@ def _model_class(model_name: str):
     return AutoModelForCausalLM
 
 
-def build_policy_and_ref(cfg: Config):
+def build_policy_and_ref(cfg: Config, resume_adapter: str | None = None):
     """Load base on device, wrap in LoRA. Returns (policy, ref, tokenizer).
 
     ref is None when training LoRA: the reference logprobs come from the same
@@ -75,6 +78,8 @@ def build_policy_and_ref(cfg: Config):
 
     if not cfg.use_lora:
         return base, base, tokenizer  # no KL (ref == policy); full-FT corner case
+    if resume_adapter:  # continue a saved run: same adapter, still trainable
+        return PeftModel.from_pretrained(base, resume_adapter, is_trainable=True), None, tokenizer
 
     lora = LoraConfig(
         r=cfg.lora_r,
@@ -100,16 +105,19 @@ def run_step(policy, ref, tokenizer, env, tasks, cfg) -> tuple[float, list, dict
     parsed = 0
     truncated = 0
     n_traj = 0
+    kl: dict = {}
+    by_task: dict[str, list[float]] = {}
 
     for task in batch:
         policy.eval()  # sampling: KV cache on, checkpointing off
         group = [sample_trajectory(policy, tokenizer, env, task, cfg)
                  for _ in range(cfg.group_size)]
         policy.train()  # loss: checkpointing active (lora_dropout=0, no noise)
-        total_loss += grpo_backward(policy, ref, group, cfg, scale=1.0 / len(batch))
+        total_loss += grpo_backward(policy, ref, group, cfg, scale=1.0 / len(batch), stats=kl)
 
         r = [t.reward for t in group]
         rewards.extend(r)
+        by_task.setdefault(task.name, []).extend(r)
         if len(set(r)) == 1:
             dead_groups += 1  # all-equal group: zero advantage, dead step
         for t in group:
@@ -124,6 +132,8 @@ def run_step(policy, ref, tokenizer, env, tasks, cfg) -> tuple[float, list, dict
         "tool_use": tool_use / n_traj,
         "parse_rate": parsed / n_traj,
         "truncation_rate": truncated / n_traj,
+        "kl_ref": kl.get("kl_sum", 0.0) / max(1, kl.get("kl_tokens", 0)),   # per policy token
+        "by_task": {k: sum(v) / len(v) for k, v in sorted(by_task.items())},
     }
     return total_loss, batch, stats
 
@@ -134,6 +144,10 @@ def main():
     ap.add_argument("--group-size", type=int, default=None)
     ap.add_argument("--lora", type=lambda s: s.lower() == "true", default=None)
     ap.add_argument("--model", type=str, default=None)
+    ap.add_argument("--run", type=str, default="smoke", help="checkpoint folder name under cfg.ckpt_dir")
+    ap.add_argument("--save-every", type=int, default=None)
+    ap.add_argument("--resume", type=str, default=None,
+                    help="checkpoint folder (<ckpt_dir>/<run>/step-N) to continue from: adapter, optimizer, RNG")
     args = ap.parse_args()
 
     cfg = Config()
@@ -145,6 +159,11 @@ def main():
         cfg.use_lora = args.lora
     if args.model:
         cfg.model_name = args.model
+    if args.save_every is not None:
+        cfg.save_every = args.save_every
+    meta = ckpt.read_meta(args.resume) if args.resume else None
+    if meta and not cfg.use_lora:
+        raise SystemExit("--resume needs LoRA")
 
     torch.manual_seed(cfg.seed)
     random.seed(cfg.seed)
@@ -156,10 +175,21 @@ def main():
     vram.install()  # PID lock + release() on every exit path we control
     policy = ref = optim = None
     try:
-        policy, ref, tokenizer = build_policy_and_ref(cfg)
+        policy, ref, tokenizer = build_policy_and_ref(
+            cfg, resume_adapter=str(Path(args.resume) / "adapter") if meta else None)
         optim = torch.optim.AdamW(
             [p for p in policy.parameters() if p.requires_grad], lr=cfg.lr
         )
+        start = 1
+        if meta:
+            optim.load_state_dict(torch.load(Path(args.resume) / "optim.pt", map_location=cfg.resolved_device))
+            rng = torch.load(Path(args.resume) / "rng.pt", weights_only=False)
+            torch.set_rng_state(rng["cpu"])
+            if rng.get("cuda") is not None and torch.cuda.is_available():
+                torch.cuda.set_rng_state_all(rng["cuda"])
+            ckpt.restore_python_rng(meta)
+            start = meta["step"] + 1
+            print(f"resumed from {args.resume}: continuing at step {start}")
         env = MockEnv()
         tasks = make_tasks()
 
@@ -181,7 +211,18 @@ def main():
             print(f"[vram] preflight ok: worst T={worst_T} est={est / vram.GiB:.2f} GiB, "
                   f"usable {usable / vram.GiB:.2f} of {total / vram.GiB:.1f} GiB")
 
-        for step in range(1, cfg.total_steps + 1):
+        def save(step: int) -> None:
+            folder = ckpt.step_dir(cfg.ckpt_dir, args.run, step)
+            folder.mkdir(parents=True, exist_ok=True)
+            policy.save_pretrained(str(folder / "adapter"))
+            torch.save(optim.state_dict(), folder / "optim.pt")
+            torch.save({"cpu": torch.get_rng_state(),
+                        "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None},
+                       folder / "rng.pt")
+            ckpt.write_meta(folder, step, dataclasses.asdict(cfg))   # last: marks the folder complete
+            print(f"checkpoint -> {folder}")
+
+        for step in range(start, cfg.total_steps + 1):
             optim.zero_grad()
             total_loss, batch, stats = run_step(policy, ref, tokenizer, env, tasks, cfg)
             grad = torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0)
@@ -194,8 +235,12 @@ def main():
                 f"trunc={stats['truncation_rate']:.0%}  "
                 f"tool_use={stats['tool_use']:.0%}  "
                 f"parse={stats['parse_rate']:.0%}  "
+                f"kl={stats['kl_ref']:.4f}  "
+                f"by_task={ {k: round(v, 2) for k, v in stats['by_task'].items()} }  "
                 f"{vram.step_report()}"
             )
+            if cfg.use_lora and ckpt.due(step, cfg.save_every, cfg.total_steps):
+                save(step)
 
         out = f"lora-{cfg.model_name.split('/')[-1]}-grpo"
         if cfg.use_lora:

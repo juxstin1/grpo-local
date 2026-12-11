@@ -14,15 +14,24 @@ Per step:
      tools run by the gym's Bionic mirror. Plain sampler (temperature 1.0 only), random 31-bit seed per
      request, pre-sampler log-probs of every sampled token come back (n_probs=1).
   3. Server stops (frees VRAM for the backward). Reward = qualified outcome contract (0/1).
-     Advantage = reward - group mean (groups with one reward value are skipped: no signal).
+     An episode with any round longer than MAX_TRAIN_TOKENS leaves its group whole (counted), so the group
+     mean never includes an episode that is only partly trained. Advantage = reward - group mean (groups
+     with one reward value are skipped: no signal).
   4. Each assistant round is one (prompt ids, sampled ids) sequence. One forward with grad gives lp_bf16;
-     weight w = min(exp(lp_bf16 - lp_q4), CAP), detached (truncated importance sampling for the Q4/bf16 gap);
-     loss = -sum(w * A * lp_bf16) / (trained tokens). One optimizer step per batch.
+     weight w = min(exp(lp_bf16 - lp_q4), CAP), detached (truncated importance sampling for the Q4/bf16 gap).
+     With --kl-beta > 0 a no-grad pass through the frozen reference adapter (the starting SFT adapter,
+     loaded as a second PEFT adapter named "ref") gives lp_ref, and
+       loss = (-sum(w * A * lp_bf16) + beta * sum(k3)) / (trained tokens),   k3 = exp(r) - r - 1, r = lp_ref - lp_bf16.
+     The reference is the SFT adapter, not disable_adapter(): that would pull the policy back to the base
+     and undo SFT. One optimizer step per batch.
   5. Guard: if more than STOP_OUTSIDE of trained tokens have a ratio outside [0.5, 2], stop before stepping.
-  6. Save the adapter, convert it, next step.
+  6. Save the adapter, convert it, save optimizer + task-stream state (--resume-state continues from it), next step.
 
-Logs every step to runs/grpo-q4/<run>/steps.jsonl: reward, dead groups, ratio stats, clip fraction,
-VRAM (whole card), timings.
+Tasks: contract_tasks.TaskStream draws a fresh seed-perturbed instance of each root (ops/variants.py), never
+from the holdout seed range. Evaluate on holdout/dev-holdout.json (ops/grpo_eval.py), never on training draws.
+
+Logs every step to runs/grpo-q4/<run>/steps.jsonl: reward overall and per root, dead groups, KL to the
+reference, ratio stats, clip fraction, VRAM (whole card), timings.
 
   .venv\\Scripts\\python.exe -B ops\\qualify_offline.py
 """
@@ -38,6 +47,8 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+from contextlib import contextmanager
 
 import requests
 
@@ -79,6 +90,8 @@ REAL: list[dict] = []                                   # --mix real=W: tasks fr
 DIAG: list[dict] = []                                   # --mix diag=W: data/diag-eval/tasks (not sealed/, not canary)
 NEED_LP = [True]                                        # training needs Q4 log-probs; evals set this False
 LP_DROPPED = [0]                                        # attempts dropped for LpMismatch
+REF_ADAPTER = "ref"                                     # frozen reference adapter name (KL anchor)
+KEEP_OPTIM = 2                                          # optimizer snapshots kept on disk (each ~2x adapter size)
 
 
 # ---------------------------------------------------------------- server
@@ -420,6 +433,105 @@ def convert(adapter_dir: Path, out: Path) -> float:
     return time.time() - t0
 
 
+# ---------------------------------------------------------------- reference + resume
+
+def attach_reference(model, adapter_dir: Path) -> None:
+    """Load the frozen KL reference as a second LoRA adapter; the trainable one stays active."""
+    active = model.active_adapter
+    flags = {id(p): p.requires_grad for p in model.parameters()}
+    model.load_adapter(str(adapter_dir), adapter_name=REF_ADAPTER, is_trainable=False)
+    model.set_adapter(active)
+    for name, p in model.named_parameters():        # set_adapter/load_adapter may flip requires_grad
+        p.requires_grad_(flags.get(id(p), False) and f".{REF_ADAPTER}." not in name)
+
+
+@contextmanager
+def reference_adapter(model):
+    """Run the frozen reference adapter for one no-grad forward, then restore the policy exactly.
+    PEFT's set_adapter also toggles requires_grad, so every flag is put back by hand."""
+    active = model.active_adapter
+    flags = [(p, p.requires_grad) for p in model.parameters()]
+    model.set_adapter(REF_ADAPTER)
+    try:
+        yield
+    finally:
+        model.set_adapter(active)
+        for p, flag in flags:
+            p.requires_grad_(flag)
+
+
+def by_root(episodes: list[dict]) -> dict:
+    """Reward per development root (variants share their root_id). Never only the blended mean."""
+    out: dict = {}
+    for e in episodes:
+        out.setdefault(e.get("root_id", e.get("name")), []).append(e["reward"])
+    return {k: {"n": len(v), "mean": sum(v) / len(v)} for k, v in sorted(out.items())}
+
+
+def select_training_items(groups: list[list[dict]], max_tokens: int) -> tuple[list[tuple[dict, float]], dict]:
+    """(seq, advantage) pairs for the update, plus counts. Pure Python, no model.
+
+    An episode with any round over max_tokens leaves its group whole before the group mean is taken: the
+    old code trained its short rounds, dropped the long ones and still counted the episode in the mean.
+    A group left with one reward value (or one episode) is dead: zero advantage, no signal."""
+    items, dead, long_eps, long_seqs = [], 0, 0, 0
+    for grp in groups:                                  # sizes can differ (--extend)
+        reward_contract.summarize(grp)                  # no empty/invalid values in advantages
+        kept = []
+        for e in grp:
+            too_long = sum(1 for s in e["seqs"] if len(s["prompt_ids"]) + len(s["gen_ids"]) > max_tokens)
+            if too_long:
+                long_eps += 1
+                long_seqs += too_long
+            else:
+                kept.append(e)
+        rs = [e["reward"] for e in kept]
+        if len(set(rs)) <= 1:
+            dead += 1
+            continue
+        mean = sum(rs) / len(rs)
+        for e in kept:
+            for s in e["seqs"]:
+                items.append((s, e["reward"] - mean))
+    return items, {"groups": len(groups), "dead_groups": dead,
+                   "skipped_long": long_eps, "skipped_long_seqs": long_seqs}
+
+
+def save_resume_state(out: Path, step: int, model_dir: Path, gguf: Path, optim, stream, extra: dict,
+                      save_fn=None) -> Path:
+    """Everything --resume-state needs to continue this run at step+1: adapter, its GGUF, optimizer
+    moments and task-stream position. Keeps only the last KEEP_OPTIM optimizer files."""
+    optim_path = None
+    if optim is not None and optim.state:
+        if save_fn is None:                             # torch.save; injectable so tests stay torch-free
+            import torch
+            save_fn = torch.save
+        optim_path = out / f"optim-step{step}.pt"
+        save_fn(optim.state_dict(), optim_path)
+        olds = sorted(out.glob("optim-step*.pt"), key=lambda p: int(p.stem.removeprefix("optim-step")))
+        for old in olds[:-KEEP_OPTIM]:
+            old.unlink()
+    state = {"step": step, "adapter": str(model_dir), "gguf": str(gguf),
+             "optimizer": str(optim_path) if optim_path else None, "task_stream": stream.state(), **extra}
+    path = out / f"state-step{step}.json"
+    path.write_text(json.dumps(state, indent=1), encoding="utf-8")
+    return path
+
+
+def read_resume_state(path: Path) -> dict:
+    state = json.loads(Path(path).read_text(encoding="utf-8"))
+    need = {"step", "adapter", "gguf", "optimizer", "task_stream"}
+    if not need <= set(state):
+        raise SystemExit(f"resume state {path} is missing {sorted(need - set(state))}")
+    for key in ("adapter", "gguf"):
+        if not Path(state[key]).exists():
+            raise SystemExit(f"resume state {path}: {key} {state[key]} not found")
+    if state["optimizer"] and not Path(state["optimizer"]).exists():
+        raise SystemExit(f"resume state {path}: optimizer {state['optimizer']} was pruned; "
+                         "resume from a newer state file")
+    return state
+
+
 # ---------------------------------------------------------------- train
 
 def ratio_stats(diffs: list[float]) -> dict:
@@ -434,23 +546,11 @@ def ratio_stats(diffs: list[float]) -> dict:
             "kl_q4_bf16_per_token": -sum(diffs) / n}
 
 
-def train_step(model, optim, groups: list[list[dict]]) -> dict:
+def train_step(model, optim, groups: list[list[dict]], kl_beta: float = 0.0) -> dict:
+    """kl_beta > 0 needs the reference adapter attached (attach_reference)."""
     import torch
-    items = []                                          # (seq, advantage)
-    dead = 0
-    for grp in groups:                                  # sizes can differ (--extend)
-        reward_contract.summarize(grp)                  # no empty/invalid values in advantages
-        rs = [e["reward"] for e in grp]
-        if len(set(rs)) == 1:
-            dead += 1
-            continue
-        mean = sum(rs) / len(rs)
-        for e in grp:
-            for s in e["seqs"]:
-                items.append((s, e["reward"] - mean))
-    out: dict = {"groups": len(groups), "dead_groups": dead, "skipped_long": 0}
-    fit = [(s, a) for s, a in items if len(s["prompt_ids"]) + len(s["gen_ids"]) <= MAX_TRAIN_TOKENS]
-    out["skipped_long"] = len(items) - len(fit)
+    fit, out = select_training_items(groups, MAX_TRAIN_TOKENS)
+    out["kl_beta"] = kl_beta
     n_tok = sum(len(s["gen_ids"]) for s, _ in fit)
     out["trained_seqs"], out["trained_tokens"] = len(fit), n_tok
     if not fit:
@@ -459,12 +559,18 @@ def train_step(model, optim, groups: list[list[dict]]) -> dict:
     model.train()
     optim.zero_grad(set_to_none=True)
     diffs, loss_sum = [], 0.0
-    ent_sum, nll_sum = 0.0, 0.0                         # plateau check: policy entropy / sampled NLL per token
+    ent_sum, nll_sum, kl_sum = 0.0, 0.0, 0.0            # plateau check: policy entropy / sampled NLL per token
     torch.cuda.reset_peak_memory_stats()
     for s, adv in fit:
         ids = torch.tensor([s["prompt_ids"] + s["gen_ids"]], device="cuda")
         gen = torch.tensor(s["gen_ids"], device="cuda")
         g = len(s["gen_ids"])
+        lp_ref = None
+        if kl_beta > 0:                                 # frozen reference first, freed before the graph exists
+            with torch.no_grad(), reference_adapter(model):
+                ref_logits = model(input_ids=ids, logits_to_keep=g + 1).logits[0, :-1].float()
+                lp_ref = torch.log_softmax(ref_logits, -1).gather(-1, gen[:, None])[:, 0]
+                del ref_logits
         logits = model(input_ids=ids, logits_to_keep=g + 1).logits[0, :-1].float()
         logp = torch.log_softmax(logits, -1)
         lp = logp.gather(-1, gen[:, None])[:, 0]
@@ -478,13 +584,20 @@ def train_step(model, optim, groups: list[list[dict]]) -> dict:
         d = lp.detach() - lp_q4
         diffs += d.tolist()
         w = torch.exp(d).clamp(max=CAP)
-        loss = -(w * adv * lp).sum() / n_tok
+        loss = -(w * adv * lp).sum()
+        if lp_ref is not None:
+            log_ratio = lp_ref - lp                     # log(ref / pi)
+            kl = torch.exp(log_ratio) - log_ratio - 1   # k3: >= 0, gradient pulls pi toward ref
+            loss = loss + kl_beta * kl.sum()
+            kl_sum += float(kl.detach().sum())
+        loss = loss / n_tok
         loss.backward()
         loss_sum += loss.item()
         del logits, lp, ids, loss
     out["torch_peak_gb"] = torch.cuda.max_memory_allocated() / 1e9
     out["entropy_per_token"] = ent_sum / max(1, n_tok)
     out["nll_per_token"] = nll_sum / max(1, n_tok)
+    out["kl_ref_per_token"] = kl_sum / max(1, n_tok) if kl_beta > 0 else None
     out["ratio"] = ratio_stats(diffs)
     out["loss"] = loss_sum
     if out["ratio"]["frac_outside_0.5_2"] > STOP_OUTSIDE:
@@ -510,7 +623,15 @@ def main():
     ap.add_argument("--task-batch", type=int, default=4)
     ap.add_argument("--group", type=int, default=4)
     ap.add_argument("--lr", type=float, default=2e-5)
-    ap.add_argument("--seed0", type=int, default=46000)
+    ap.add_argument("--seed0", type=int, default=46000,
+                    help="first variant seed; draw i uses seed0+i (the holdout seed range is refused)")
+    ap.add_argument("--kl-beta", type=float, default=0.04, help="k3 KL weight to the frozen reference adapter; 0 = off")
+    ap.add_argument("--ref-adapter", default=None,
+                    help="PEFT dir of the KL reference (default: the starting SFT adapter, even on resume)")
+    ap.add_argument("--fixed-roots", action="store_true",
+                    help="replay the five fixed roots instead of fresh variants (reproduces old runs only)")
+    ap.add_argument("--resume-state", default=None,
+                    help="state-stepN.json from an earlier run: adapter, GGUF, optimizer and task order")
     ap.add_argument("--families", default=contract_tasks.FAMILY,
                     help='Only contract_v1 is qualified for this trainer; old families are diagnostic only.')
     ap.add_argument("--resume-adapter", default=None, help="PEFT dir to continue from (optimizer state restarts)")
@@ -526,15 +647,31 @@ def main():
     NEED_LP[0] = True
     if a.families != contract_tasks.FAMILY or a.mix:
         raise SystemExit('Training requires the qualified public contract_v1 suite. Legacy mixes are not training rewards.')
-    if a.group < 2 or a.task_batch < 1 or a.steps < 1 or a.extend < 0 or a.parallel < 1:
-        raise SystemExit('Require group>=2, task-batch/steps/parallel>=1, extend>=0.')
+    if a.group < 2 or a.task_batch < 1 or a.steps < 1 or a.extend < 0 or a.parallel < 1 or a.kl_beta < 0:
+        raise SystemExit('Require group>=2, task-batch/steps/parallel>=1, extend>=0, kl-beta>=0.')
+    if a.resume_state and (a.resume_adapter or a.resume_gguf or a.step0):
+        raise SystemExit("--resume-state replaces --resume-adapter/--resume-gguf/--step0")
     contract_tasks.specs()  # validate suite before loading a model
     MIX.update({kv.split("=")[0]: float(kv.split("=")[1]) for kv in a.mix.split(",") if kv})
     PARALLEL[0] = a.parallel
     if bool(a.resume_adapter) != bool(a.resume_gguf):
         raise SystemExit("--resume-adapter and --resume-gguf go together")
+    ref_adapter = (ROOT / a.ref_adapter).resolve() if a.ref_adapter else Path(G.ADAPTER)   # the SFT start
+    resume = read_resume_state(ROOT / a.resume_state) if a.resume_state else None
+    if resume:
+        a.resume_adapter, a.resume_gguf, a.step0 = resume["adapter"], resume["gguf"], resume["step"]
+        if not a.ref_adapter and resume.get("ref_adapter"):
+            ref_adapter = Path(resume["ref_adapter"])
     if a.resume_adapter:
         G.ADAPTER = (ROOT / a.resume_adapter).resolve()
+    if resume:
+        tasks = contract_tasks.TaskStream.from_state(resume["task_stream"])
+    else:
+        tasks = contract_tasks.TaskStream(seed0=a.seed0, variants=not a.fixed_roots)
+    reserved = contract_tasks.variants.RESERVED_HOLDOUT_SEEDS
+    first, last = tasks.seed0 + tasks.index, tasks.seed0 + tasks.index + a.steps * a.task_batch
+    if tasks.variants and first < reserved.stop and last >= reserved.start:
+        raise SystemExit("--seed0 would draw from the reserved holdout seed range")
     FAMILIES[:] = a.families.split(",")
     M = gym()
     out = ROOT / "runs" / "grpo-q4" / a.run
@@ -547,19 +684,25 @@ def main():
                                                                                           legacy_system=M['native'].system_prompt),
                                                  "final_round_note": FINAL_ROUND_NOTE,
                                                  "suite": contract_tasks.suite_metadata(), "sealed": False,
+                                                 "ref_adapter": str(ref_adapter), "resumed_from": a.resume_state,
                                                  "reward_contract": "outcome-v1"}, indent=1), encoding="utf-8")
 
     import torch
     from transformers import AutoTokenizer
     tok = AutoTokenizer.from_pretrained(G.BASE_MODEL)
-    tasks = contract_tasks.TaskStream()
     card = CardVram(out / "vram.txt")
     try:
         model = G.load_policy(trainable=True)
+        if a.kl_beta > 0:                               # before the optimizer, so it only sees the policy adapter
+            attach_reference(model, ref_adapter)
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.enable_input_require_grads()
         optim = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=a.lr)
+        if resume and resume["optimizer"]:
+            optim.load_state_dict(torch.load(resume["optimizer"], map_location="cuda"))
+            print(f"[resume] step {a.step0}: optimizer state and task order restored", flush=True)
         lora_gguf = (ROOT / a.resume_gguf).resolve() if a.resume_gguf else LORA0_GGUF
+        adapter_dir = Path(G.ADAPTER)
         for step in range(a.step0 + 1, a.step0 + a.steps + 1):
             rec: dict = {"step": step, "adapter": lora_gguf.name}
             t0 = time.time()
@@ -605,11 +748,14 @@ def main():
                 stop_server(proc)
             rec["gen_s"] = time.time() - t0
             rec["parse_retries"] = PARSE_RETRIES[0]
+            rec["task_stream"] = tasks.state()
             rec["lp_dropped"] = LP_DROPPED[0]
             # A fully dropped generation wave has no score and must never be
             # converted to zero, NaN, or a synthetic training sample.
             rec.update(reward_contract.summarize(eps))
             rec['root_ids'] = sorted({e['root_id'] for e in eps})
+            rec['by_root'] = by_root(eps)
+            rec['task_seeds'] = sorted({e['seed'] for e in eps})
             t1 = time.time()
             model.to("cuda")
             rec["reload_s"] = time.time() - t1
@@ -624,20 +770,25 @@ def main():
 
             m = card.mark()
             t0 = time.time()
-            rec.update(train_step(model, optim, groups))
+            rec.update(train_step(model, optim, groups, kl_beta=a.kl_beta))
             rec["train_s"] = time.time() - t0
             rec["vram_train_peak_gb"] = card.peak_since(m)
             with (out / "steps.jsonl").open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(rec) + "\n")
             if rec.get("stepped"):
                 ad = out / f"adapter-step{step}"
-                model.save_pretrained(str(ad))
+                model.save_pretrained(str(ad), selected_adapters=["default"])
                 lora_gguf = out / f"lora-step{step}.f16.gguf"
                 rec["convert_s"] = convert(ad, lora_gguf)
+                adapter_dir = ad
+            save_resume_state(out, step, adapter_dir, lora_gguf, optim, tasks,
+                              {"ref_adapter": str(ref_adapter), "kl_beta": a.kl_beta, "run": a.run})
             r = rec.get("ratio", {})
             print(f"[step {step}] reward {rec['reward_mean']:.3f} dead {rec['dead_groups']}/{rec['groups']} "
                   f"trained {rec['trained_tokens']} tok | ratio |d| {r.get('mean_abs', float('nan')):.4f} "
                   f"out {r.get('frac_outside_0.5_2', float('nan')):.3%} capped {r.get('frac_capped', float('nan')):.3%} "
+                  f"| kl_ref {rec.get('kl_ref_per_token')} | by root "
+                  f"{ {k: round(v['mean'], 2) for k, v in rec['by_root'].items()} } "
                   f"| gen {rec['gen_s']:.0f}s {rec['tps']:.0f} tok/s train {rec['train_s']:.0f}s "
                   f"| vram gen {rec['vram_gen_peak_gb']:.1f} train {rec['vram_train_peak_gb']:.1f} GB "
                   f"| stepped {rec['stepped'] if 'stepped' in rec else False}", flush=True)

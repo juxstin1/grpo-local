@@ -6,6 +6,12 @@ selects exactly the policy-sampled token positions - observations, prompt
 and template tokens are never loss targets, so multi-turn agent GRPO cannot
 silently reward the model for "writing" tool output it never produced.
 
+Logprobs are scored at the SAMPLING temperature (cfg.temperature): logits / T
+before log_softmax. The samples came from softmax(logits / T); scoring them at
+T=1 gives the gradient of a different distribution than the one that produced
+them. top_p is kept at 1.0 in config for the same reason (a top-p cut cannot be
+written as a per-token logprob here).
+
 Per-token loss, policy vs frozen reference:
 
     -a * log_pi + beta * k3(log_pi, log_ref)
@@ -44,13 +50,13 @@ from schema import Trajectory
 LOGP_CHUNK = vram.LOGP_CHUNK  # positions per lm_head chunk (vram.py budgets it)
 
 
-def _chunk_logp(lm_head, h: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
-    logits = lm_head(h).float()  # (C, V) fp32, lives only inside this chunk
+def _chunk_logp(lm_head, h: torch.Tensor, targets: torch.Tensor, temperature: float = 1.0) -> torch.Tensor:
+    logits = lm_head(h).float() / temperature  # (C, V) fp32 at the sampling temperature, lives only in this chunk
     tgt = logits.gather(-1, targets[:, None]).squeeze(-1)
     return tgt - torch.logsumexp(logits, dim=-1)
 
 
-def _masked_logprobs(model, traj: Trajectory, device: str) -> torch.Tensor:
+def _masked_logprobs(model, traj: Trajectory, device: str, temperature: float = 1.0) -> torch.Tensor:
     """(n_policy_tokens,) per-token logprob of the policy-sampled ids.
 
     One decoder forward over traj.tok_ids; position i predicts token i+1, so
@@ -84,9 +90,9 @@ def _masked_logprobs(model, traj: Trajectory, device: str) -> torch.Tensor:
     for s in range(0, idx.numel(), LOGP_CHUNK):
         hc, tc = h[s : s + LOGP_CHUNK], targets[s : s + LOGP_CHUNK]
         if torch.is_grad_enabled():
-            out.append(checkpoint(_chunk_logp, lm_head, hc, tc, use_reentrant=False))
+            out.append(checkpoint(_chunk_logp, lm_head, hc, tc, temperature, use_reentrant=False))
         else:
-            out.append(_chunk_logp(lm_head, hc, tc))
+            out.append(_chunk_logp(lm_head, hc, tc, temperature))
     return torch.cat(out)
 
 
@@ -109,6 +115,7 @@ def grpo_backward(
     group: List[Trajectory],
     cfg: Config,
     scale: float = 1.0,
+    stats: Optional[dict] = None,
 ) -> float:
     """Accumulate grads for one task's group; returns the loss value.
 
@@ -121,6 +128,9 @@ def grpo_backward(
 
     ref is None when the policy is a LoRA adapter over the base model: the
     reference logprobs come from the same model with the adapter disabled.
+
+    stats, if given, accumulates "kl_sum" and "kl_tokens" so the caller can log
+    mean KL to the reference per policy token.
     """
     device = cfg.resolved_device
 
@@ -136,18 +146,22 @@ def grpo_backward(
             continue
         vram.check(policy, len(traj.tok_ids), n, cfg.grad_checkpointing,
                    where=f"backward ({traj.task.name})")
+        temp = cfg.temperature
         if ref is not None:
             with torch.no_grad():
-                refv = _masked_logprobs(ref, traj, device)
+                refv = _masked_logprobs(ref, traj, device, temp)
         else:
             with torch.no_grad(), policy.disable_adapter():
-                refv = _masked_logprobs(policy, traj, device)
-        pol = _masked_logprobs(policy, traj, device)
+                refv = _masked_logprobs(policy, traj, device, temp)
+        pol = _masked_logprobs(policy, traj, device, temp)
 
         log_ratio = refv - pol                     # log(ref / pi)
         kl = torch.exp(log_ratio) - log_ratio - 1  # k3: >= 0, correct gradient
         loss = ((-a * pol).sum() + cfg.kl_beta * kl.sum()) * (scale / total_tokens)
         loss.backward()
         loss_val += loss.item()
+        if stats is not None:
+            stats["kl_sum"] = stats.get("kl_sum", 0.0) + float(kl.detach().sum())
+            stats["kl_tokens"] = stats.get("kl_tokens", 0) + n
 
     return loss_val

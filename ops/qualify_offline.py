@@ -31,7 +31,8 @@ def source_hashes():
         'tau2-bridge/run_tau2.py', 'sft/admission.py', 'sft/audit_teacher.py',
         'sft/sft_schema.py', 'sft/from_gym.py', 'ops/check_suite_coverage.py', 'suite-v2/coverage.json',
         'gym_budget.py', 'evals/datasets/roots.py', 'evals/datasets/synth_multihop.py',
-        'evals/holdout/seal.py', 'requirements-offline.txt')]
+        'evals/holdout/seal.py', 'requirements-offline.txt', 'ops/variants.py', 'holdout/dev_holdout.py',
+        'holdout/dev-holdout.json', 'tasks.py', 'ckpt.py')]
     return {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 
 
