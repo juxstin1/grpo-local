@@ -4,7 +4,8 @@ Exercises everything that doesn't need a served model: the path jail, the tool
 semantics (exact-once edit guard, output caps), the seeded repo generator
 (determinism + find-and-fix guard via the real test suite), the mechanical
 graders, tolerant action parsing, and the token-stream invariants with a stub
-tokenizer.
+tokenizer. Also diffs web_tools.py against the Bionic JS (web_tools_parity.py; needs
+node + env BIONIC_DIR checkout, skipped with a note otherwise).
 
 Run:  .\\cli.py selftest     (or: python selftest.py)
 """
@@ -248,7 +249,25 @@ def test_encoding() -> None:
                                     {"role": "user", "content": "u"}], True) == [5, 7, 8, 6])
 
 
+def test_web_parity() -> None:
+    """web_tools.py vs Bionic's own websearch JS (env BIONIC_DIR); skipped without node/Bionic."""
+    print("[web_tools parity vs Bionic]")
+    import web_tools_parity as P
+    why = P.skip_reason()
+    if why:
+        print(f"  skip  web_tools parity: {why} (set BIONIC_DIR / install node to enable)")
+        return
+    try:
+        n, bad, by_kind = P.run(verbose=False)
+    except Exception as e:  # noqa: BLE001
+        check("web_tools parity ran", False, f"BIONIC_DIR={P.bionic_dir()}: {e}"[:400])
+        return
+    check(f"web_tools byte-identical to {P.bionic_dir()} ({n} cases)", bad == 0,
+          f"{bad} mismatches {by_kind}; details: python web_tools_parity.py")
+
+
 def main() -> None:
+    test_web_parity()
     test_jail()
     test_parse()
     test_repo()
