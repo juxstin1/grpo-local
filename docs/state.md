@@ -1,5 +1,9 @@
 # GRPO - state
 
+> Historical snapshot (September 2026). For later experiments and handoffs, start
+> with the [documentation index](README.md) and [project README](../README.md).
+> Commands and model rankings below describe that period, not current runtime state.
+
 **Start here: [HANDOFF-2026-09-29.md](HANDOFF-2026-09-29.md)** (state, what's running, gotchas). **Next up: [NEXT-workspace-gym.md](NEXT-workspace-gym.md)** (real file tools, sandbox, Find gym). Best adapter: r3.
 
 **Canon pipeline + rules: `SKILL.md` -> "Training pipeline (canon)"** (baseline -> SFT own wins -> re-baseline -> GRPO; DPO later for uncheckable).

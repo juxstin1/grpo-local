@@ -2,6 +2,16 @@
 
 One entry per eval or training run. Newest at top.
 
+## 2026-10-15 - 0.8B SFT-1008 adapter, Q4 core eval (KILLED at 4/10 sets by user)
+model: Qwen3.5-0.8B Q4_K_M (llama-server)   adapter: lora-Qwen3.5-0.8B-sft-hosted-distil-1007 (merged gguf 0a5e4c62)
+change: none - first full h3 eval of this adapter (thinking on, Bionic dialect, 16k + compaction)
+result: base 0/25 (zero tool calls, ever; dropped mid-run) | sft 10/40 over repoq_t1 1/5, repoq_t2 0/5,
+  file_work 9/25, clarify_one 0/5. 4B r3sft on the same 4 sets: 31/40.
+rollout read: SFT always uses tools (40/40) and can pass 29-call episodes. 16 of 30 fails are empty_think: the
+  model was trained to open each turn with `</think>` (reasoning-stripped data) and drops it under thinking-on;
+  thinking-off renders the exact training prefix. Clarify 0/10 is a real skill gap.
+decision: kill; rerun with thinking off (new harness tag). Details: docs/HANDOFF-2026-10-15-0.8B-SFT-EVAL.md
+
 ## 2026-09-29 round 3 - SFT adapter r3 (own wins, 700 records, 88 steps, trained on RunPod 4090)
 model: Qwen3.5-4B bf16 + LoRA r=8 (all 32 layers), fresh from base   adapter: lora-Qwen3.5-4B-sft-r3
 change: SFT on 700 natural wins (r2's 260 + 440 r2-sampled on the pod: mhqa w3-size 3/4-hop + code pool).

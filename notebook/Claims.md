@@ -3,14 +3,14 @@
 Write a line **before** editing a file. When finished, change `OPEN` to `DONE HH:MM` on that line. Never delete lines.
 If a file has an `OPEN` claim by someone else, don't edit it. See [[README]], [[Runs]].
 
-Format: `- YYYY-MM-DD HH:MM [claude|codex|user] OPEN <path> — <why>`
+Format: `- YYYY-MM-DD HH:MM [claude|codex|user] OPEN <path> ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â <why>`
 
-- 2026-09-30 15:37 [claude] DONE 15:45 grpo-local/notebook/** — create vault
-- 2026-09-30 15:37 [claude] DONE 15:45 .claude/settings.json, .claude/hooks/notebook_*.js — logging hooks
-- 2026-09-30 15:37 [claude] DONE 15:45 grpo-local/AGENTS.md — append notebook rule for Codex
-- 2026-09-30 16:16 [claude] DONE 16:21 grpo-local/handoff-gym/branch.py, handoff-gym/stub_model.py, handoff-gym/test_branch.py, handoff-gym/fixtures/** — branched note-GRPO groups (freeze/resume/notes/continuations), stub test, pod rollout fixture
-- 2026-09-30 18:16 [claude] CLAIM sandbox-gym/train_grpo.py, ops/pod-run-objective.sh, ops/stop-after.ps1 — STOP_AFTER flag: clean early stop + stage-3 handoff
-- 2026-09-30 18:18 [claude] DONE 18:18 sandbox-gym/train_grpo.py, ops/pod-run-objective.sh, ops/stop-after.ps1 — STOP_AFTER (closes 18:16 CLAIM line)
+- 2026-09-30 15:37 [claude] DONE 15:45 grpo-local/notebook/** ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â create vault
+- 2026-09-30 15:37 [claude] DONE 15:45 .claude/settings.json, .claude/hooks/notebook_*.js ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â logging hooks
+- 2026-09-30 15:37 [claude] DONE 15:45 grpo-local/AGENTS.md ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â append notebook rule for Codex
+- 2026-09-30 16:16 [claude] DONE 16:21 grpo-local/handoff-gym/branch.py, handoff-gym/stub_model.py, handoff-gym/test_branch.py, handoff-gym/fixtures/** ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â branched note-GRPO groups (freeze/resume/notes/continuations), stub test, pod rollout fixture
+- 2026-09-30 18:16 [claude] CLAIM sandbox-gym/train_grpo.py, ops/pod-run-objective.sh, ops/stop-after.ps1 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â STOP_AFTER flag: clean early stop + stage-3 handoff
+- 2026-09-30 18:18 [claude] DONE 18:18 sandbox-gym/train_grpo.py, ops/pod-run-objective.sh, ops/stop-after.ps1 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â STOP_AFTER (closes 18:16 CLAIM line)
 - 2026-09-30 18:19 [codex] DONE 18:23 pod:/workspace/obj/full.done, pod:/workspace/supervisor.log -- mark completed step-10 full stage and relaunch supervisor for stage-3 eval
 - 2026-09-30 18:24 [codex] DONE 18:24 grpo-local/notebook/Log/2026-09-30.md -- record verified stage-3 relaunch
 - 2026-09-30 18:24 [codex] DONE 18:24 grpo-local/notebook/Runs.md -- record stage-3 supervisor launch
@@ -82,7 +82,7 @@ Format: `- YYYY-MM-DD HH:MM [claude|codex|user] OPEN <path> — <why>`
 - 2026-09-30 23:25 [codex] DONE 23:25 grpo-local/notebook/Log/2026-09-30.md -- record task-count audit and clarify screening versus training
 - 2026-09-30 23:31 [codex] OPEN grpo-local/ops/chat_workspace.py -- make local interactive chat wrapper around the trained agent loop
 - 2026-09-30 23:31 [codex] OPEN grpo-local/runs/interactive/step20-handoff-2026-09-30/** -- copy a small real project for an isolated trial and record its transcript
-- 2026-09-30 23:31 [codex] OPEN grpo-local/notebook/Runs.md -- register the one-item interactive trial
+- 2026-09-30 23:31 [codex] DONE 02:10 grpo-local/notebook/Runs.md -- register the one-item interactive trial
 - 2026-09-30 23:31 [codex] OPEN grpo-local/notebook/Log/2026-09-30.md -- record setup and observed model behavior
 - 2026-09-30 23:44 [codex] OPEN adapter-backups/2026-09-30/pod-close-2344/** -- copy pod checkpoints, data, reports and verify them before pod closure
 - 2026-09-30 23:44 [codex] OPEN grpo-local/.planning/STATE.md -- record leg3 diagnostics gate failure and verified local backup
@@ -135,16 +135,665 @@ Format: `- YYYY-MM-DD HH:MM [claude|codex|user] OPEN <path> — <why>`
 - 2026-10-02 20:51 [claude] DONE 20:51 grpo-local/handoff-gym/tool_handoff.py -- wire gym_budget.check_server fail-fast (eval.py: pass api_key by keyword)
 - 2026-10-02 20:51 [claude] DONE 20:51 grpo-local/sandbox-gym/branch_collect.py -- wire gym_budget.check_server fail-fast (eval.py: pass api_key by keyword)
 - 2026-10-02 20:51 [claude] DONE 20:51 grpo-local/sandbox-gym/eval.py -- wire gym_budget.check_server fail-fast (eval.py: pass api_key by keyword)
-- 2026-10-02 20:53 [claude] OPEN grpo-local/sandbox-gym/web_tools.py -- fetch_url offset arg (Bionic parity)
-- 2026-10-02 20:53 [claude] OPEN grpo-local/sandbox-gym/tools.py -- fetch_url schema offset (additive only)
-- 2026-10-02 20:53 [claude] OPEN grpo-local/sandbox-gym/web_tools_parity.py -- BIONIC_DIR env + offset cases
-- 2026-10-02 20:53 [claude] OPEN grpo-local/sandbox-gym/web_tools_parity.mjs -- BIONIC_DIR env + offset cases
-- 2026-10-02 20:53 [claude] OPEN grpo-local/sandbox-gym/test_web_tools.py -- offset tests
-- 2026-10-02 20:53 [claude] OPEN grpo-local/sandbox-gym/selftest.py -- parity check (skip if no node/BIONIC_DIR)
-- 2026-10-02 20:53 [claude] OPEN grpo-local/sandbox-gym/docs/bionic-web-tools-spec.md -- document offset
-- 2026-10-02 20:57 [claude] OPEN grpo-local/sandbox-gym/doc_tools.py -- office_document mirror (OfficeCLI envelope, Bionic byte-parity) + make_pdf deterministic renderer shared with Bionic
-- 2026-10-02 20:57 [claude] OPEN grpo-local/sandbox-gym/doc_tools_parity.py, docs/bionic-doc-tools-spec.md -- new: parity test vs Bionic (BIONIC_DIR) + spec
-- 2026-10-02 20:57 [claude] OPEN grpo-local/sandbox-gym/doc_make.py, test_doc_make.py, data/holdout/smoke_docmake_t4_* -- DOCX tier t4 via office_document; holdout seeds from 9406-9449
-- 2026-10-02 20:57 [claude] OPEN grpo-local/sandbox-gym/tools.py -- additive office_document TOOLS entry (+make_pdf schema) only
-- 2026-10-02 20:57 [claude] OPEN grpo-local/sandbox-gym/agent.py -- additive office_document dispatch in execute_tool
-- 2026-10-02 20:57 [claude] OPEN grpo-local/.venv -- pip install python-docx
+- 2026-10-02 20:53 [claude] DONE 21:03 grpo-local/sandbox-gym/web_tools.py -- fetch_url offset arg (Bionic parity)
+- 2026-10-02 20:53 [claude] DONE 21:03 grpo-local/sandbox-gym/tools.py -- fetch_url schema offset (additive only)
+- 2026-10-02 20:53 [claude] DONE 21:03 grpo-local/sandbox-gym/web_tools_parity.py -- BIONIC_DIR env + offset cases
+- 2026-10-02 20:53 [claude] DONE 21:03 grpo-local/sandbox-gym/web_tools_parity.mjs -- BIONIC_DIR env + offset cases
+- 2026-10-02 20:53 [claude] DONE 21:03 grpo-local/sandbox-gym/test_web_tools.py -- offset tests
+- 2026-10-02 20:53 [claude] DONE 21:03 grpo-local/sandbox-gym/selftest.py -- parity check (skip if no node/BIONIC_DIR)
+- 2026-10-02 20:53 [claude] DONE 21:03 grpo-local/sandbox-gym/docs/bionic-web-tools-spec.md -- document offset
+- 2026-10-02 20:57 [claude] DONE 21:21 grpo-local/sandbox-gym/doc_tools.py -- office_document mirror (OfficeCLI envelope, Bionic byte-parity) + make_pdf deterministic renderer shared with Bionic
+- 2026-10-02 20:57 [claude] DONE 21:21 grpo-local/sandbox-gym/doc_tools_parity.py, docs/bionic-doc-tools-spec.md -- new: parity test vs Bionic (BIONIC_DIR) + spec
+- 2026-10-02 20:57 [claude] DONE 21:21 grpo-local/sandbox-gym/doc_make.py, test_doc_make.py, data/holdout/smoke_docmake_t4_* -- DOCX tier t4 via office_document; holdout seeds from 9406-9449
+- 2026-10-02 20:57 [claude] DONE 21:21 grpo-local/sandbox-gym/tools.py -- additive office_document TOOLS entry (+make_pdf schema) only
+- 2026-10-02 20:57 [claude] DONE 21:21 grpo-local/sandbox-gym/agent.py -- additive office_document dispatch in execute_tool
+- 2026-10-02 20:57 [claude] DONE 21:21 grpo-local/.venv -- pip install python-docx
+- 2026-10-02 23:54 [codex] DONE 00:03 grpo-local/ops/workspace_chat.py -- removed after user correction
+- 2026-10-02 23:54 [codex] DONE 00:03 grpo-local/notebook/Log/2026-10-02.md -- superseded by new local date
+- 2026-10-02 23:56 [codex] DONE 00:03 grpo-local/notebook/Runs.md -- recorded smoke and rerun status
+- 2026-10-03 00:03 [codex] DONE 00:15 grpo-local/notebook/Log/2026-10-03.md -- recorded verified rerun result
+- 2026-10-03 00:18 [codex] DONE 00:23 grpo-local/runs/ops/events.log, l40-vllm-tunnel.json -- tunnel attempted; pod rejected public key
+- 2026-10-03 00:18 [codex] DONE 00:23 grpo-local/notebook/Log/2026-10-03.md -- recorded SSH authentication blocker
+- 2026-10-03 00:24 [codex] DONE 00:27 grpo-local/runs/ops/events.log, l40-vllm-tunnel.json -- SSH tunnel live on local port 8001
+- 2026-10-03 00:24 [codex] DONE 00:27 grpo-local/notebook/Log/2026-10-03.md -- recorded tunnel verification
+- 2026-10-03 00:26 [codex] DONE 00:27 grpo-local/ops/ops.ps1 -- Windows PowerShell status probe reports answers
+- 2026-10-03 00:37 [codex] DONE 00:37 grpo-local/notebook/Log/2026-10-03.md -- recorded harness workflow audit and pod status
+- 2026-10-03 00:42 [codex] DONE 00:42 grpo-local/notebook/Log/2026-10-03.md -- recorded L40 Bionic collector smoke launch
+- 2026-10-03 00:42 [codex] DONE 00:42 grpo-local/notebook/Runs.md -- registered L40 Bionic collector smoke
+- 2026-10-03 00:44 [codex] DONE 00:44 grpo-local/notebook/Log/2026-10-03.md -- recorded collector smoke outcome and trace run
+- 2026-10-03 00:44 [codex] DONE 00:44 grpo-local/notebook/Runs.md -- recorded collector smoke outcome and trace run
+- 2026-10-03 00:46 [codex] DONE 00:46 grpo-local/notebook/Log/2026-10-03.md -- recorded SFT conversion and L40 batch launch
+- 2026-10-03 00:46 [codex] DONE 00:46 grpo-local/notebook/Runs.md -- registered L40 Bionic collection batch
+- 2026-10-03 00:59 [codex] DONE 00:59 grpo-local/notebook/Log/2026-10-03.md -- recorded digest launch and converter-only hint strip
+- 2026-10-03 00:59 [codex] DONE 00:59 grpo-local/notebook/Runs.md -- registered unhinted digest collection
+- 2026-10-03 01:14 [codex] OPEN bionic-user-traces/src/lib/chat.ts -- trace metadata and ratings
+- 2026-10-03 01:14 [codex] OPEN bionic-user-traces/src/lib/entry-store.ts -- persist ratings
+- 2026-10-03 01:14 [codex] OPEN bionic-user-traces/src/components/chat/ChatContext.tsx -- shell approval and trace capture
+- 2026-10-03 01:14 [codex] OPEN bionic-user-traces/src/components/chat/ConversationList.tsx -- conversation ratings
+- 2026-10-03 01:14 [codex] OPEN bionic-user-traces/src/App.tsx -- external inference endpoint
+- 2026-10-03 01:14 [codex] OPEN bionic-user-traces/src/components/views/SettingsView.tsx -- pod endpoint controls
+- 2026-10-03 01:14 [codex] OPEN bionic-user-traces/console/src/web.rs -- trace file writer route
+- 2026-10-03 01:14 [codex] OPEN bionic-user-traces/src/lib/api.ts -- trace file client
+- 2026-10-03 01:14 [codex] OPEN bionic-user-traces/src/lib/conversationTrace.ts -- trace serialization
+- 2026-10-03 01:14 [codex] DONE 02:10 grpo-local/notebook/Log/2026-10-03.md -- record Bionic trace work
+- 2026-10-03 01:20 [codex] OPEN bionic-user-traces/src/lib/taskLoopIO.ts -- vLLM token counting and compaction support
+- 2026-10-03 01:24 [codex] OPEN bionic-user-traces/.gitignore -- keep user trace files out of git
+- 2026-10-03 01:24 [codex] OPEN bionic-user-traces/llama-console.toml -- copy local Bionic config for worktree launch
+- 2026-10-03 01:29 [codex] OPEN grpo-local/runs/ops/events.log -- register new pod collection jobs
+- 2026-10-03 01:29 [codex] DONE 02:10 grpo-local/notebook/Runs.md -- record new collection runs
+- 2026-10-03 01:36 [codex] OPEN grpo-local-wt-filetools/sft/data/l40-digest-compact-1003.jsonl -- convert completed digest wins into SFT rows
+- 2026-10-03 01:39 [codex] DONE 02:10 grpo-local-wt-filetools/sft/from_gym.py -- add attempt-wide early-finish gate before batch2 conversion
+- 2026-10-03 01:47 [codex] DONE 02:10 grpo-local-wt-filetools/sandbox-gym/collect_teacher.py -- separate DeepInfra text trajectory collection, no running collector edits
+- 2026-10-03 01:47 [codex] DONE 02:10 grpo-local-wt-filetools/sandbox-gym/teacher_format.py -- fail-closed DeepSeek markup and argument gate
+- 2026-10-03 01:47 [codex] DONE 02:10 grpo-local-wt-filetools/sft/from_teacher.py -- render teacher text through Qwen template for SFT
+- 2026-10-03 01:47 [codex] DONE 02:10 grpo-local-wt-filetools/sandbox-gym/test_teacher_format.py -- format gate tests
+- 2026-10-03 01:47 [codex] DONE 02:10 grpo-local-wt-filetools/sft/test_from_teacher.py -- teacher conversion tests
+- 2026-10-03 01:47 [codex] DONE 02:10 grpo-local/notebook/Log/2026-10-03.md -- record DeepInfra teacher and Lean baseline decision
+- 2026-10-03 01:55 [codex] DONE 02:10 grpo-local-wt-filetools/sandbox-gym/lean_baseline.py -- 10 easy Lean problems against base Qwen with kernel and axiom checks
+- 2026-10-03 02:02 [codex] DONE 02:10 grpo-local-wt-filetools/sft/data/deepseek-repoq2-smoke-1003.jsonl -- convert first graded DeepSeek win
+- 2026-10-03 02:03 [codex] DONE 02:10 grpo-local-wt-filetools/sandbox-gym/data/lean_baseline/qwen4b-n01-n10-1003 -- ten easy Lean baseline artifacts
+- 2026-10-03 02:06 [codex] DONE 02:10 grpo-local-wt-filetools/sft/data/deepseek-repoq-b1-1003.jsonl -- convert three graded teacher wins
+- 2026-10-03 02:08 [codex] DONE 02:10 grpo-local-wt-filetools/sandbox-gym/test_lean_baseline.py -- proof parser and axiom gate tests
+- 2026-10-03 02:17 [codex] DONE 02:22 grpo-local-wt-filetools/sandbox-gym/office_draft.py -- deterministic Bionic email drafting task family
+- 2026-10-03 02:17 [codex] DONE 02:22 grpo-local-wt-filetools/sandbox-gym/test_office_draft.py -- focused generator and grader checks
+- 2026-10-03 02:17 [codex] DONE 02:22 grpo-local/notebook/Log/2026-10-03.md -- record task-family work
+- 2026-10-03 02:17 [codex] DONE 02:17 grpo-local/notebook/Runs.md -- register DeepSeek doc digest smoke
+- 2026-10-03 02:17 [codex] DONE 02:17 grpo-local/notebook/Log/2026-10-03.md -- record trace farm expansion
+
+- 2026-10-03 02:19 [codex] DONE 02:19 grpo-local-wt-filetools/sft/data/deepseek-digest-smoke-1003.jsonl -- validate teacher compaction conversion
+- 2026-10-03 02:19 [codex] DONE 02:19 grpo-local/notebook/Runs.md -- register full DeepSeek digest teacher batch
+- 2026-10-03 02:19 [codex] DONE 02:19 grpo-local/notebook/Log/2026-10-03.md -- record teacher compaction smoke and batch
+
+- 2026-10-03 02:21 [codex] DONE 02:21 grpo-local/notebook/Runs.md -- register expanded Qwen gather collection
+- 2026-10-03 02:21 [codex] DONE 02:21 grpo-local/notebook/Log/2026-10-03.md -- record pod utilization and gather launch
+
+- 2026-10-03 02:22 [codex] DONE 02:22 grpo-local/notebook/Runs.md -- register DeepSeek gather smoke
+- 2026-10-03 02:22 [codex] DONE 02:22 grpo-local/notebook/Log/2026-10-03.md -- record gather smoke
+
+- 2026-10-03 02:22 [codex] DONE 02:22 grpo-local/notebook/Runs.md -- register Qwen doc_make expansion
+- 2026-10-03 02:22 [codex] DONE 02:22 grpo-local/notebook/Log/2026-10-03.md -- record Qwen doc_make expansion
+
+- 2026-10-03 02:23 [codex] DONE 02:24 grpo-local-wt-filetools/sandbox-gym/office_draft.py -- prevent false rejection of truthful negations
+- 2026-10-03 02:23 [codex] DONE 02:24 grpo-local-wt-filetools/sandbox-gym/test_office_draft.py -- test truthful negative payment status
+- 2026-10-03 02:24 [codex] DONE 02:24 grpo-local/notebook/Log/2026-10-03.md -- correct office_draft test count and grader detail
+- 2026-10-03 02:26 [codex] DONE 02:26 grpo-local/notebook/Runs.md -- register Qwen repo_q expansion
+- 2026-10-03 02:26 [codex] DONE 02:26 grpo-local/notebook/Log/2026-10-03.md -- record Qwen repo_q expansion
+
+- 2026-10-03 02:26 [codex] DONE 02:30 grpo-local-wt-filetools/sandbox-gym/svg_make.py -- seeded safe SVG artifact generator and grader
+- 2026-10-03 02:26 [codex] DONE 02:30 grpo-local-wt-filetools/sandbox-gym/test_svg_make.py -- offline SVG positive and negative cases
+- 2026-10-03 02:26 [codex] DONE 02:30 grpo-local/notebook/Log/2026-10-03.md -- record SVG family verification
+- 2026-10-03 02:27 [codex] DONE 02:27 grpo-local-wt-filetools/sft/data/l40-b2-edit-1003.jsonl -- convert completed Bionic Qwen wins
+- 2026-10-03 02:27 [codex] DONE 02:27 grpo-local-wt-filetools/sft/data/l40-b2-mhqat-1003.jsonl -- convert completed Bionic Qwen wins
+- 2026-10-03 02:27 [codex] DONE 02:27 grpo-local-wt-filetools/sft/data/l40-b2-repoq-1003.jsonl -- convert completed Bionic Qwen wins
+- 2026-10-03 02:27 [codex] DONE 02:27 grpo-local-wt-filetools/sft/data/l40-b2-gatherproduce-r2-1003.jsonl -- convert completed Bionic Qwen wins
+
+- 2026-10-03 02:29 [codex] DONE 02:31 grpo-local-wt-filetools/sft/data/deepseek-digest-b1-1003.jsonl -- convert four graded DeepSeek doc wins
+- 2026-10-03 02:30 [codex] DONE 02:31 grpo-local-wt-filetools/sandbox-gym/svg_make.py -- move SVG holdout roots away from web_injection
+- 2026-10-03 02:30 [codex] DONE 02:31 grpo-local-wt-filetools/sandbox-gym/test_svg_make.py -- update SVG reserved-root checks
+- 2026-10-03 02:30 [codex] DONE 02:31 grpo-local/notebook/Log/2026-10-03.md -- correct SVG holdout range
+- 2026-10-03 02:31 [codex] DONE 02:31 grpo-local/notebook/Log/2026-10-03.md -- record teacher batch and SFT audit
+
+- 2026-10-03 02:32 [codex] DONE 02:37 grpo-local-wt-filetools/sandbox-gym/chat_context.py -- seeded follow-up history generator and grader
+- 2026-10-03 02:32 [codex] DONE 02:37 grpo-local-wt-filetools/sandbox-gym/test_chat_context.py -- offline conversational correction tests
+- 2026-10-03 02:32 [codex] DONE 02:37 grpo-local/notebook/Log/2026-10-03.md -- record chat_context verification
+- 2026-10-03 02:35 [codex] DONE 02:45 grpo-local-wt-filetools/sandbox-gym/collect_teacher.py -- meter DeepInfra token usage for bounded trace farming
+- 2026-10-03 02:37 [codex] DONE 02:37 grpo-local/notebook/Runs.md -- mark gather expansion fidelity failure
+- 2026-10-03 02:37 [codex] DONE 02:37 grpo-local/notebook/Log/2026-10-03.md -- record excluded partial gather batch
+
+- 2026-10-03 02:39 [codex] DONE 02:40 grpo-local/notebook/Runs.md -- register repo teacher batch
+- 2026-10-03 02:39 [codex] DONE 02:40 grpo-local/notebook/Log/2026-10-03.md -- record repo own wins and teacher batch
+- 2026-10-03 02:39 [codex] DONE 02:40 grpo-local-wt-filetools/sft/data/l40-repoq-exp1-1003.jsonl -- convert Qwen repo wins
+
+- 2026-10-03 02:41 [codex] DONE 02:42 grpo-local-wt-filetools/sft/data/deepseek-repoq-b2-1003.jsonl -- convert metered teacher repo wins
+- 2026-10-03 02:42 [codex] DONE 02:42 grpo-local/notebook/Runs.md -- close metered repo teacher batch
+- 2026-10-03 02:42 [codex] DONE 02:42 grpo-local/notebook/Log/2026-10-03.md -- record metered teacher conversion
+
+- 2026-10-03 02:44 [codex] DONE 02:44 grpo-local/notebook/Runs.md -- register repo expansion two
+- 2026-10-03 02:44 [codex] DONE 02:44 grpo-local/notebook/Log/2026-10-03.md -- record repo expansion two
+
+- 2026-10-03 02:44 [codex] DONE 02:45 grpo-local/notebook/Log/2026-10-03.md -- record teacher usage metering
+
+- 2026-10-03 02:45 [codex] DONE 02:46 grpo-local-wt-filetools/sandbox-gym/test_empty_observation_fidelity.py -- regress empty tool-result prompt replay
+- 2026-10-03 02:46 [codex] DONE 02:46 grpo-local/notebook/Log/2026-10-03.md -- record empty observation regression
+
+- 2026-10-03 02:46 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/compact.py -- replay and train empty executed tool observations
+- 2026-10-03 02:46 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/collect.py -- replay and train empty executed tool observations
+- 2026-10-03 02:49 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/repo_gen.py -- wire new trace-farm families into the existing harness
+- 2026-10-03 02:49 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/graders.py -- wire new trace-farm families into the existing harness
+- 2026-10-03 02:49 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/dialect.py -- wire new trace-farm families into the existing harness
+- 2026-10-03 02:49 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/eval.py -- wire new trace-farm families into the existing harness
+- 2026-10-03 02:49 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/gyms.py -- wire new trace-farm families into the existing harness
+- 2026-10-03 02:49 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/agent.py -- wire new trace-farm families into the existing harness
+- 2026-10-03 02:49 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/seal.py -- wire new trace-farm families into the existing harness
+- 2026-10-03 02:56 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/config.py -- select the Bionic persona in new Bionic-dialect collections
+- 2026-10-03 02:56 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/test_answer_terminator.py -- verify final answer marker does not match prose
+- 2026-10-03 02:56 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/test_bionic_system_integration.py -- verify collector prompt uses pinned Bionic persona
+- 2026-10-03 02:58 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/rollout.py -- keep legacy local prompt aligned with selected Bionic profile
+- 2026-10-03 02:58 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/train.py -- keep prompt preflight aligned with selected Bionic profile
+- 2026-10-03 02:58 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/branch_collect.py -- keep branch record prompt aligned with selected Bionic profile
+- 2026-10-03 02:57 [codex] DONE 02:58 grpo-local-wt-filetools/sft/data/l40-b2-docdigest-1003.jsonl -- convert completed hinted digest wins
+- 2026-10-03 02:57 [codex] DONE 02:58 grpo-local-wt-filetools/sft/data/l40-docmake-exp1-1003.jsonl -- convert completed doc_make wins
+- 2026-10-03 02:57 [codex] DONE 02:58 grpo-local-wt-filetools/sft/data/l40-repoq-exp2-1003.jsonl -- convert completed repo_q wins
+- 2026-10-03 02:57 [codex] DONE 02:58 grpo-local/notebook/Runs.md -- mark three completed collections
+- 2026-10-03 02:57 [codex] DONE 02:58 grpo-local/notebook/Log/2026-10-03.md -- record audited conversion results
+- 2026-10-03 03:00 [codex] DONE 03:03 grpo-local/notebook/Runs.md -- register four new trace-farm smokes
+- 2026-10-03 03:00 [codex] DONE 03:03 grpo-local/notebook/Log/2026-10-03.md -- record integration and smoke launches
+
+- 2026-10-03 03:03 [codex] DONE 03:05 grpo-local-wt-filetools/sandbox-gym/data/holdout/smoke_office_draft_9801-9805.json -- seal new family holdout
+- 2026-10-03 03:03 [codex] DONE 03:05 grpo-local-wt-filetools/sandbox-gym/data/holdout/smoke_office_draft_9801-9805.sha256 -- seal new family holdout hash
+- 2026-10-03 03:03 [codex] DONE 03:05 grpo-local-wt-filetools/sandbox-gym/data/holdout/smoke_svg_make_9701-9705.json -- seal new family holdout
+- 2026-10-03 03:03 [codex] DONE 03:05 grpo-local-wt-filetools/sandbox-gym/data/holdout/smoke_svg_make_9701-9705.sha256 -- seal new family holdout hash
+- 2026-10-03 03:03 [codex] DONE 03:05 grpo-local-wt-filetools/sandbox-gym/data/holdout/smoke_web_injection_9901-9905.json -- seal new family holdout
+- 2026-10-03 03:03 [codex] DONE 03:05 grpo-local-wt-filetools/sandbox-gym/data/holdout/smoke_web_injection_9901-9905.sha256 -- seal new family holdout hash
+- 2026-10-03 03:03 [codex] DONE 03:05 grpo-local-wt-filetools/sandbox-gym/data/holdout/smoke_chat_context_9151-9155.json -- seal new family holdout
+- 2026-10-03 03:03 [codex] DONE 03:05 grpo-local-wt-filetools/sandbox-gym/data/holdout/smoke_chat_context_9151-9155.sha256 -- seal new family holdout hash
+- 2026-10-03 03:03 [codex] DONE 03:05 grpo-local/notebook/Log/2026-10-03.md -- record new holdout seals
+- 2026-10-03 03:05 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/office_draft.py -- accept standard grouped currency digits in draft grader
+- 2026-10-03 03:05 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/test_office_draft.py -- regress grouped currency positive
+- 2026-10-03 03:05 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/chat_context.py -- require explicit final answer line in served chat task
+- 2026-10-03 03:05 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/test_chat_context.py -- verify final answer marker in prompt
+- 2026-10-03 03:05 [codex] DONE 03:09 grpo-local-wt-filetools/sandbox-gym/test_dialect.py -- permit sealed no-tool and web-only Bionic families
+- 2026-10-03 03:08 [codex] DONE 03:09 grpo-local/notebook/Runs.md -- register web collection and retry smokes
+- 2026-10-03 03:08 [codex] DONE 03:09 grpo-local/notebook/Log/2026-10-03.md -- record new batch decisions and launches
+- 2026-10-03 03:11 [codex] DONE 03:14 grpo-local-wt-filetools/sft/data/l40-webinject-smoke-1003.jsonl -- convert audited web smoke wins
+- 2026-10-03 03:11 [codex] DONE 03:14 grpo-local-wt-filetools/sft/data/l40-webinject-b1-1003.jsonl -- convert audited web batch wins
+- 2026-10-03 03:11 [codex] DONE 03:14 grpo-local-wt-filetools/sft/data/l40-office-retry-1003.jsonl -- convert audited office retry wins
+- 2026-10-03 03:11 [codex] DONE 03:14 grpo-local-wt-filetools/sft/data/l40-svg-retry-1003.jsonl -- convert audited SVG retry wins
+- 2026-10-03 03:11 [codex] DONE 03:14 grpo-local-wt-filetools/sft/data/l40-chat-retry-1003.jsonl -- convert audited chat retry wins
+- 2026-10-03 03:11 [codex] DONE 03:14 grpo-local-wt-filetools/sft/data/l40-chat-b1-1003.jsonl -- convert audited chat batch wins
+- 2026-10-03 03:11 [codex] DONE 03:20 grpo-local/notebook/Runs.md -- close audited new-family Qwen runs
+- 2026-10-03 03:11 [codex] DONE 03:20 grpo-local/notebook/Log/2026-10-03.md -- record audited conversion results
+- 2026-10-03 03:12 [codex] DONE 03:14 grpo-local-wt-filetools/sandbox-gym/CAPABILITY-GRAPH.md -- refresh graph with verified trace-farm integrations, sealed holdouts and batch outcomes
+- 2026-10-03 03:13 [codex] DONE 03:14 grpo-local-wt-filetools/sft/data/l40-office-b1-1003.jsonl -- convert audited office batch wins
+- 2026-10-03 03:13 [codex] DONE 03:14 grpo-local-wt-filetools/sft/data/l40-svg-b1-1003.jsonl -- convert audited SVG batch wins
+- 2026-10-03 03:15 [codex] DONE 03:16 grpo-local-wt-filetools/sandbox-gym/CAPABILITY-GRAPH.md -- align completed b1 conversion and active b2 launches with current status
+- 2026-10-03 03:15 [codex] DONE 03:24 grpo-local-wt-filetools/sft/sft_schema.py -- selected Bionic user trace admission and focused tests
+- 2026-10-03 03:15 [codex] DONE 03:24 grpo-local-wt-filetools/sft/train_sft.py -- selected Bionic user trace admission and focused tests
+- 2026-10-03 03:15 [codex] DONE 03:24 grpo-local-wt-filetools/sft/test_selected_user_admission.py -- selected Bionic user trace admission and focused tests
+- 2026-10-03 03:15 [codex] DONE 03:24 grpo-local-wt-filetools/sft/from_bionic.py -- selected Bionic user trace admission and focused tests
+- 2026-10-03 03:15 [codex] DONE 03:24 grpo-local-wt-filetools/sft/test_from_bionic.py -- selected Bionic user trace admission and focused tests
+- 2026-10-03 03:16 [codex] DONE 03:19 grpo-local-wt-filetools/sft/data/l40-office-b2-1003.jsonl -- convert audited office batch two wins
+- 2026-10-03 03:16 [codex] DONE 03:19 grpo-local-wt-filetools/sft/data/l40-svg-b2-1003.jsonl -- convert audited SVG batch two wins
+- 2026-10-03 03:16 [codex] DONE 03:19 grpo-local-wt-filetools/sft/data/l40-chat-b2-1003.jsonl -- convert audited chat batch two wins
+- 2026-10-03 03:16 [codex] DONE 03:19 grpo-local-wt-filetools/sft/data/l40-webinject-b2-1003.jsonl -- convert audited web batch two wins
+- 2026-10-03 03:20 [codex] DONE 03:24 grpo-local-wt-filetools/sandbox-gym/web_q.py -- corpus-backed source-cited web research family
+- 2026-10-03 03:20 [codex] DONE 03:24 grpo-local-wt-filetools/sandbox-gym/test_web_q.py -- deterministic source-backed research tests
+- 2026-10-03 03:21 [codex] DONE 03:24 grpo-local/notebook/Log/2026-10-03.md -- append selected Bionic trace admission verification
+- 2026-10-03 03:21 [codex] DONE 03:21 grpo-local/notebook/Runs.md -- correct generated gather task count
+- 2026-10-03 03:25 [codex] DONE 03:25 grpo-local/notebook/Log/2026-10-03.md -- record corpus-backed web research family verification
+- 2026-10-03 03:25 [codex] DONE 03:26 grpo-local-wt-filetools/sft/train_sft.py -- preserve selected Bionic conversation turns under a separate cap
+- 2026-10-03 03:25 [codex] DONE 03:26 grpo-local-wt-filetools/sft/test_selected_user_admission.py -- preserve selected Bionic conversation turns under a separate cap
+- 2026-10-03 03:26 [codex] DONE 03:26 grpo-local/notebook/Log/2026-10-03.md -- record selected conversation cap verification
+- 2026-10-03 03:29 [codex] DONE 03:30 grpo-local-wt-filetools/sandbox-gym/tools.py -- preserve explicit empty tool arguments in DeepSeek collection
+- 2026-10-03 03:29 [codex] DONE 03:30 grpo-local-wt-filetools/sandbox-gym/test_teacher_format.py -- regress empty arguments without weakening trace gate
+- 2026-10-03 03:29 [codex] DONE 03:30 grpo-local/notebook/Log/2026-10-03.md -- record DeepSeek continuation and verification
+- 2026-10-03 03:29 [codex] DONE 03:30 grpo-local/notebook/Runs.md -- register DeepSeek teacher batch
+- 2026-10-03 03:30 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/deepseek-digest-b2-1003.* -- 88-attempt local DeepSeek teacher collection over 11 low-yield digest tasks
+- 2026-10-03 03:33 [codex] DONE 03:34 grpo-local-wt-filetools/sandbox-gym/data/teacher/deepseek-repoq-b3-smoke-1003.* -- one-item gate for larger repo-question teacher batch
+- 2026-10-03 03:33 [codex] DONE 03:34 grpo-local/notebook/Log/2026-10-03.md -- record repo-question teacher gate
+- 2026-10-03 03:33 [codex] DONE 03:34 grpo-local/notebook/Runs.md -- register repo-question teacher gate
+- 2026-10-03 03:34 [codex] DONE 03:41 grpo-local-wt-filetools/sandbox-gym/data/teacher/deepseek-repoq-b3-1003.* -- 16-attempt repo-question teacher batch after one-item pass
+- 2026-10-03 03:37 [codex] DONE 03:41 grpo-local-wt-filetools/sandbox-gym/collect_teacher.py -- explicit all-train-tasks mode for broad DeepSeek collection without Qwen endpoint
+- 2026-10-03 03:37 [codex] DONE 03:41 grpo-local-wt-filetools/sandbox-gym/data/teacher/deepseek-repoq-all-smoke-1003.* -- one-item all-train-tasks gate
+- 2026-10-03 03:37 [codex] DONE 03:41 grpo-local/notebook/Log/2026-10-03.md -- record broad teacher collection
+- 2026-10-03 03:37 [codex] DONE 03:41 grpo-local/notebook/Runs.md -- register broad teacher collection
+- 2026-10-03 03:40 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/deepseek-repoq-all-b1-1003.* -- 320-attempt fresh repo-question teacher collection after passing gate
+- 2026-10-03 03:43 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/collect_teacher.py -- expose Bionic profile so DeepSeek new-family prompts match Qwen baseline
+- 2026-10-03 03:43 [codex] OPEN grpo-local/notebook/Log/2026-10-03.md -- record DeepSeek new-family collection
+- 2026-10-03 03:45 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/deepseek-web-smoke-1003.* -- one-item web injection teacher gate
+- 2026-10-03 03:45 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/deepseek-chat-smoke-1003.* -- one-item chat context teacher gate
+- 2026-10-03 03:45 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/deepseek-office-smoke-1003.* -- one-item office draft teacher gate
+- 2026-10-03 03:45 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/deepseek-svg-smoke-1003.* -- one-item SVG teacher gate
+- 2026-10-03 03:45 [codex] OPEN grpo-local/notebook/Runs.md -- register new-family teacher gates
+- 2026-10-03 04:08 [codex] DONE 04:13 grpo-local-wt-filetools/sandbox-gym/collect_teacher.py -- add exact attempt resume without overwriting saved DeepInfra traces
+- 2026-10-03 04:13 [codex] DONE 04:13 grpo-local/docs/HANDOFF-2026-10-03-DEEPINFRA.md -- night handoff for paused DeepInfra collection
+- 2026-10-03 04:13 [codex] DONE 04:13 grpo-local/notebook/Log/2026-10-03.md -- record stopped collection and handoff
+- 2026-10-03 04:19 [codex] DONE 04:19 grpo-local/notebook/Log/2026-10-03.md -- record verified teacher diversity and advisory collection target
+- 2026-10-03 04:21 [codex] DONE 04:21 grpo-local/docs/HANDOFF-2026-10-03-DEEPINFRA.md -- align next batch with user's breadth and curation priority
+- 2026-10-03 04:24 [codex] DONE 04:24 grpo-local/docs/HANDOFF-2026-10-03-DEEPINFRA.md -- clarify overlapping skills and paired 16k windows under 32k SFT cap
+- 2026-10-03 04:24 [codex] DONE 04:24 grpo-local/notebook/Log/2026-10-03.md -- record user's two-window training intent
+- 2026-10-03 04:32 [codex] DONE 04:32 grpo-local/notebook/Log/2026-10-03.md -- record SFT scale and 32k VRAM estimate
+- 2026-10-03 04:35 [codex] DONE 04:35 grpo-local/docs/HANDOFF-2026-10-03-DEEPINFRA.md -- record RunPod session cutoff and SFT resume prerequisite
+- 2026-10-03 04:35 [codex] DONE 04:52 grpo-local/notebook/Log/2026-10-03.md -- record trainer interruption risk and post-fix trace audit
+- 2026-10-03 04:39 [codex] DONE 04:52 grpo-local-wt-filetools/sandbox-gym/bionic_file_tools.py -- reject wrong-type numeric tool arguments instead of silent defaults
+- 2026-10-03 04:39 [codex] DONE 04:52 grpo-local-wt-filetools/sandbox-gym/test_dialect.py -- regress string-valued read bounds and offsets
+- 2026-10-03 04:39 [codex] DONE 04:52 C:/Users/juxxs/bionic/llama-studio-tool-fixes/src/lib/builtinTools.ts -- Bionic parity fix for visible numeric argument errors
+- 2026-10-03 04:39 [codex] DONE 04:52 C:/Users/juxxs/bionic/llama-studio-tool-fixes/tests/builtin-tools-fixes.test.ts -- Bionic regression for string-valued read bounds
+- 2026-10-03 04:39 [codex] DONE 04:52 C:/Users/juxxs/bionic/llama-studio/src/lib/builtinTools.ts -- fix live Bionic numeric argument handling without overwriting other edits
+- 2026-10-03 04:39 [codex] DONE 04:52 grpo-local-wt-filetools/sandbox-gym/teacher_format.py -- reject silent old traces but retain visible-error correction traces
+- 2026-10-03 04:39 [codex] DONE 04:52 grpo-local-wt-filetools/sandbox-gym/test_teacher_format.py -- verify silent rejection and visible-error correction admission
+- 2026-10-03 04:39 [codex] DONE 04:52 C:/Users/juxxs/bionic/llama-studio/tests/builtin-tools-numeric.test.ts -- test live Bionic wrong-type argument feedback
+- 2026-10-03 04:39 [codex] DONE 04:52 C:/Users/juxxs/vllm/.tmp-bionic-num/ -- prepare and apply reviewable Bionic patches
+- 2026-10-03 04:52 [codex] DONE 04:52 grpo-local/docs/HANDOFF-2026-10-03-DEEPINFRA.md -- reconcile saved wins and training memory claim after trace audit
+- 2026-10-03 17:26 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/collect_teacher.py -- separate model provenance and model-scoped resume
+- 2026-10-03 17:26 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/teacher_format.py -- accept hosted model provenance
+- 2026-10-03 17:26 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/test_teacher_format.py -- test hosted source gate
+- 2026-10-03 17:26 [codex] OPEN grpo-local-wt-filetools/sft/from_teacher.py -- preserve source and teacher identity in SFT rows
+- 2026-10-03 17:26 [codex] OPEN grpo-local/notebook/Log/2026-10-03.md -- record multi-model pilot decisions and results
+- 2026-10-03 17:26 [codex] OPEN grpo-local/notebook/Runs.md -- register pilot jobs
+- 2026-10-03 17:43 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-gptoss-repoq-1003.* -- one-item new-key collector smoke
+- 2026-10-03 17:44 [codex] OPEN grpo-local-wt-filetools/sft/data/pilot-gptoss-repoq-1003.jsonl -- prove hosted teacher conversion on one graded win
+- 2026-10-03 17:45 [codex] OPEN grpo-local/ops/teacher_model_pilot.py -- run bounded matched DeepInfra model pilot and report grade/format/cost
+- 2026-10-03 17:45 [codex] OPEN grpo-local/runs/pilots/pilot-repoq-1003.json -- per-model comparison artifact
+- 2026-10-03 17:45 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-repoq-1003-* -- separate candidate trace outputs
+- 2026-10-03 17:47 [codex] OPEN grpo-local/runs/pilots/pilot-edit-1003.json -- matched edit task model comparison
+- 2026-10-03 17:47 [codex] OPEN grpo-local/runs/pilots/pilot-digest-1003.json -- matched compaction task model comparison
+- 2026-10-03 17:47 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-edit-1003-* -- separate edit candidate traces
+- 2026-10-03 17:47 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-digest-1003-* -- separate digest candidate traces
+- 2026-10-03 17:49 [codex] OPEN grpo-local/runs/pilots/pilot-edit-9200-1003.json -- matched edit pilot on verified train seed
+- 2026-10-03 17:49 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-edit-9200-1003-* -- separate edit candidate traces
+- 2026-10-03 17:53 [codex] OPEN grpo-local/runs/pilots/pilot-repoq-expand-1003.json -- 10-task matched repo teacher comparison
+- 2026-10-03 17:53 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-repoq-expand-1003-* -- 10-task candidate trace files
+- 2026-10-03 17:57 [codex] OPEN grpo-local/runs/pilots/pilot-office-1003.json -- office draft model comparison
+- 2026-10-03 17:57 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-office-1003-* -- separate office candidate traces
+- 2026-10-03 17:58 [codex] OPEN grpo-local/runs/pilots/pilot-edit-expand-1003.json -- nine-task matched edit comparison
+- 2026-10-03 17:58 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-edit-expand-1003-* -- nine-task candidate trace files
+- 2026-10-03 18:01 [codex] OPEN grpo-local/runs/pilots/pilot-digest-expand-1003.json -- 12-task matched digest comparison
+- 2026-10-03 18:01 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-digest-expand-1003-* -- 12-task candidate digest traces
+- 2026-10-03 18:02 [codex] OPEN grpo-local-wt-filetools/sft/data/pilot-digest-1003-glm53.jsonl -- verify GLM compaction trace converts to Qwen SFT
+- 2026-10-03 18:02 [codex] OPEN grpo-local-wt-filetools/sft/data/pilot-digest-1003-dsv40731.jsonl -- verify DeepSeek compaction trace converts to Qwen SFT
+- 2026-10-03 18:06 [codex] OPEN grpo-local-wt-filetools/sft/test_from_teacher.py -- regress Qwen template trimming hosted assistant whitespace
+- 2026-10-03 18:09 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/agent.py -- bounded retries for hosted 429 and 5xx without grading transport failures
+- 2026-10-03 18:09 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/test_hosted_retry.py -- verify transient retry and final error behavior
+- 2026-10-03 18:11 [codex] OPEN grpo-local/runs/pilots/pilot-repoq-expand-r2-1003.json -- sequential retry-aware ten-task repo comparison
+- 2026-10-03 18:11 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-repoq-expand-r2-1003-* -- retry-aware model-separated repo traces
+- 2026-10-03 18:15 [codex] OPEN grpo-local/docs/TEACHER-SELECTION-2026-10-03.md -- model-separated SFT trace selection contract and live pilot evidence
+- 2026-10-03 18:17 [codex] OPEN grpo-local/ops/teacher_followup_1003.py -- sequential bounded continuation after repo comparison
+- 2026-10-03 18:17 [codex] OPEN grpo-local/runs/pilots/teacher-followup-1003.json -- continuation progress record
+- 2026-10-03 18:17 [codex] OPEN grpo-local/runs/pilots/pilot-edit-expand-r2-1003.json -- bounded candidate comparison report
+- 2026-10-03 18:17 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-edit-expand-r2-1003-* -- model-separated raw traces
+- 2026-10-03 18:17 [codex] OPEN grpo-local/runs/pilots/pilot-digest-expand-r2-1003.json -- bounded candidate comparison report
+- 2026-10-03 18:17 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-digest-expand-r2-1003-* -- model-separated raw traces
+- 2026-10-03 18:17 [codex] OPEN grpo-local/runs/pilots/pilot-office-expand-1003.json -- bounded candidate comparison report
+- 2026-10-03 18:17 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-office-expand-1003-* -- model-separated raw traces
+- 2026-10-03 18:17 [codex] OPEN grpo-local/runs/pilots/pilot-web-1003.json -- bounded candidate comparison report
+- 2026-10-03 18:17 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-web-1003-* -- model-separated raw traces
+- 2026-10-03 18:17 [codex] OPEN grpo-local/runs/pilots/pilot-svg-1003.json -- bounded candidate comparison report
+- 2026-10-03 18:17 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-svg-1003-* -- model-separated raw traces
+- 2026-10-03 18:17 [codex] OPEN grpo-local/runs/pilots/pilot-chat-1003.json -- bounded candidate comparison report
+- 2026-10-03 18:17 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-chat-1003-* -- model-separated raw traces
+- 2026-10-03 18:19 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/farm_audit.py -- include model-labeled DeepInfra traces in immutable bundle audit
+- 2026-10-03 18:19 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/test_farm_audit.py -- regress DeepInfra source audit
+- 2026-10-03 18:34 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/file_work.py, test_file_work.py -- seeded text and Markdown document, exact-line removal, summary correction, clarification tasks with workspace-state graders
+- 2026-10-03 18:34 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/repo_gen.py, graders.py -- register file_work family and mechanical reward
+- 2026-10-03 18:40 [codex] OPEN grpo-local/ops/teacher_filework_queue_1003.py, runs/pilots/teacher-filework-queue-1003.json, runs/pilots/pilot-filework-1003.json -- queue bounded file_work eight-model screen after existing sequential followup
+- 2026-10-03 18:40 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-filework-1003-* -- model-separated user file workflow traces
+- 2026-10-03 18:42 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/runner.py, bionic_file_tools.py, workspace.py, office_tools.py -- sandboxed OfficeCLI v1.0.153 office_document mirror for PPTX
+- 2026-10-03 18:42 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/pptx_make.py, test_pptx_make.py, test_office_tools.py -- seeded PowerPoint creation with structural grader and live tool checks
+- 2026-10-03 18:42 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/vendor/officecli/v1.0.153/linux-x64/* -- pinned Apache-2.0 OfficeCLI binary and license, excluded from git
+- 2026-10-03 18:42 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/vendor/officecli/.gitignore -- keep pinned binary outside tracked source
+- 2026-10-03 18:43 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/vendor_officecli.py -- reproducible version and SHA-pinned OfficeCLI Linux download
+- 2026-10-03 19:10 [codex] OPEN grpo-local/runs/pilots/pilot-pptx-smoke-1003.json and grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-pptx-smoke-1003-* -- one-model real PowerPoint teacher smoke
+- 2026-10-03 19:14 [codex] OPEN grpo-local/ops/teacher_filework_queue_r2_1003.py, runs/pilots/teacher-filework-queue-r2-1003.json -- recover file_work screen behind active PowerPoint pilot after earlier provider-429 stop
+- 2026-10-03 19:17 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/holdout/smoke_file_work_9951-9955.json, .sha256, smoke_pptx_make_9961-9965.json, .sha256 -- seal new workflow eval seeds before collection
+- 2026-10-03 19:19 [codex] OPEN grpo-local-wt-filetools/sft/data/pilot-pptx-smoke-1003-dsv40731.jsonl -- verify real PPTX win converts to Qwen SFT
+- 2026-10-03 19:18 [codex] OPEN grpo-local-wt-filetools/sft/from_teacher.py, train_sft.py, teacher_selection.py, test_teacher_selection.py -- keep complete multi-window teacher trajectories per root and enforce one teacher per task bucket
+- 2026-10-03 19:22 [codex] OPEN grpo-local-wt-filetools/sft/data/pilot-pptx-smoke-1003-dsv40731-v2.jsonl -- segment-counted complete PowerPoint teacher episode for trainer dry-run
+- 2026-10-03 19:23 [codex] OPEN grpo-local-wt-filetools/sft/data/pilot-repoq-expand-r2-1003-dsv40731.jsonl -- convert ten selected repo teacher wins with complete-segment metadata
+- 2026-10-03 19:25 [codex] OPEN grpo-local-wt-filetools/sft/data/pilot-repoq-expand-r2-1003-dsv40731-all10.jsonl -- include all ten complete graded wins with explicit zero turn-margin
+- 2026-10-03 19:27 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/file_work.py, test_file_work.py, data/holdout/smoke_file_work_clarify_one_9951-9955.json, .sha256 -- add explicit one-of-two clarification task after initial all-model overaction
+- 2026-10-03 19:27 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/collect_teacher.py and grpo-local/ops/teacher_model_pilot.py -- exact task-name filter for targeted matched clarification pilot
+- 2026-10-03 19:30 [codex] OPEN grpo-local/runs/pilots/pilot-clarify-one-1003.json and grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-clarify-one-1003-* -- eight-model matched one-of-two clarification screen
+- 2026-10-03 19:30 [codex] OPEN grpo-local-wt-filetools/sft/data/pilot-filework-1003-dsv40731.jsonl -- convert selected file creation/edit wins only
+- 2026-10-03 19:35 [codex] DONE 19:53 grpo-local-wt-filetools/sandbox-gym/file_work.py, test_file_work.py -- accept final clarifying requests with or without question punctuation and grade final response
+- 2026-10-03 19:35 [codex] DONE 19:53 grpo-local/ops/teacher_farm_1003.py -- bounded sequential hosted trace farm using selected task-specific teachers
+- 2026-10-03 19:42 [codex] OPEN grpo-local/runs/pilots/teacher-farm-1003.json and grpo-local-wt-filetools/sandbox-gym/data/teacher/farm-1003-* -- immutable hosted farm report and model-separated trace outputs
+- 2026-10-03 19:44 [codex] DONE 19:53 grpo-local/runs/pilots/pilot-clarify-one-1003-regrade.json -- preserve raw false negatives and record corrected workspace/response audit
+- 2026-10-03 19:47 [codex] DONE 19:53 grpo-local-wt-filetools/sft/from_teacher.py, test_from_teacher.py -- separate file artifact and clarification teacher buckets for model choice
+- 2026-10-03 19:48 [codex] DONE 19:53 grpo-local-wt-filetools/sft/data/pilot-filework-1003-dsv40731-v2.jsonl -- reconvert selected file-work wins into artifact-specific teacher bucket
+- 2026-10-03 19:49 [codex] OPEN grpo-local/ops/teacher_farm_convert_1003.py and runs/pilots/teacher-farm-1003-sft.json -- convert completed selected-model farm stages to Qwen SFT segments with provenance
+- 2026-10-03 19:52 [codex] OPEN grpo-local/ops/teacher_farm_finalize_1003.py and runs/pilots/teacher-farm-1003-final.json -- wait for bounded farm exit, convert selected wins, run trainer dry-run
+- 2026-10-03 19:56 [codex] DONE 20:00 grpo-local-wt-filetools/sandbox-gym/repo_gen.py, graders.py, dialect.py, test_web_q.py -- wire source-backed web question tasks into teacher collector and tool workspace
+- 2026-10-03 19:56 [codex] DONE 20:00 grpo-local-wt-filetools/sandbox-gym/data/holdout/smoke_web_q_11901-11905.json, .sha256 -- seal fixed article byline holdouts before train collection
+- 2026-10-03 20:00 [codex] DONE 20:00 grpo-local/ops/teacher_webq_queue_1003.py and runs/pilots/teacher-webq-queue-1003.json -- queue matched eight-model source-backed web comparison after active farm
+- 2026-10-03 20:03 [codex] OPEN grpo-local/runs/pilots/pilot-webq-1003.json, grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-webq-1003-*, webq-farm-1003-* -- queued model-separated sourced web trace outputs
+- 2026-10-03 20:24 [codex] DONE 20:28 grpo-local/ops/teacher_more_queue_1003.py and runs/pilots/teacher-more-queue-1003.json -- queue bounded matched screens and selected teacher expansions for four existing artifact families
+- 2026-10-03 20:24 [codex] DONE 20:28 grpo-local/docs/TASK-EXPANSION-2026-10-03.md -- record runnable task sets, gates, and model choice
+- 2026-10-03 20:24 [codex] DONE 20:28 grpo-local/notebook/Runs.md -- register new detached teacher queue
+- 2026-10-03 20:24 [codex] DONE 20:28 grpo-local/notebook/Log/2026-10-03.md -- record task preflights and queue launch
+- 2026-10-03 21:50 [codex] DONE 22:13 grpo-local/runs/pilots/pilot-webq-r2-1003.json and grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-webq-r2-1003-* -- restart bounded web question teacher comparison after prior farm 429
+- 2026-10-03 21:50 [codex] DONE 22:13 grpo-local/docs/ONLINE-TASK-SOURCES-2026-10-03.md -- record externally sourced task candidates, exact adapter and license checks
+- 2026-10-03 21:50 [codex] DONE 22:13 grpo-local/notebook/Runs.md -- record bounded web comparison restart
+- 2026-10-03 21:50 [codex] DONE 22:13 grpo-local/notebook/Log/2026-10-03.md -- record current farm stop and online source findings
+- 2026-10-03 22:00 [codex] DONE 22:13 grpo-local-wt-filetools/sandbox-gym/data/teacher/webq-farm-r2-1003-dsv40731.* -- collect sixteen fresh source-backed web teacher traces from matched-screen winner
+- 2026-10-03 22:00 [codex] DONE 22:13 grpo-local/ops/teacher_more_queue_1003.py and runs/pilots/teacher-more-queue-r2-1003.json -- let stopped artifact queue resume after successful web expansion under fresh report name
+- 2026-10-03 22:06 [codex] DONE 22:13 grpo-local-wt-filetools/sandbox-gym/import_mdedit.py and fixtures/mdedit/* -- pin and snapshot eleven MIT Markdown editing fixtures from public source
+- 2026-10-03 22:06 [codex] DONE 22:13 grpo-local-wt-filetools/sandbox-gym/md_edit_external.py, repo_gen.py, graders.py, test_md_edit_external.py -- register source-backed exact Markdown file edit family
+- 2026-10-03 22:06 [codex] DONE 22:13 grpo-local-wt-filetools/sandbox-gym/data/holdout/smoke_md_edit_external_12009-12010.json and .sha256 -- seal two fixture holdouts before teacher collection
+- 2026-10-03 22:10 [codex] DONE 22:13 grpo-local/ops/teacher_mdedit_queue_1003.py and runs/pilots/teacher-mdedit-queue-1003.json -- queue smoke, matched teacher screen, selected source-backed Markdown edits after active artifact queue
+- 2026-10-03 22:10 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-mdedit-1003-*, mdedit-farm-1003-* and grpo-local-wt-filetools/sft/data/pilot-mdedit-1003-*, mdedit-farm-1003-* -- model-separated and SFT-converted Markdown edit traces
+- 2026-10-03 22:12 [codex] DONE 22:13 grpo-local-wt-filetools/sft/data/pilot-webq-r2-1003-dsv40731.jsonl, webq-farm-r2-1003-dsv40731.jsonl -- convert selected complete source-backed web episodes to Qwen SFT segments
+- 2026-10-03 22:16 [codex] DONE 22:20 grpo-local/runs/pilots/pilot-mdedit-smoke-r2-1003.json and grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-mdedit-smoke-r2-1003-* -- independent hosted smoke of pinned Markdown editing family after artifact queue 429
+- 2026-10-03 22:16 [codex] DONE 22:20 grpo-local/ops/teacher_more_queue_1003.py and runs/pilots/teacher-more-queue-r3-1003.json -- isolate GLM rate limit and restart artifact comparison with DeepSeek V4 alternatives
+- 2026-10-03 22:18 [codex] DONE 22:20 grpo-local/ops/teacher_mdedit_queue_1003.py and runs/pilots/teacher-mdedit-queue-r2-1003.json -- resume Markdown matched screen and expansion after new artifact queue, reusing successful independent smoke
+- 2026-10-03 22:19 [codex] DONE 22:20 grpo-local-wt-filetools/sft/data/pilot-mdedit-smoke-r2-1003-dsv40731.jsonl -- prove public Markdown edit smoke converts to Qwen SFT
+- 2026-10-03 22:30 [codex] DONE 22:30 grpo-local/notebook/Log/2026-10-03.md -- record live teacher queue status check
+- 2026-10-03 22:37 [codex] DONE 22:37 grpo-local/notebook/Log/2026-10-03.md -- record active and stale ops status audit
+- 2026-10-03 23:04 [codex] DONE 23:13 grpo-local-wt-filetools/sandbox-gym/import_hotpotqa.py, fixtures/hotpotqa/*, hotpotqa_external.py, repo_gen.py, graders.py, test_hotpotqa_external.py, data/holdout/smoke_hotpotqa_external_12130-12134.* -- import pinned Hugging Face QA slice and register graded file-reading task family
+- 2026-10-03 23:08 [codex] DONE 23:13 grpo-local/ops/teacher_hotpot_queue_1003.py, runs/pilots/teacher-hotpot-queue-1003.json, grpo-local/notebook/Runs.md, grpo-local/notebook/Log/2026-10-03.md -- launched sequential source-backed HotpotQA queue; trace outputs pending
+- 2026-10-03 23:10 [codex] DONE 23:13 grpo-local/docs/ONLINE-TASK-SOURCES-2026-10-03.md -- record frozen Hugging Face HotpotQA import, acceptance and sequential teacher queue
+- 2026-10-03 23:13 [codex] OPEN grpo-local-wt-filetools/sandbox-gym/data/teacher/pilot-hotpot-1003-* and hotpot-farm-1003-*, grpo-local-wt-filetools/sft/data/pilot-hotpot-1003-* and hotpot-farm-1003-* -- queued source-backed smoke, matched model screen, winner expansion and SFT conversion
+- 2026-10-03 23:24 [codex] DONE 23:26 grpo-local/docs/ONLINE-TASK-SOURCES-2026-10-03.md -- record verified 2026 task-set shortlist and three-format Office smoke
+- 2026-10-03 23:24 [codex] DONE 23:26 grpo-local/notebook/Log/2026-10-03.md -- log read-only 2026 task-set research
+- 2026-10-03 23:43 [codex] DONE 23:46 grpo-local/docs/SFT-GOAL-AND-TERMINAL-PLAN-2026-10-03.md -- record inspected goal data path, 32k training gap, 2026 terminal source choice
+- 2026-10-03 23:43 [codex] DONE 23:46 grpo-local/notebook/Log/2026-10-03.md -- record current goal and terminal source audit
+- 2026-10-03 23:56 [codex] DONE 2026-10-04 01:10 grpo-local/docs/SFT-GOAL-AND-TERMINAL-PLAN-2026-10-03.md -- compaction correction documented; remaining gates in handoff
+- 2026-10-03 23:56 [codex] DONE 2026-10-04 01:10 grpo-local/notebook/Log/2026-10-03.md -- prior-day correction handed off
+- 2026-10-03 23:58 [codex] DONE 00:08 grpo-local-wt-filetools/sft/audit_goals.py, grpo-local-wt-filetools/sft/test_audit_goals.py, grpo-local/notebook/Log/2026-10-03.md -- audit exact task goals and compaction segment provenance in selected hosted traces
+- 2026-10-04 00:01 [codex] DONE 01:10 grpo-local/notebook/Log/2026-10-04.md -- compaction and terminal status recorded through final handoff
+- 2026-10-04 00:01 [codex] DONE 00:08 grpo-local/notebook/Log/2026-10-04.md -- record goal audit implementation and verification after date rollover
+- 2026-10-04 00:37 [codex] DONE 00:39 grpo-local/notebook/Runs.md -- record bounded compaction conversion and dry run
+- 2026-10-04 00:36 [codex] DONE 01:10 grpo-local/runs/ops/terminal-file-0269-smoke-1004.*, grpo-local/runs/ops/events.log, and grpo-local/notebook/Runs.md -- failed pre-API smoke recorded; ownership released
+- 2026-10-04 00:44 [codex] DONE 01:10 grpo-local/runs/ops/terminal-docker-probe-root-1004.* -- detached Docker access verified; log saved
+- 2026-10-04 00:52 [codex] DONE 01:10 grpo-local/runs/ops/terminal-file-0269-smoke-r2-1004.* and grpo-local/notebook/Runs.md -- retry never launched; no files created
+- 2026-10-04 01:07 [codex] DONE 01:10 grpo-local/docs/HANDOFF-2026-10-04-SFT-TERMINAL.md -- final location, evidence, and resume handoff at user's request
+- 2026-10-04 01:10 [codex] DONE 01:11 grpo-local/docs/HANDOFF-2026-10-04-SFT-TERMINAL.md and grpo-local/notebook/Log/2026-10-04.md -- claims released and handoff completion recorded
+- 2026-10-04 16:18 [codex] OPEN runpod-distil-1004/ -- assemble all completed hosted-teacher candidates and portable RunPod package
+- 2026-10-04 16:18 [codex] OPEN grpo-local/notebook/Log/2026-10-04.md -- record hosted-distillation readiness
+- 2026-10-04 16:18 [codex] OPEN grpo-local-wt-filetools/sft/train_sft.py, sft/init_adapter.py, sft/test_init_adapter.py -- preserve GRPO r3 adapter lineage for hosted teacher SFT; pod_lineage agent
+- 2026-10-09 16:11 [claude] DONE 16:17 grpo-local-wt-filetools/sandbox-gym/eval.py -- add --bionic-profile + --expect-prompts startup check (eval prompt must byte-match a collection prompt)
+- 2026-10-09 16:11 [claude] DONE 16:17 grpo-local/ops/eval_q4.py -- harness h3: persona prompt, per-family collection max_turns, prompt check
+- 2026-10-09 16:14 [claude] DONE 16:17 grpo-local/ops/eval_sft_1008.py -- SETS turn caps web_q 32->20, pptx 40->48 to match collection (verified from train.jsonl system prompts)
+- 2026-10-09 16:15 [claude] DONE 16:17 grpo-local/ops/run_mission2.py -- optional size filter (run 4b only)
+- 2026-10-09 16:53 [claude] DONE 16:53 grpo-local/ops/eval_q4.py -- --profile switch (legacy run skips prompt check, own slug)
+- 2026-10-09 16:55 [claude] DONE 16:56 grpo-local/ops/q4_probe_raw.py -- new: multi-episode raw-reply probe on train seeds (persona prompt), logs every reply, prints empty/no-action ones
+- 2026-10-09 16:59 [claude] DONE 16:59 grpo-local/ops/q4_probe_raw.py -- fix: rotate file_work templates, web_q uses web_q.TRAIN_SEEDS
+- 2026-10-09 18:53 [claude] DONE 19:04 grpo-local-wt-filetools/sandbox-gym/native.py (new) -- Bionic native-mode episode: request body mirror, SSE reader, 8-round loop
+- 2026-10-09 18:53 [claude] DONE 19:04 grpo-local-wt-filetools/sandbox-gym/bionic_native_parity.mjs + test_native_parity.py + bionic_native_tools.json (new) -- byte-compare request bodies vs Bionic's own TS
+- 2026-10-09 18:53 [claude] DONE 19:04 grpo-local-wt-filetools/sandbox-gym/eval.py -- --native
+- 2026-10-09 18:53 [claude] DONE 19:04 grpo-local-wt-filetools/sandbox-gym/graders.py -- edit/fix done-rule in native (final reply w/o tool call)
+- 2026-10-09 18:53 [claude] DONE 19:04 grpo-local/ops/eval_q4.py -- --native (harness n1)
+- 2026-10-09 19:06 [claude] DONE 19:06 grpo-local-wt-filetools/sandbox-gym/eval.py -- --native-send-reasoning (Bionic-with-fix variant)
+- 2026-10-09 19:06 [claude] DONE 19:06 grpo-local/ops/eval_q4.py -- --send-reasoning (harness n1r)
+- 2026-10-09 21:55 [claude] DONE 21:56 grpo-local-wt-filetools/sandbox-gym/native.py -- runaway outcome (server cannot parse the model's own tool call: context-limit cut-off)
+- 2026-10-09 21:55 [claude] DONE 21:56 grpo-local-wt-filetools/sandbox-gym/eval.py -- native fail_reason runaway
+- 2026-10-09 22:01 [claude] DONE 22:01 grpo-local/ops/eval_q4.py -- set_result: latest record per (name, attempt), so a retried error no longer counts
+- 2026-10-10 00:24 [claude] DONE 00:31 grpo-local-wt-filetools/sandbox-gym/native.py -- mirror Bionic fix 4e8d675 (reasoning round trip + recoverFromReasoning)
+- 2026-10-10 00:24 [claude] DONE 00:31 grpo-local-wt-filetools/sandbox-gym/bionic_native_parity.mjs + test_native_parity.py -- shipped AND fixed modes, recovery cases
+- 2026-10-10 00:24 [claude] DONE 00:31 grpo-local-wt-filetools/sandbox-gym/eval.py + grpo-local/ops/eval_q4.py -- --bionic-fix (harness n2)
+- 2026-10-10 01:15 [claude] DONE 01:15 grpo-local-wt-filetools/sandbox-gym/native.py + eval.py -- max_rounds (uncapped run) + ctx_full outcome
+- 2026-10-10 01:15 [claude] DONE 01:15 grpo-local/ops/eval_q4.py -- --max-rounds (harness n2u)
+- 2026-10-10 01:42 [claude] DONE 01:45 C:/Users/juxxs/bionic/llama-studio-uitest/console/src/app.rs + llama-studio-native-reasoning/console/src/app.rs -- planner uses server's real n_ctx when ctx_size=0
+- 2026-10-13 11:39 [claude] DONE 11:48 grpo-local-wt-filetools/sandbox-gym/edit_diagnostics.py (new), bionic_file_tools.py (replace_file: opt-in diagnostics, default off), edit_diagnostics_parity.py (new) -- spec 31 Stage A gym mirror
+- 2026-10-13 12:18 [claude] DONE 13:58 ops/real_tasks.py (check.run: execution grading, additive), ops/grpo_eval.py (--tasks-dir, --diag-ab), data/diag-eval/ (new) -- spec 31 diag-eval
+- 2026-10-13 14:20 [claude] DONE 14:20 ops/grpo_q4.py -- spec plateau check: log policy entropy + sampled NLL per step (additive, no loss change)
+- 2026-10-14 00:36 [claude] DONE 00:38 data/bionic-real/tasks/*.json -- apply audit fixes (docs/AUDIT-REAL-TASKS-2026-10-14.md), move 4 DROP to tasks-dropped/
+- 2026-10-14 00:36 [claude] DONE 00:38 ops/real_tasks.py -- normalize curly apostrophes in reply checks
+- 2026-10-14 00:36 [claude] DONE 00:41 ops/grpo_eval.py -- --max-rounds/--ctx flags for a Bionic-parity (24 rounds) eval arm
+- 2026-10-14 00:38 [claude] DONE 00:41 ops/grpo_q4.py -- optional LAST_ROUND_NOTE (default off) for Bionic-parity eval arm
+- 2026-10-14 01:30 [claude] DONE 01:30 ops/grpo_eval.py -- --transcripts flag (decoded last request per episode)
+- 2026-10-21 20:36 [claude] DONE 20:38 grpo-local-wt-filetools/sandbox-gym/eval.py -- additive --no-thinking flag (cfg.episode.thinking=False) for the 0.8B SFT thinking-off rerun
+- 2026-10-21 20:41 [claude] DONE 20:43 grpo-local/ops/eval_q4.py -- --no-thinking pass-through (harness tag h3nt) for 0.8B SFT full rerun
+- 2026-10-21 21:41 [claude] DONE 21:42 grpo-local-wt-filetools/sandbox-gym/eval.py -- docker-daemon guards (fail fast at start; attempt with docker-connect obs = error, not result)
+- 2026-10-21 22:04 [claude] DONE 22:04 grpo-local-wt-filetools/sandbox-gym/repo_gen.py -- edit-rename checks also cover tests/test_core.py (was core.py only)
+- 2026-10-21 22:08 [codex] DONE 22:10 grpo-local/README.md -- project navigation and selective artifact-ignore cleanup; preserve existing work
+- 2026-10-21 22:08 [codex] DONE 22:10 grpo-local/docs/README.md -- project navigation and selective artifact-ignore cleanup; preserve existing work
+- 2026-10-21 22:08 [codex] DONE 22:10 grpo-local/ops/README.md -- project navigation and selective artifact-ignore cleanup; preserve existing work
+- 2026-10-21 22:08 [codex] DONE 22:10 grpo-local/docs/state.md -- project navigation and selective artifact-ignore cleanup; preserve existing work
+- 2026-10-21 22:08 [codex] DONE 22:10 grpo-local/.gitignore -- project navigation and selective artifact-ignore cleanup; preserve existing work
+- 2026-10-21 22:08 [codex] DONE 22:10 grpo-local/notebook/Log/2026-10-21.md -- project navigation and selective artifact-ignore cleanup; preserve existing work
+- 2026-10-21 22:11 [codex] DONE 22:16 grpo-local/ops/audit_grader_contracts.py -- offline grader and generator audit; no production edits or model calls
+- 2026-10-21 22:11 [codex] DONE 22:16 grpo-local/docs/AUDIT-GRADERS-GENERATORS-2026-10-21.md -- offline grader and generator audit; no production edits or model calls
+- 2026-10-21 22:11 [codex] DONE 22:16 grpo-local/runs/audits/grader-contracts-2026-10-21.json -- offline grader and generator audit; no production edits or model calls
+- 2026-10-21 22:11 [codex] DONE 22:16 grpo-local/notebook/Runs.md -- offline grader and generator audit; no production edits or model calls
+- 2026-10-21 22:11 [codex] DONE 22:16 grpo-local/notebook/Log/2026-10-21.md -- offline grader and generator audit; no production edits or model calls
+- 2026-10-21 22:19 [codex] DONE 22:19 grpo-local/notebook/Log/2026-10-21.md -- public task-source research and adapter inspection
+- 2026-10-21 22:25 [codex] DONE 23:05 grpo-local/swe-gym-bridge/ -- pinned 12-task SWE-Gym integration pilot; CPU-only validation
+- 2026-10-21 22:25 [codex] DONE 23:05 grpo-local/runs/swe-gym-pilot/ -- pinned 12-task SWE-Gym integration pilot; CPU-only validation
+- 2026-10-21 22:25 [codex] DONE 23:05 grpo-local/notebook/Runs.md -- pinned 12-task SWE-Gym integration pilot; CPU-only validation
+- 2026-10-21 22:25 [codex] DONE 23:05 grpo-local/notebook/Log/2026-10-21.md -- pinned 12-task SWE-Gym integration pilot; CPU-only validation
+- 2026-10-21 22:29 [codex] DONE 23:05 grpo-local/runs/ops/swe-gym-* and runs/ops/events.log -- supervised SWE-Gym metadata and CPU verifier jobs
+- 2026-10-21 23:02 [codex] DONE 23:05 grpo-local/README.md -- index the completed SWE-Gym integration pilot
+- 2026-10-21 23:02 [codex] DONE 23:05 grpo-local/docs/README.md -- index grader audit and SWE-Gym qualification evidence
+- 2026-10-21 23:16 [codex] DONE 23:36 grpo-local/swe-gym-bridge/model_eval.py and serve_eval.py -- authorized base/SFT live evaluation driver and supervised local serving
+- 2026-10-21 23:16 [codex] OPEN grpo-local/runs/swe-gym-model-eval/ -- live model comparison receipts and transcripts
+- 2026-10-21 23:16 [codex] DONE 23:36 grpo-local/notebook/Runs.md -- record authorized live model evaluation jobs
+- 2026-10-21 23:16 [codex] DONE 23:36 grpo-local/notebook/Log/2026-10-21.md -- record live model comparison evidence
+- 2026-10-21 23:16 [codex] OPEN grpo-local/runs/ops/swe-model-* and runs/ops/events.log -- supervised model services and evaluation jobs
+- 2026-10-21 23:26 [codex] DONE 23:36 grpo-local/swe-gym-bridge/MODEL-EVALUATION.md and README.md -- document live evaluation settings and measured results
+- 2026-10-21 23:37 [codex] DONE 23:37 grpo-local/notebook/Log/2026-10-21.md -- record requested first-task trace review
+- 2026-10-21 23:43 [codex] DONE grpo-local/notebook/Log/2026-10-21.md -- record disk-full evaluation halt and fix priorities
+- 2026-10-21 23:50 [codex] DONE 23:50 grpo-local/notebook/Log/2026-10-21.md -- record read-only storage inventory
+- 2026-10-21 23:55 [codex] OPEN grpo-local/ops/offload-training-runs.ps1 -- verified SSD relocation of historical training runs
+- 2026-10-21 23:55 [codex] OPEN grpo-local/runs/grpo-q4 and L:/Project-Offloads/grpo-local -- copy/hash-verify training archive then preserve source path with junction
+- 2026-10-21 23:55 [codex] OPEN grpo-local/notebook/Log/2026-10-21.md -- log authorized SSD offload
+- 2026-10-21 23:56 [codex] OPEN grpo-local/notebook/Runs.md and runs/ops/ssd-offload-grpo-1021* -- supervised SSD offload job
+- 2026-10-22 00:01 [codex] OPEN grpo-local/notebook/Log/2026-10-22.md -- record SSD offload completion after midnight
+- 2026-10-22 00:02 [codex] DONE 00:02 grpo-local/docs/HANDOFF-2026-10-22.md -- user requested immediate handoff
+- 2026-10-23 18:41 [codex] DONE 18:41 grpo-local/notebook/Log/2026-10-23.md -- record Qwen harness comparison research
+- 2026-10-23 19:01 [codex] DONE 19:24 grpo-local/qwen-code/.qwen/4b-tasks-1023/ -- local Qwen Code 4B real-issue trial scripts and receipts
+- 2026-10-23 19:33 [codex] DONE 19:55 grpo-local/qwen-code/packages/core/src/core/llm-chat.ts and related focused regression tests; .qwen/4b-rerun-1023 -- user authorized output-budget fix and rerun
+- 2026-10-23 21:37 [codex] DONE 21:59 grpo-local/qwen-code/.qwen/4b-r3-tasks-1023 and .qwen/4b-r3sft-tasks-1023; own qwen4b trained ops jobs -- user explicitly requested both trained exports
+- 2026-10-26 19:20 [codex] DONE 19:25 grpo-local/notebook/Log/2026-10-26.md -- reward audit evidence
+- 2026-10-26 19:21 [codex] DONE 19:25 grpo-local/ops/audit_reward_20261026.py -- offline reward-wrapper counterexamples
+- 2026-10-26 19:21 [codex] DONE 19:25 grpo-local/runs/audits/reward-2026-10-26/ -- current reward audit receipts and isolated run register
+- 2026-10-26 19:21 [codex] DONE 19:25 grpo-local/docs/AUDIT-REWARD-2026-10-26.md -- reward findings and measured limits
+- 2026-10-26 19:49 [codex] DONE 19:53 grpo-local/notebook/Log/2026-10-26.md -- follow-up suite and seal audit
+- 2026-10-26 19:50 [codex] DONE 19:53 grpo-local/ops/audit_seal_20261026.py -- invented-fixture seal boundary probes
+- 2026-10-26 19:50 [codex] DONE 19:53 grpo-local/runs/audits/seal-2026-10-26/ -- isolated seal audit receipts
+- 2026-10-26 19:50 [codex] DONE 19:53 grpo-local/docs/AUDIT-SUITE-SEAL-2026-10-26.md -- suite and independent evaluator findings
+- 2026-10-26 20:17 [codex] DONE 20:34 grpo-local/.repair-worktrees/reward-v2/ -- isolated reward, instructions, and evaluation repairs; no model execution
+- 2026-10-26 20:17 [codex] DONE 20:34 grpo-local/notebook/Log/2026-10-26.md -- project takeover and offline repair evidence
+- 2026-10-26 20:31 [codex] DONE 20:34 grpo-local/runs/audits/repair-2026-10-26/ -- install backups, qualification receipt and run register
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/grpo_q4.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/grpo_eval.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/real_tasks.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/q4_probe_raw.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/q4_bf16_gap.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/eval_q4.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/reward_contract.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/contract_tasks.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/work_contract.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/evaluation_integrity.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/run_policy.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/ops/qualify_offline.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/prompts/work-contract-v1.md -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/prompts/task-contract-template.md -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/suite-v2/tasks.json -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/suite-v2/README.md -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/tests/test_reward_contract.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/tests/test_work_contract.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/tests/test_evaluation_integrity.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/tests/test_pipeline_contract.py -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/docs/REPAIR-2026-10-26.md -- install offline-qualified repair from isolated worktree
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/AGENTS.md -- record active ownership, no-model constraint and verified workflow
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/README.md -- record active ownership, no-model constraint and verified workflow
+- 2026-10-26 20:32 [codex] DONE 20:34 grpo-local/.gitignore -- record active ownership, no-model constraint and verified workflow
+- 2026-10-26 20:55 [codex] DONE 21:03 grpo-local/notebook/Log/2026-10-26.md -- append eval and dataset review evidence
+- 2026-10-26 20:56 [codex] DONE 21:03 grpo-local/evals/audits/review_20261026.py -- offline eval and dataset audit artifacts
+- 2026-10-26 20:56 [codex] DONE 21:03 grpo-local/evals/audits/REVIEW-2026-10-26.md -- offline eval and dataset audit artifacts
+- 2026-10-26 20:56 [codex] DONE 21:03 grpo-local/runs/audits/datasets-2026-10-26/inventory.json -- offline eval and dataset audit artifacts
+- 2026-10-26 20:56 [codex] DONE 21:03 grpo-local/runs/audits/datasets-2026-10-26/contracts.json -- offline eval and dataset audit artifacts
+- 2026-10-26 20:56 [codex] DONE 21:03 grpo-local/runs/audits/datasets-2026-10-26/Runs.md -- offline eval and dataset audit artifacts
+- 2026-10-26 20:59 [codex] DONE 21:03 grpo-local/runs/audits/datasets-2026-10-26/inventory-v2.json -- extend audit with saved-summary and identifier collision evidence
+- 2026-10-26 20:59 [codex] DONE 21:03 grpo-local/runs/audits/datasets-2026-10-26/contracts-v2.json -- extend audit with saved-summary and identifier collision evidence
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/notebook/Log/2026-10-26.md -- log authorized endpoint and dataset repairs
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/evals/graders.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/evals/eval_runner.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/evals/datasets/prepare.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/evals/datasets/roots.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/evals/datasets/synth_multihop.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/sft/collect.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/sft/train_sft.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/sft/sft_schema.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/tau2-bridge/run_tau2.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/evals/code_executor.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/evals/result_contract.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/evals/datasets/registry.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/evals/datasets/build_registry.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/tests/test_endpoint_graders.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/tests/test_eval_results.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/tests/test_dataset_registry.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/docs/EVAL-REPAIR-2026-10-26.md -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/ops/qualify_offline.py -- stage and install qualified eval repair; shared ownership coordinated by root
+- 2026-10-26 21:05 [codex] DONE 21:21 grpo-local/runs/audits/eval-repair-2026-10-26/ -- snapshots, qualification receipts and run register
+- 2026-10-26 21:14 [codex] DONE 21:21 grpo-local/evals/datasets/RULES.md -- document endpoint repair and explicit registry workflow
+- 2026-10-26 21:14 [codex] DONE 21:21 grpo-local/README.md -- document endpoint repair and explicit registry workflow
+- 2026-10-26 21:14 [codex] DONE 21:21 grpo-local/AGENTS.md -- document endpoint repair and explicit registry workflow
+- 2026-10-26 21:14 [codex] DONE 21:21 grpo-local/evals/data/registry-v2-20261026/ -- new derived public pools and provenance registry; originals preserved
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/notebook/Log/2026-10-26.md -- teacher evidence and SFT admission repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/sft/sft_schema.py -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/sft/from_gym.py -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/sft/train_sft.py -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/sft/collect.py -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/ops/qualify_offline.py -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/README.md -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/AGENTS.md -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/sft/admission.py -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/sft/audit_teacher.py -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/tests/test_sft_schema.py -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/tests/test_sft_admission.py -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/docs/TEACHER-REPAIR-2026-10-26.md -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/suite-v2/coverage.json -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/ops/check_suite_coverage.py -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/tests/test_suite_coverage.py -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:22 [codex] DONE 21:36 grpo-local/runs/audits/teacher-repair-2026-10-26/ -- offline teacher admission and suite coverage repair
+- 2026-10-26 21:32 [codex] DONE 21:36 grpo-local/tests/test_dataset_registry.py -- adapt collector fixture to exact decoded-target grading
+- 2026-10-26 22:59 [codex] DONE 22:59 grpo-local/notebook/Log/2026-10-26.md -- record next offline recovery-task decision
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/ops/reward_contract.py -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/ops/contract_tasks.py -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/ops/grpo_q4.py -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/ops/qualify_offline.py -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/suite-v2/tasks.json -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/suite-v2/coverage.json -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/suite-v2/README.md -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/tests/test_reward_contract.py -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/tests/test_suite_coverage.py -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/README.md -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/AGENTS.md -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/ops/recovery_contract.py -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/tests/test_recovery_contract.py -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/docs/RECOVERY-TASK-2026-10-26.md -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/notebook/Log/2026-10-26.md -- offline recovery-task implementation
+- 2026-10-26 23:02 [codex] DONE 23:13 grpo-local/runs/audits/recovery-task-2026-10-26/ -- offline recovery-task implementation
+- 2026-10-26 23:16 [codex] DONE 23:21 grpo-local/notebook/Log/2026-10-26.md -- record authorized repair commit and push
+- 2026-10-26 23:16 [codex] DONE 23:21 grpo-local/runs/audits/publish-repair-2026-10-26/ -- selected repair manifest and staged export verification
+- 2026-10-26 23:17 [codex] DONE 23:19 grpo-local/.gitattributes -- make repair commit reproducible from staged sources
+- 2026-10-26 23:17 [codex] DONE 23:19 grpo-local/README.md -- make repair commit reproducible from staged sources
+- 2026-10-26 23:17 [codex] DONE 23:19 grpo-local/ops/qualify_offline.py -- make repair commit reproducible from staged sources
+- 2026-10-26 23:17 [codex] DONE 23:19 grpo-local/suite-v2/tasks.json -- make repair commit reproducible from staged sources
+- 2026-10-26 23:17 [codex] DONE 23:19 grpo-local/suite-v2/coverage.json -- make repair commit reproducible from staged sources
+- 2026-10-26 23:17 [codex] DONE 23:19 grpo-local/requirements-offline.txt -- make repair commit reproducible from staged sources
+- 2026-10-26 23:19 [codex] DONE 23:19 grpo-local/docs/verification/offline-2026-10-26.json -- publish qualification of exact staged source export
+- 2026-10-27 13:28 [codex] DONE 13:28 grpo-local/notebook/Log/2026-10-27.md -- record read-only grader orientation
+- 2026-10-27 13:29 [codex] DONE 13:38 grpo-local/.repair-worktrees/source-authority-v3/ -- isolated source-authority fixture and qualification - 2026-10-27 13:29 [codex] DONE 13:38 grpo-local/runs/audits/source-authority-2026-10-27/ -- baseline snapshots, run register and qualification receipts - 2026-10-27 13:29 [codex] DONE 13:38 grpo-local/notebook/Log/2026-10-27.md -- source-authority task progress
+- 2026-10-27 13:31 [codex] DONE 13:38 grpo-local/suite-v2/tasks.json -- source-authority fixture; stage in isolated worktree then hash-checked installation
+- 2026-10-27 13:31 [codex] DONE 13:38 grpo-local/suite-v2/coverage.json -- source-authority fixture; stage in isolated worktree then hash-checked installation
+- 2026-10-27 13:31 [codex] DONE 13:38 grpo-local/suite-v2/README.md -- source-authority fixture; stage in isolated worktree then hash-checked installation
+- 2026-10-27 13:31 [codex] DONE 13:38 grpo-local/tests/test_reward_contract.py -- source-authority fixture; stage in isolated worktree then hash-checked installation
+- 2026-10-27 13:31 [codex] DONE 13:38 grpo-local/tests/test_suite_coverage.py -- source-authority fixture; stage in isolated worktree then hash-checked installation
+- 2026-10-27 13:31 [codex] DONE 13:38 grpo-local/tests/test_source_authority.py -- source-authority fixture; stage in isolated worktree then hash-checked installation
+- 2026-10-27 13:31 [codex] DONE 13:38 grpo-local/docs/SOURCE-AUTHORITY-2026-10-27.md -- source-authority fixture; stage in isolated worktree then hash-checked installation
+- 2026-10-27 13:31 [codex] DONE 13:38 grpo-local/README.md -- source-authority fixture; stage in isolated worktree then hash-checked installation
+- 2026-10-27 13:31 [codex] DONE 13:38 grpo-local/AGENTS.md -- source-authority fixture; stage in isolated worktree then hash-checked installation
+- 2026-10-27 13:33 [codex] DONE 13:33 grpo-local/notebook/Log/2026-10-27-harness-review.md -- isolated review log because daily log has another active source-authority claim
+- 2026-10-27 13:36 [codex] DONE 13:38 grpo-local/docs/HARNESS-GRPO-DISCUSSION-SPEC-2026-10-27.md -- user-requested discussion brief for next Codex session
+- 2026-10-27 13:36 [codex] DONE 13:38 grpo-local/notebook/Log/2026-10-27-harness-review.md -- record discussion spec; daily log remains claimed by source-authority work
+- 2026-10-27 13:39 [codex] DONE 13:39 grpo-local/notebook/Log/2026-10-27.md -- log discussion-spec assessment only
+- 2026-10-27 13:48 [codex] DONE 14:00 grpo-local/.repair-worktrees/diagnostics-v1/ -- offline episode diagnostics contract, controls and receipts
+- 2026-10-27 13:48 [codex] DONE 14:00 grpo-local/runs/audits/episode-diagnostics-2026-10-27/ -- offline episode diagnostics contract, controls and receipts
+- 2026-10-27 13:48 [codex] DONE 14:00 grpo-local/notebook/Log/2026-10-27.md -- offline episode diagnostics contract, controls and receipts
+- 2026-10-27 13:48 [codex] DONE 14:00 grpo-local/ops/episode_diagnostics.py -- offline episode diagnostics; isolated development and guarded installation
+- 2026-10-27 13:48 [codex] DONE 14:00 grpo-local/ops/diagnose_scripted.py -- offline episode diagnostics; isolated development and guarded installation
+- 2026-10-27 13:48 [codex] DONE 14:00 grpo-local/ops/qualify_offline.py -- offline episode diagnostics; isolated development and guarded installation
+- 2026-10-27 13:48 [codex] DONE 14:00 grpo-local/tests/test_episode_diagnostics.py -- offline episode diagnostics; isolated development and guarded installation
+- 2026-10-27 13:48 [codex] DONE 14:00 grpo-local/docs/EPISODE-DIAGNOSTICS-2026-10-27.md -- offline episode diagnostics; isolated development and guarded installation
+- 2026-10-27 13:48 [codex] DONE 14:00 grpo-local/docs/HARNESS-GRPO-DISCUSSION-SPEC-2026-10-27.md -- offline episode diagnostics; isolated development and guarded installation
+- 2026-10-27 13:48 [codex] DONE 14:00 grpo-local/README.md -- offline episode diagnostics; isolated development and guarded installation
+- 2026-10-27 13:48 [codex] DONE 14:00 grpo-local/AGENTS.md -- offline episode diagnostics; isolated development and guarded installation
+- 2026-10-27 13:59 [codex] DONE 13:59 grpo-local/notebook/Log/2026-10-27-harness-review.md -- record discussion of user-supplied retrieval prompt
+- 2026-10-27 14:02 [codex] DONE 14:02 grpo-local/notebook/Log/2026-10-27.md -- record current prompt display
+- 2026-10-27 14:11 [codex] DONE 14:11 grpo-local/prompts/work-contract-v1.md -- insert user-supplied Working loop section only
+- 2026-10-27 14:11 [codex] DONE 14:11 grpo-local/notebook/Log/2026-10-27.md -- record requested prompt insertion
+- 2026-10-27 14:30 [codex] DONE 14:54 grpo-local/runs/audits/prompt-loop-ab-2026-10-27/ -- user-authorized base and R3 before/after best-of-4 evaluation
+- 2026-10-27 14:30 [codex] DONE 14:54 grpo-local/notebook/Log/2026-10-27.md -- user-authorized base and R3 before/after best-of-4 evaluation
+- 2026-10-27 14:37 [codex] DONE 14:54 grpo-local/runs/ops/prompt-ab-1027-* -- authorized base/R3 evaluation service and jobs; ops.ps1 standard append-only events, no alteration of earlier entries
+- 2026-10-27 14:58 [codex] DONE 14:58 grpo-local/notebook/Log/2026-10-27.md -- record read-only LoRA and reward comparison discussion
+- 2026-10-27 16:07 [codex] DONE 16:09 ops/graded_reward.py -- approved partial-credit implementation only; no test-set run
+- 2026-10-27 16:07 [codex] DONE 16:09 runs/audits/partial-credit-implementation-2026-10-27/ -- approved partial-credit implementation only; no test-set run
+- 2026-10-27 16:07 [codex] DONE 16:09 notebook/Log/2026-10-27.md -- approved partial-credit implementation only; no test-set run
+- 2026-10-27 16:16 [codex] DONE 16:16 ops/graded_reward.py -- readability refactor; preserve reward rules and keep test set paused
+- 2026-10-27 16:16 [codex] DONE 16:16 runs/audits/partial-credit-implementation-2026-10-27/ -- readability refactor; preserve reward rules and keep test set paused
+- 2026-10-27 16:16 [codex] DONE 16:16 notebook/Log/2026-10-27.md -- readability refactor; preserve reward rules and keep test set paused
+- 2026-10-27 16:21 [codex] DONE 16:28 runs/audits/partial-credit-tests-2026-10-27/ -- authorized offline partial-reward tests and39episode rescoring; stop on unexpected test outcome
+- 2026-10-27 16:21 [codex] DONE 16:28 notebook/Log/2026-10-27.md -- authorized offline partial-reward tests and39episode rescoring; stop on unexpected test outcome
+- 2026-10-27 16:47 [codex] OPEN notebook/Log/2026-10-27.md -- record final-line-v2 proposal only
+- 2026-10-27 16:47 [codex] DONE 16:47 notebook/Log/2026-10-27.md -- final-line-v2 proposal recorded; no code written
+- 2026-10-27 16:50 [codex] DONE 16:54 ops/final_line_v2.py -- approved final-line-v2 implementation and offline tests only; stop before rescoring
+- 2026-10-27 16:50 [codex] DONE 16:54 ops/reward_contract_v2.py -- approved final-line-v2 implementation and offline tests only; stop before rescoring
+- 2026-10-27 16:50 [codex] DONE 16:54 ops/graded_reward_v2.py -- approved final-line-v2 implementation and offline tests only; stop before rescoring
+- 2026-10-27 16:50 [codex] DONE 16:54 runs/audits/final-line-v2-2026-10-27/ -- approved final-line-v2 implementation and offline tests only; stop before rescoring
+- 2026-10-27 16:50 [codex] DONE 16:54 notebook/Log/2026-10-27.md -- approved final-line-v2 implementation and offline tests only; stop before rescoring
+- 2026-10-27 18:08 [codex] DONE 18:08 notebook/Log/2026-10-27.md -- record Mission 2 handoff verification only
+- 2026-10-27 18:12 [codex] DONE 18:20 runs/audits/mission2-completion-2026-10-27/ -- authorized inference continuation, one new-seed replacement, v3 comparison and v2 sensitivity; preserve prior records
+- 2026-10-27 18:12 [codex] DONE 18:20 notebook/Log/2026-10-27.md -- Mission 2 authorized progress
+- 2026-10-27 18:23 [codex] DONE 18:37 ops/training_pool_v1.py -- Mission3 offline varied contract pool; no trainer or scorer changes
+- 2026-10-27 18:23 [codex] DONE 18:37 ops/qualify_training_pool.py -- Mission3 offline varied contract pool; no trainer or scorer changes
+- 2026-10-27 18:23 [codex] DONE 18:37 tests/test_training_pool_v1.py -- Mission3 offline varied contract pool; no trainer or scorer changes
+- 2026-10-27 18:23 [codex] DONE 18:37 suite-training/v1/ -- Mission3 offline varied contract pool; no trainer or scorer changes
+- 2026-10-27 18:23 [codex] DONE 18:37 docs/MISSION-3-TRAINING-POOL-2026-10-27.md -- Mission3 offline varied contract pool; no trainer or scorer changes
+- 2026-10-27 18:23 [codex] DONE 18:37 runs/audits/mission3-training-pool-2026-10-27/ -- Mission3 offline varied contract pool; no trainer or scorer changes
+- 2026-10-27 18:23 [codex] DONE 18:37 notebook/Log/2026-10-27.md -- Mission3 offline varied contract pool; no trainer or scorer changes
+- 2026-10-27 18:35 [codex] DONE 18:37 tests/test_pipeline_contract.py -- Mission3 required offline gate: align stale mock schemas with already-completed tool lock
+- 2026-10-27 18:35 [codex] DONE 18:37 tests/test_source_authority.py -- Mission3 required offline gate: align stale mock schemas with already-completed tool lock
+- 2026-10-27 18:42 [codex] DONE 18:51 ops/final_line_v4.py -- Mission4 offline training prep and policy qualification
+- 2026-10-27 18:42 [codex] DONE 18:51 ops/graded_reward_v4.py -- Mission4 offline training prep and policy qualification
+- 2026-10-27 18:42 [codex] DONE 18:51 ops/reward_contract_v4.py -- Mission4 offline training prep and policy qualification
+- 2026-10-27 18:42 [codex] DONE 18:51 ops/training_runtime.py -- Mission4 offline training prep and policy qualification
+- 2026-10-27 18:42 [codex] DONE 18:51 ops/grpo_q4.py -- Mission4 offline training prep and policy qualification
+- 2026-10-27 18:42 [codex] DONE 18:51 ops/grpo_eval.py -- Mission4 offline training prep and policy qualification
+- 2026-10-27 18:42 [codex] DONE 18:51 ops/qualify_offline.py -- Mission4 offline training prep and policy qualification
+- 2026-10-27 18:42 [codex] DONE 18:51 tests/test_training_runtime.py -- Mission4 offline training prep and policy qualification
+- 2026-10-27 18:42 [codex] DONE 18:51 docs/MISSION-4-PREP-2026-10-27.md -- Mission4 offline training prep and policy qualification
+- 2026-10-27 18:42 [codex] DONE 18:51 runs/audits/mission4-prep-2026-10-27/ -- Mission4 offline training prep and policy qualification
+- 2026-10-27 18:42 [codex] DONE 18:51 notebook/Log/2026-10-27.md -- Mission4 offline training prep and policy qualification
+- 2026-10-27 18:42 [codex] DONE 18:51 notebook/Runs.md -- Mission4 offline training prep and policy qualification
+- 2026-10-27 19:42 [codex] DONE 21:18 runs/audits/mission4-run-2026-10-27/ -- Authorized Mission4 model smoke training and strict-v4 comparison
+- 2026-10-27 19:42 [codex] DONE 21:18 notebook/Log/2026-10-27.md -- Authorized Mission4 model smoke training and strict-v4 comparison
+- 2026-10-27 19:42 [codex] DONE 21:18 notebook/Runs.md -- Authorized Mission4 model smoke training and strict-v4 comparison
+- 2026-10-27 19:45 [codex] DONE 21:18 runs/mission4-assets/ -- stage exact existing Docker cached 4B revision for authorized Windows training; no download
+- 2026-10-27 20:59 [codex] DONE 21:18 ops/q4_bf16_gap2.py -- Explicit thinking-off correction, preflight guard, requalification and fresh group smoke
+- 2026-10-27 20:59 [codex] DONE 21:18 ops/training_runtime.py -- Explicit thinking-off correction, preflight guard, requalification and fresh group smoke
+- 2026-10-27 20:59 [codex] DONE 21:18 tests/test_training_runtime.py -- Explicit thinking-off correction, preflight guard, requalification and fresh group smoke
+- 2026-10-27 20:59 [codex] DONE 21:18 docs/MISSION-4-PREP-2026-10-27.md -- Explicit thinking-off correction, preflight guard, requalification and fresh group smoke
+- 2026-10-27 20:59 [codex] DONE 21:18 runs/audits/mission4-thinking-off-2026-10-27/ -- Explicit thinking-off correction, preflight guard, requalification and fresh group smoke
+- 2026-10-27 21:20 [codex] DONE 21:23 runs/audits/sft-gym-prefix-2026-10-27/ -- Compare manifest-bound SFT tokens with saved thinking-off gym tokens; offline only
+- 2026-10-27 21:20 [codex] DONE 21:23 notebook/Log/2026-10-27.md -- Record SFT and gym prefix comparison
+- 2026-10-27 21:30 [codex] DONE 21:38 ops/grpo_q4.py -- User-authorized closing-token ban with matched rollout/training probabilities and verification
+- 2026-10-27 21:30 [codex] DONE 21:38 ops/training_runtime.py -- User-authorized closing-token ban with matched rollout/training probabilities and verification
+- 2026-10-27 21:30 [codex] DONE 21:38 tests/test_sampling_policy.py -- User-authorized closing-token ban with matched rollout/training probabilities and verification
+- 2026-10-27 21:30 [codex] DONE 21:38 docs/MISSION-4-PREP-2026-10-27.md -- User-authorized closing-token ban with matched rollout/training probabilities and verification
+- 2026-10-27 21:30 [codex] DONE 21:38 runs/audits/mission4-close-ban-2026-10-27/ -- User-authorized closing-token ban with matched rollout/training probabilities and verification
+- 2026-10-27 21:30 [codex] DONE 21:38 notebook/Log/2026-10-27.md -- User-authorized closing-token ban with matched rollout/training probabilities and verification
+- 2026-10-27 21:30 [codex] DONE 21:38 notebook/Runs.md -- User-authorized closing-token ban with matched rollout/training probabilities and verification
+- 2026-10-27 21:41 [codex:data_audit] DONE 21:44 runs/audits/mission4-tag-cleanup-2026-10-27/mutations/ -- Execute saved-rollout artifact and delivery mutations with frozen graders
+- 2026-10-27 21:41 [codex] DONE 21:52 ops/grpo_q4.py -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 ops/training_runtime.py -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 tests/test_sampling_policy.py -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 ops/grpo_eval.py -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 ops/qualify_offline.py -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 ops/reply_cleanup_v1.py -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 ops/final_line_v5.py -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 ops/graded_reward_v5.py -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 ops/reward_contract_v5.py -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 tests/test_reply_cleanup_v1.py -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 tests/test_training_runtime.py -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 docs/MISSION-4-PREP-2026-10-27.md -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 runs/audits/mission4-tag-cleanup-2026-10-27/runtime/ -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:41 [codex] DONE 21:52 notebook/Log/2026-10-27.md -- Remove token ban; preserve raw replies; qualify explicit tag-cleanup policy
+- 2026-10-27 21:46 [codex:data_audit] DONE 21:46 runs/audits/mission4-tag-cleanup-2026-10-27/mutations/ -- Requalify saved-rollout mutations under clarified start-only cleanup; preserve earlier receipts
+- 2026-10-27 21:51 [codex] DONE 21:52 runs/audits/mission4-tag-cleanup-2026-10-27/REPORT.md -- Summarize executed start-only mutation and raw-training evidence
+- 2026-10-27 21:57 [codex] DONE 21:57 notebook/Log/2026-10-27.md -- Record requested Zed file open
+- 2026-10-27 21:59 [codex] DONE 21:59 notebook/Log/2026-10-27.md -- Record direct report/source inspection
+- 2026-10-27 22:04 [codex] DONE 22:05 docs/HANDOFF-2026-10-27-MISSION4.md -- User-requested current-state handoff with evidence and next actions
+- 2026-10-27 22:04 [codex] DONE 22:05 notebook/Log/2026-10-27.md -- Record handoff delivery
+- 2026-10-27 22:39 [codex] DONE 22:39 runs/audits/mission4-runpod-kernels-2026-10-27/ -- Prepare existing kernel probes for pod inspection; no model or GPU run
+- 2026-10-27 22:43 [codex] DONE 22:47 C:/Users/juxxs/.codex/config.toml and C:/Users/juxxs/.codex/plugins/ -- User-requested official Runpod plugin setup; preserve unrelated settings, no stored API key
+- 2026-10-27 22:44 [codex] DONE 22:47 runs/audits/runpod-setup-2026-10-27/ -- Verify authorized Runpod setup, retain host key and nonsecret receipt
+- 2026-10-27 22:53 [codex] OPEN runs/audits/mission4-runpod-ready-2026-10-27/ and pod lznja74vjoe0ag:/workspace/mission4-grpo-20261027/ -- User-authorized isolated Triton/GRPO preparation; preserve trinary; no language-model run
+- 2026-10-27 23:07 [codex] OPEN pod lznja74vjoe0ag:/root/llama.cpp-source -- Create converter symlink only if absent, targeting isolated Mission4 source
+- 2026-10-28 20:32 [claude] DONE 20:32 docs/SPEC-MIXED-ZONE-TRAINING-2026-10-28.md -- User picked option 1: spec for training tasks in the model's partial-success zone (no code/model changes)
+
+- 2026-10-28 20:50 [codex] DONE 20:51 ops/grpo_q4.py, ops/training_runtime.py, ops/qualify_offline.py, ops/bounded_sampling.py, ops/dynamic_sampling.py, ops/bounded_sampling.LICENSE, tests/test_bounded_sampling.py, tests/test_dynamic_sampling.py, ops/actor_training.py, ops/portable_objectives.py, ops/portable_advantages.py, tests/test_actor_config.py, numerical_tests/test_actor_training.py, numerical_tests/qualify_actor.py, numerical_tests/legacy_train_step.txt, ops/workplace_env.py, ops/workplace_training.py, tests/test_workplace_training.py, suite-training/workplace-v1/registry.json -- Install hash-verified Windows ports; preserve existing dirty source; no model execution
+
+- 2026-10-28 21:31 [codex] DONE 21:34 ops/grpo_q4.py, ops/training_runtime.py, ops/qualify_offline.py, ops/qualify_training_pool.py, ops/workplace_training.py, suite-training/workplace-v1/registry.json, ops/training_curriculum.py, ops/reward_profile.py, tests/test_training_curriculum.py, tests/test_reward_profile.py, suite-training/curriculum-v1/registry.json, suite-training/curriculum-v1/tasks.json -- Install hash-verified Windows ports; preserve existing dirty source; no model execution
