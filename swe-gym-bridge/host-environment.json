@@ -1,0 +1,14 @@
+{
+  "python": "3.12.0",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "requests": "2.33.1",
+    "pyarrow": "23.0.1",
+    "pandas": "3.0.2",
+    "datasets": "4.8.4",
+    "docker": "7.1.0",
+    "unidiff": "0.7.5",
+    "tqdm": "4.67.3",
+    "multiprocess": "0.70.19"
+  }
+}
