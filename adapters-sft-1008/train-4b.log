@@ -1,0 +1,143 @@
+[sft] initial adapter {"base_model": "Qwen/Qwen3.5-4B", "files_sha256": {"adapter_config.json": "4253c4da0038c6c8908a2e90397b29e6adef5eebe647b48fed1c5f426c4fc1fd", "adapter_model.safetensors": "f7832d628ae0d710c99d308fa94747749c411020d766c91e8785cff84a3b171d"}}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[sft] 617 records {'file_work_artifact': 76, 'edit': 41, 'md_edit_external': 13, 'doc_digest': 104, 'pptx_make': 32, 'gather_produce': 18, 'repo_q': 148, 'doc_make': 60, 'svg_make': 20, 'office_draft': 45, 'web_q': 20, 'file_work_clarify': 40}, selected_user=0, 292714 completion tokens, max n_tokens 14456
+[sft] 540 episode examples, 17 contain two work windows, 58 pair a note with continuation, 21 episodes split at the 32k aggregate cap; max example tokens 32729
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 413.58it/s]
+Loading weights:   0%|          | 0/723 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 97/723 [00:00<00:00, 957.95it/s]Loading weights:  27%|██▋       | 193/723 [00:00<00:00, 757.74it/s]Loading weights:  38%|███▊      | 272/723 [00:00<00:00, 755.84it/s]Loading weights:  49%|████▉     | 353/723 [00:00<00:00, 733.94it/s]Loading weights:  60%|█████▉    | 433/723 [00:00<00:00, 731.92it/s]Loading weights:  76%|███████▌  | 550/723 [00:00<00:00, 865.50it/s]Loading weights:  96%|█████████▌| 692/723 [00:00<00:00, 1033.12it/s]Loading weights: 100%|██████████| 723/723 [00:00<00:00, 913.30it/s] 
+ep 1 step 1  nll/tok=0.6674  grad_norm=0.680  tokens=6545  forwards=10  vram est=15.35 peak=14.32 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000001
+ep 1 step 2  nll/tok=0.4095  grad_norm=0.472  tokens=5997  forwards=11  vram est=11.99 peak=14.48 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000002
+ep 1 step 3  nll/tok=0.3235  grad_norm=0.454  tokens=3498  forwards=10  vram est=9.36 peak=13.56 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000003
+ep 1 step 4  nll/tok=0.4958  grad_norm=0.366  tokens=5284  forwards=10  vram est=9.57 peak=13.64 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000004
+ep 1 step 5  nll/tok=0.5082  grad_norm=0.338  tokens=5242  forwards=9  vram est=11.70 peak=14.39 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000005
+ep 1 step 6  nll/tok=0.3912  grad_norm=0.372  tokens=4463  forwards=10  vram est=4.59 peak=11.46 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000006
+ep 1 step 7  nll/tok=0.4193  grad_norm=0.394  tokens=4915  forwards=10  vram est=11.45 peak=14.30 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000007
+ep 1 step 8  nll/tok=0.3670  grad_norm=0.276  tokens=6265  forwards=9  vram est=11.87 peak=14.44 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000008
+ep 1 step 9  nll/tok=0.4638  grad_norm=0.314  tokens=4372  forwards=8  vram est=11.26 peak=14.24 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000009
+ep 1 step 10  nll/tok=0.4206  grad_norm=0.307  tokens=4297  forwards=10  vram est=9.80 peak=13.67 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000010
+ep 1 step 11  nll/tok=0.2026  grad_norm=0.428  tokens=2036  forwards=8  vram est=2.73 peak=10.33 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000011
+ep 1 step 12  nll/tok=0.1642  grad_norm=0.231  tokens=5260  forwards=9  vram est=5.73 peak=12.03 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000012
+ep 1 step 13  nll/tok=0.3695  grad_norm=0.307  tokens=4731  forwards=9  vram est=12.28 peak=14.58 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000013
+ep 1 step 14  nll/tok=0.2459  grad_norm=0.491  tokens=2314  forwards=8  vram est=3.64 peak=10.92 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000014
+ep 1 step 15  nll/tok=0.4503  grad_norm=0.375  tokens=2655  forwards=8  vram est=2.88 peak=10.43 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000015
+ep 1 step 16  nll/tok=0.2397  grad_norm=0.339  tokens=3185  forwards=8  vram est=5.02 peak=11.68 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000016
+ep 1 step 17  nll/tok=0.5056  grad_norm=0.340  tokens=4470  forwards=9  vram est=11.64 peak=14.37 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000017
+ep 1 step 18  nll/tok=0.0940  grad_norm=0.377  tokens=1453  forwards=8  vram est=3.64 peak=10.98 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000018
+ep 1 step 19  nll/tok=0.2173  grad_norm=0.356  tokens=3172  forwards=8  vram est=4.32 peak=11.31 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000019
+ep 1 step 20  nll/tok=0.2181  grad_norm=0.316  tokens=3701  forwards=9  vram est=8.31 peak=13.16 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000020
+ep 1 step 21  nll/tok=0.2943  grad_norm=0.339  tokens=4547  forwards=11  vram est=7.95 peak=13.01 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000021
+ep 1 step 22  nll/tok=0.1712  grad_norm=0.193  tokens=7272  forwards=11  vram est=10.03 peak=13.75 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000022
+ep 1 step 23  nll/tok=0.1737  grad_norm=0.317  tokens=2746  forwards=8  vram est=3.42 peak=10.73 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000023
+ep 1 step 24  nll/tok=0.4134  grad_norm=0.319  tokens=5451  forwards=12  vram est=11.64 peak=14.36 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000024
+ep 1 step 25  nll/tok=0.2001  grad_norm=0.223  tokens=7926  forwards=11  vram est=11.94 peak=14.47 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000025
+ep 1 step 26  nll/tok=0.3934  grad_norm=0.413  tokens=4508  forwards=9  vram est=11.81 peak=14.43 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000026
+ep 1 step 27  nll/tok=0.2059  grad_norm=0.273  tokens=5558  forwards=9  vram est=8.48 peak=13.22 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000027
+ep 1 step 28  nll/tok=0.3069  grad_norm=0.348  tokens=5853  forwards=10  vram est=10.56 peak=14.00 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000028
+ep 1 step 29  nll/tok=0.1752  grad_norm=0.359  tokens=3134  forwards=8  vram est=8.76 peak=13.33 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000029
+ep 1 step 30  nll/tok=0.2115  grad_norm=0.458  tokens=2208  forwards=8  vram est=3.44 peak=10.74 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000030
+ep 1 step 31  nll/tok=0.3103  grad_norm=0.256  tokens=8656  forwards=12  vram est=11.47 peak=14.31 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000031
+ep 1 step 32  nll/tok=0.3466  grad_norm=0.379  tokens=3022  forwards=8  vram est=3.61 peak=10.85 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000032
+ep 1 step 33  nll/tok=0.4829  grad_norm=0.439  tokens=4159  forwards=9  vram est=4.14 peak=11.21 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000033
+ep 1 step 34  nll/tok=0.4277  grad_norm=0.438  tokens=3485  forwards=8  vram est=4.37 peak=11.52 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000034
+ep 1 step 35  nll/tok=0.2010  grad_norm=0.482  tokens=2001  forwards=8  vram est=3.13 peak=10.76 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000035
+ep 1 step 36  nll/tok=0.2139  grad_norm=0.502  tokens=2162  forwards=8  vram est=3.00 peak=10.51 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000036
+ep 1 step 37  nll/tok=0.1350  grad_norm=0.288  tokens=4170  forwards=9  vram est=9.90 peak=13.76 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000037
+ep 1 step 38  nll/tok=0.2273  grad_norm=0.869  tokens=2726  forwards=8  vram est=4.20 peak=11.24 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000038
+ep 1 step 39  nll/tok=0.3289  grad_norm=0.352  tokens=7488  forwards=11  vram est=11.46 peak=14.31 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000039
+ep 1 step 40  nll/tok=0.3978  grad_norm=0.321  tokens=6380  forwards=12  vram est=11.13 peak=14.19 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000040
+ep 1 step 41  nll/tok=0.4496  grad_norm=0.458  tokens=3153  forwards=8  vram est=3.72 peak=11.01 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000041
+ep 1 step 42  nll/tok=0.3322  grad_norm=0.417  tokens=3516  forwards=12  vram est=15.35 peak=15.52 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000042
+ep 1 step 43  nll/tok=0.2844  grad_norm=0.330  tokens=4222  forwards=9  vram est=11.64 peak=14.37 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000043
+ep 1 step 44  nll/tok=0.0975  grad_norm=0.291  tokens=3165  forwards=8  vram est=5.04 peak=11.64 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000044
+ep 1 step 45  nll/tok=0.5224  grad_norm=0.351  tokens=7850  forwards=13  vram est=10.62 peak=14.02 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000045
+ep 1 step 46  nll/tok=0.2191  grad_norm=0.316  tokens=4232  forwards=9  vram est=9.27 peak=13.53 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000046
+ep 1 step 47  nll/tok=0.5246  grad_norm=0.347  tokens=8152  forwards=9  vram est=11.81 peak=14.42 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000047
+ep 1 step 48  nll/tok=0.3879  grad_norm=0.388  tokens=5176  forwards=10  vram est=11.96 peak=14.47 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000048
+ep 1 step 49  nll/tok=0.4542  grad_norm=0.382  tokens=5273  forwards=9  vram est=12.12 peak=14.53 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000049
+ep 1 step 50  nll/tok=0.3383  grad_norm=0.506  tokens=3028  forwards=9  vram est=9.58 peak=13.64 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000050
+ep 1 step 51  nll/tok=0.1821  grad_norm=0.305  tokens=4769  forwards=8  vram est=11.38 peak=14.22 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000051
+ep 1 step 52  nll/tok=0.2237  grad_norm=0.326  tokens=4642  forwards=8  vram est=3.52 peak=10.84 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000052
+ep 1 step 53  nll/tok=0.3424  grad_norm=0.432  tokens=4270  forwards=9  vram est=8.24 peak=13.13 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000053
+ep 1 step 54  nll/tok=0.3506  grad_norm=0.271  tokens=12802  forwards=13  vram est=11.61 peak=14.36 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000054
+ep 1 step 55  nll/tok=0.1893  grad_norm=0.387  tokens=2759  forwards=9  vram est=10.11 peak=13.83 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000055
+ep 1 step 56  nll/tok=0.1200  grad_norm=0.410  tokens=1890  forwards=8  vram est=2.73 peak=10.27 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000056
+ep 1 step 57  nll/tok=0.2807  grad_norm=0.447  tokens=2960  forwards=8  vram est=4.00 peak=11.13 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000057
+ep 1 step 58  nll/tok=0.2585  grad_norm=0.369  tokens=4350  forwards=8  vram est=10.53 peak=13.99 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000058
+ep 1 step 59  nll/tok=0.2879  grad_norm=0.436  tokens=3007  forwards=8  vram est=3.56 peak=10.87 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000059
+ep 1 step 60  nll/tok=0.2557  grad_norm=0.433  tokens=4314  forwards=9  vram est=12.16 peak=14.54 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000060
+ep 1 step 61  nll/tok=0.2504  grad_norm=0.450  tokens=2549  forwards=8  vram est=2.71 peak=10.31 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000061
+ep 1 step 62  nll/tok=0.2021  grad_norm=0.530  tokens=1487  forwards=8  vram est=5.11 peak=12.02 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000062
+ep 1 step 63  nll/tok=0.3441  grad_norm=0.375  tokens=5931  forwards=10  vram est=11.66 peak=14.37 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000063
+ep 1 step 64  nll/tok=0.1976  grad_norm=0.511  tokens=2052  forwards=8  vram est=3.75 peak=11.02 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000064
+ep 1 step 65  nll/tok=0.2611  grad_norm=0.386  tokens=3546  forwards=8  vram est=3.44 peak=10.79 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000065
+ep 1 step 66  nll/tok=0.1496  grad_norm=0.451  tokens=2983  forwards=8  vram est=3.40 peak=10.71 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000066
+ep 1 step 67  nll/tok=0.1687  grad_norm=0.391  tokens=2215  forwards=8  vram est=3.37 peak=10.70 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000067
+ep 1 step 68  nll/tok=0.2494  grad_norm=0.672  tokens=1114  forwards=4  vram est=2.11 peak=10.10 of 79.3 GiB
+[sft] checkpoint /workspace/ckpt-sft-4b/step-00000068
+saved /workspace/runpod-sft-1007/code/lora-Qwen3.5-4B-sft-hosted-distil-1007

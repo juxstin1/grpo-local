@@ -1,0 +1,175 @@
+Only in new: __pycache__
+diff -u orig/agent.py new/agent.py
+--- orig/agent.py	2026-10-03 19:09:29.517692800 -0300
++++ new/agent.py	2026-10-09 00:16:34.966175100 -0300
+@@ -343,6 +343,16 @@
+     return f"<tool_response>\n{body}\n</tool_response>"
+ 
+ 
++def turn_observation(t: Turn, turn: int | None = None, max_turns: int | None = None) -> str:
++    """The user message after turn `t`: one <tool_response> per call, in order. The turn
++    counter goes on the last block only. One call renders exactly as before."""
++    calls = [(t.action, t.obs)] + list(t.extra)
++    last = len(calls) - 1
++    return "\n".join(observation_text(a.name, a.arguments, r,
++                                      turn if k == last else None, max_turns if k == last else None)
++                     for k, (a, r) in enumerate(calls))
++
++
+ def run_episode(
+     cfg: Config,
+     task: Task,
+@@ -459,15 +469,25 @@
+             result = run_action(ws, action, enabled)
+             if cp is not None:
+                 cp.tools_since_reset += 1
++        # Further calls in the same message run in order and all results go back, as in
++        # Bionic (ChatContext tool round). Dropping them silently let the model reason from
++        # results it never received. A checkpoint must come alone; it is reported, not run.
++        extra = []
++        for more in T.parse_actions(content)[1:]:
++            if more.name == "checkpoint":
++                extra.append((more, "error: checkpoint must be sent alone in its own message; it was not run."))
++                continue
++            extra.append((more, run_action(ws, more, enabled)))
++            if cp is not None:
++                cp.tools_since_reset += 1
+         ep.turns.append(Turn(content=content, resp_text=content, reasoning=reasoning, action=action,
+-                             obs=result, truncated=truncated))
++                             obs=result, truncated=truncated, extra=extra))
+         # Send her thinking back: the template renders reasoning_content for every
+         # turn after the last real user message. Dropping it renders empty
+         # <think></think> history (-> she starts writing calls inside an open think)
+         # and diverges from local GRPO / SFT, which keep the raw generated ids.
+         messages.append(assistant_message(content, reasoning))
+-        messages.append({"role": "user", "content": observation_text(
+-            action.name, action.arguments, result, len(ep.turns), N)})
++        messages.append({"role": "user", "content": turn_observation(ep.turns[-1], len(ep.turns), N)})
+ 
+     else:  # max_turns exhausted without terminating
+         ep.done = False
+diff -u orig/compact.py new/compact.py
+--- orig/compact.py	2026-10-08 21:39:31.933926200 -0300
++++ new/compact.py	2026-10-09 00:16:34.966175100 -0300
+@@ -259,8 +259,7 @@
+         for i in idx[-k:] if k else []:
+             t = ep.turns[i]
+             out.append(A.assistant_message(t.content, t.reasoning))
+-            out.append({"role": "user", "content": A.observation_text(
+-                t.action.name, t.action.arguments, t.obs, i + 1, self.N)})
++            out.append({"role": "user", "content": A.turn_observation(t, i + 1, self.N)})
+         return out
+ 
+     def _context(self, note: str, turns_used: int, rec: dict, ep=None) -> list[dict] | None:
+@@ -424,9 +423,7 @@
+             t = ep.turns[i]
+             msgs.append(A.assistant_message(t.content, t.reasoning))
+             if t.action is not None and i < e - 1:
+-                msgs.append({"role": "user", "content": A.observation_text(
+-                    t.action.name if t.action else "", t.action.arguments if t.action else {},
+-                    t.obs, i + 1, max_turns)})
++                msgs.append({"role": "user", "content": A.turn_observation(t, i + 1, max_turns)})
+     for r in ep.resets:
+         if r.get("trigger") == "harness" and r.get("segments"):
+             local = encoding.render_chat(tok, r["note_messages"], r.get("thinking", True))
+diff -u orig/eval.py new/eval.py
+--- orig/eval.py	2026-10-08 20:50:27.391080700 -0300
++++ new/eval.py	2026-10-09 00:16:34.966175100 -0300
+@@ -229,7 +229,9 @@
+                "latency_ms": int((time.time() - st) * 1000),
+                "n_turns": len(ep.turns), "truncated": ep.truncated,
+                "cap_hit": ep.cap_hit, "stop": ep.stop, "files_ok_no_answer": no_answer_ok,
+-               "tool_uses": sum(1 for t in ep.turns if t.action is not None)}
++               "tool_uses": sum(1 for t in ep.turns if t.action is not None),
++               "multi_call_turns": sum(1 for t in ep.turns if t.extra),
++               "extra_calls": sum(len(t.extra) for t in ep.turns)}
+         if cfg.episode.compact:
+             import compact
+             rec["compact"] = compact.summary(ep)
+diff -u orig/schema.py new/schema.py
+--- orig/schema.py	2026-10-02 21:02:38.169105100 -0300
++++ new/schema.py	2026-10-09 00:16:34.966175100 -0300
+@@ -37,6 +37,8 @@
+     obs: str = ""                              # tool result shown to the model
+     truncated: bool = False                    # hit the token budget without EOS
+     action: Optional[Action] = None            # parsed tool call, if any
++    extra: list = field(default_factory=list)  # [(Action, result)] further calls in the same
++                                               # message, run in order after `action` (as Bionic does)
+ 
+ 
+ @dataclass
+diff -u orig/tools.py new/tools.py
+--- orig/tools.py	2026-10-03 03:29:43.674161000 -0300
++++ new/tools.py	2026-10-09 00:16:34.966175100 -0300
+@@ -197,25 +197,58 @@
+     return out
+ 
+ 
++def _as_action(obj) -> Optional[Action]:
++    if not isinstance(obj, dict):
++        return None
++    name = obj.get("name") or obj.get("tool")
++    if not isinstance(name, str):
++        return None
++    if name not in TOOLS and not isinstance(obj.get("arguments"), dict):
++        return None           # a stray JSON object, not a call
++    # An explicit empty object is still the call's arguments. The old
++    # truthiness fallback wrapped it as {"arguments": {}} instead.
++    args = obj.get("arguments")
++    if not isinstance(args, dict):
++        args = obj.get("args")
++    if not isinstance(args, dict):
++        args = {k: v for k, v in obj.items() if k not in ("name", "tool")}
++    return Action(name=name, arguments=args)
++
++
+ def parse_action(text: str) -> Optional[Action]:
+     """First tool call in a response section, or None."""
+     for obj in _extract_objects(text or ""):
+-        name = obj.get("name") or obj.get("tool")
+-        if not isinstance(name, str):
+-            continue
+-        if name not in TOOLS and not isinstance(obj.get("arguments"), dict):
+-            continue          # a stray JSON object, not a call
+-        # An explicit empty object is still the call's arguments. The old
+-        # truthiness fallback wrapped it as {"arguments": {}} instead.
+-        args = obj.get("arguments")
+-        if not isinstance(args, dict):
+-            args = obj.get("args")
+-        if not isinstance(args, dict):
+-            args = {k: v for k, v in obj.items() if k not in ("name", "tool")}
+-        return Action(name=name, arguments=args)
++        action = _as_action(obj)
++        if action is not None:
++            return action
+     return None
+ 
+ 
++def parse_actions(text: str) -> list[Action]:
++    """Every top-level tool call in a response section, in order (Bionic runs every call of a
++    round). Nested objects inside a call's arguments are skipped. With one call this is exactly
++    [parse_action(text)], so the single-call path is unchanged."""
++    first = parse_action(text)
++    if first is None:
++        return []
++    text, dec, out, i = text or "", json.JSONDecoder(), [], 0
++    while (i := text.find("{", i)) != -1:
++        try:
++            obj, end = dec.raw_decode(text, i)
++        except ValueError:
++            i += 1
++            continue
++        action = _as_action(obj)
++        if action is None:
++            i += 1
++            continue
++        out.append(action)
++        i = end
++    if len(out) > 1 and (out[0].name, out[0].arguments) == (first.name, first.arguments):
++        return out
++    return [first]
++
++
+ def unavailable(action: Action, enabled: list[str]) -> Optional[str]:
+     """Error observation for a call to a tool this task doesn't have (unknown or
+     outside the ring), or None. The episode continues -- like a real CLI."""

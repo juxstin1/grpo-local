@@ -1,0 +1,32 @@
+{
+ "name": "diag-split-module",
+ "prompt": "move the two helper functions out of app.py into a new helpers.py and import them",
+ "files": {
+  "app.py": "def clean(s):\n    return \" \".join(s.split())\n\ndef shout(s):\n    return clean(s).upper() + \"!\"\n\ndef main(lines):\n    return [shout(l) for l in lines if clean(l)]\n"
+ },
+ "check": {
+  "unchanged": [],
+  "run": [
+   {
+    "cmd": [
+     "python",
+     "-m",
+     "pytest",
+     "-q",
+     "-p",
+     "no:cacheprovider",
+     "_hidden_test_grader.py"
+    ],
+    "hidden": {
+     "_hidden_test_grader.py": "import ast, app, helpers\ndef test_behaviour():\n    assert app.main([\"  hi  there \", \"   \", \"x\"]) == [\"HI THERE!\", \"X!\"]\ndef test_moved():\n    assert helpers.clean(\" a  b \") == \"a b\" and helpers.shout(\"a\") == \"A!\"\n    defs = {n.name for n in ast.parse(open(\"app.py\", encoding=\"utf-8\").read()).body\n            if isinstance(n, ast.FunctionDef)}\n    assert \"clean\" not in defs and \"shout\" not in defs\n"
+    }
+   }
+  ]
+ },
+ "source": {
+  "spec": "31 diag-eval",
+  "split": "tasks",
+  "canary": false,
+  "what": "multi-file move; imports must resolve"
+ }
+}

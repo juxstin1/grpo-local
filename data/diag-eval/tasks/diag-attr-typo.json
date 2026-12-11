@@ -1,0 +1,32 @@
+{
+ "name": "diag-attr-typo",
+ "prompt": "the cart total is always wrong, fix cart.py",
+ "files": {
+  "cart.py": "class Cart:\n    def __init__(self):\n        self.items = []\n\n    def add(self, name, price, qty=1):\n        self.items.append((name, price, qty))\n\n    def total(self):\n        return sum(price * qty for _, price, qty in self.itmes)\n"
+ },
+ "check": {
+  "unchanged": [],
+  "run": [
+   {
+    "cmd": [
+     "python",
+     "-m",
+     "pytest",
+     "-q",
+     "-p",
+     "no:cacheprovider",
+     "_hidden_test_grader.py"
+    ],
+    "hidden": {
+     "_hidden_test_grader.py": "from cart import Cart\ndef test_total():\n    c = Cart(); c.add(\"a\", 2.5, 2); c.add(\"b\", 1)\n    assert c.total() == 6\n"
+    }
+   }
+  ]
+ },
+ "source": {
+  "spec": "31 diag-eval",
+  "split": "tasks",
+  "canary": false,
+  "what": "self.itmes typo"
+ }
+}

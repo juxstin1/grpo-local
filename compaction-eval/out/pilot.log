@@ -1,0 +1,57 @@
+state dd-t1-5100-fresh: lines [1, 1319], trace 21879 tok, seen 2, carry 0, decoys seen 1
+state dd-t1-5100-carry: lines [1320, 2620], trace 21853 tok, seen 2, carry 2, decoys seen 5
+state dd-t1-5101-fresh: lines [1, 1306], trace 21866 tok, seen 2, carry 0, decoys seen 2
+state dd-t1-5101-carry: lines [1307, 2620], trace 21877 tok, seen 2, carry 2, decoys seen 2
+state dd-t1-5102-fresh: lines [1, 1311], trace 21720 tok, seen 2, carry 0, decoys seen 3
+state dd-t1-5102-carry: lines [1312, 2626], trace 21718 tok, seen 2, carry 2, decoys seen 2
+state dd-t1-5103-fresh: lines [1, 1313], trace 21770 tok, seen 2, carry 0, decoys seen 2
+state dd-t1-5103-carry: lines [1314, 2627], trace 21774 tok, seen 2, carry 2, decoys seen 3
+state dd-t1-5104-fresh: lines [1, 1314], trace 21757 tok, seen 2, carry 0, decoys seen 3
+state dd-t1-5104-carry: lines [1315, 2627], trace 21899 tok, seen 1, carry 2, decoys seen 2
+40 note calls (0 already done) -> C:\Users\juxxs\vllm\grpo-local\compaction-eval\out\notes-pilot.jsonl
+  dsv4-0731 dd-t1-5100-carry#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5100-fresh#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5100-fresh#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5100-carry#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5101-fresh#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5101-fresh#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5101-carry#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5101-carry#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5102-fresh#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5102-carry#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5102-fresh#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5102-carry#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5103-fresh#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5103-carry#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5103-fresh#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5103-carry#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5104-fresh#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5104-fresh#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5104-carry#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  dsv4-0731 dd-t1-5104-carry#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5100-fresh#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5100-fresh#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5100-carry#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5100-carry#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5101-fresh#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5101-fresh#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5101-carry#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5101-carry#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5102-fresh#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5102-fresh#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5102-carry#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5102-carry#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5103-fresh#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5103-carry#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5103-fresh#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5103-carry#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5104-carry#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5104-fresh#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5104-fresh#0: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+  glm53 dd-t1-5104-carry#1: ERROR HTTPError: 401 Client Error: Unauthorized for url: https://api.deepinfra.com/v1/openai/chat/completions
+
+writer      style     kind      n miss  recall  carry perfect  decoy% overcap%   tok
+dsv4-0731   facts     carry     0   10
+dsv4-0731   facts     fresh     0   10
+glm53       facts     carry     0   10
+glm53       facts     fresh     0   10

@@ -1,0 +1,104 @@
+[
+ {
+  "name": "h-juce-compressor",
+  "turns": [
+   "build me a JUCE compressor plugin with threshold, ratio, attack, release and makeup gain knobs, and make sure it compiles"
+  ]
+ },
+ {
+  "name": "h-multifile-bug",
+  "files": {
+   "setlist/__init__.py": "",
+   "setlist/parse.py": "def parse_duration(text):\n    \"\"\"'3:45' -> 225 seconds\"\"\"\n    mins, secs = text.split(':')\n    return int(mins) * 60 + int(secs) - 1\n",
+   "setlist/plan.py": "from setlist.parse import parse_durations\n\ndef total_seconds(songs):\n    return sum(parse_durations(d) for _, d in songs)\n",
+   "tests/test_plan.py": "import sys, os\nsys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))\nfrom setlist.plan import total_seconds\nfrom setlist.parse import parse_duration\n\ndef test_parse():\n    assert parse_duration('3:45') == 225\n\ndef test_total():\n    assert total_seconds([('a', '3:00'), ('b', '2:30')]) == 330\n\nif __name__ == '__main__':\n    test_parse(); test_total(); print('all tests passed')\n"
+  },
+  "turns": [
+   "the tests in tests/ fail, find out why and fix it"
+  ]
+ },
+ {
+  "name": "h-cli-flag",
+  "files": {
+   "backup.py": "import argparse, shutil, pathlib\n\np = argparse.ArgumentParser(description='Copy stems into a dated backup folder')\np.add_argument('src')\np.add_argument('dst')\nargs = p.parse_args()\nfor f in pathlib.Path(args.src).glob('*.wav'):\n    shutil.copy2(f, pathlib.Path(args.dst) / f.name)\n    print('copied', f.name)\n",
+   "README.md": "# backup\n\nUsage: `python backup.py SRC DST`\n"
+  },
+  "turns": [
+   "add a --dry-run flag to backup.py that prints what it would copy without copying, and update the README"
+  ]
+ },
+ {
+  "name": "h-write-tests",
+  "files": {
+   "tempo.py": "def bpm_to_ms(bpm, note=4):\n    \"\"\"Length of one note in ms. note=4 quarter, 8 eighth, 16 sixteenth.\"\"\"\n    if bpm <= 0:\n        raise ValueError('bpm must be positive')\n    return 60000 / bpm * 4 / note\n\ndef tap_tempo(times):\n    \"\"\"BPM from tap timestamps in seconds (needs 2+ taps).\"\"\"\n    if len(times) < 2:\n        return None\n    gaps = [b - a for a, b in zip(times, times[1:])]\n    return round(60 / (sum(gaps) / len(gaps)), 1)\n"
+  },
+  "turns": [
+   "write tests for tempo.py covering the edge cases and make sure they pass"
+  ]
+ },
+ {
+  "name": "h-make-faster",
+  "files": {
+   "dedupe.py": "import random, time\n\ndef dedupe(items):\n    out = []\n    for x in items:\n        if x not in out:\n            out.append(x)\n    return out\n\nif __name__ == '__main__':\n    random.seed(1)\n    data = [random.randint(0, 20000) for _ in range(60000)]\n    t = time.time()\n    r = dedupe(data)\n    print(len(r), 'unique in', round(time.time() - t, 2), 's')\n"
+  },
+  "turns": [
+   "dedupe.py is really slow, make it faster but keep the same output order"
+  ]
+ },
+ {
+  "name": "h-crash-log",
+  "files": {
+   "app.py": "import json\n\nwith open('config.json') as f:\n    cfg = json.load(f)\n\nprint('starting', cfg['name'], 'on port', cfg['port'])\n",
+   "config.json": "{\"name\": \"gigbot\", \"prot\": 8080}\n",
+   "app.log": "Traceback (most recent call last):\n  File \"app.py\", line 6, in <module>\n    print('starting', cfg['name'], 'on port', cfg['port'])\nKeyError: 'port'\n"
+  },
+  "turns": [
+   "the app crashes on startup, the log is in app.log, fix it"
+  ]
+ },
+ {
+  "name": "h-port-bash",
+  "files": {
+   "rename_stems.sh": "#!/bin/bash\n# lowercases wav names and replaces spaces with underscores\nfor f in *.wav; do\n  new=$(echo \"$f\" | tr '[:upper:]' '[:lower:]' | tr ' ' '_')\n  [ \"$f\" != \"$new\" ] && mv \"$f\" \"$new\" && echo \"$f -> $new\"\ndone\n"
+  },
+  "turns": [
+   "port rename_stems.sh to python, same behaviour, and tell me how to run it"
+  ]
+ },
+ {
+  "name": "h-band-site",
+  "turns": [
+   "make a small static website for my band, 3 pages: home, music, contact",
+   "add a gigs page and link it from the nav on every page",
+   "make the nav highlight the page you're on"
+  ]
+ },
+ {
+  "name": "h-long-edits",
+  "turns": [
+   "create notes.md with a heading '# Band notes'",
+   "add a section '## Gear' with a bullet for a Strat",
+   "add a bullet for a Jazz bass under Gear",
+   "add a section '## Songs' with a bullet 'Night Drive'",
+   "rename the Strat bullet to 'Fender Strat (sunburst)'",
+   "add 'Glass Hours' to Songs",
+   "add a section '## Todo' with 'book rehearsal room'",
+   "remove the Jazz bass bullet",
+   "add 'Precision bass' to Gear",
+   "move Todo above Songs",
+   "add 'call the venue' to Todo",
+   "now list every change you made to notes.md in this chat, in order"
+  ]
+ },
+ {
+  "name": "h-juce-crash",
+  "files": {
+   "ReverbPlugin/CMakeLists.txt": "cmake_minimum_required(VERSION 3.22)\nproject(ReverbPlugin VERSION 0.1.0)\n\n# JUCE: fetched by CMake (or use add_subdirectory(JUCE) if it is checked out next to this file).\ninclude(FetchContent)\nFetchContent_Declare(JUCE\n    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git\n    GIT_TAG 8.0.4\n    GIT_SHALLOW TRUE)\nFetchContent_MakeAvailable(JUCE)\n\njuce_add_plugin(ReverbPlugin\n    COMPANY_NAME \"Justin\"\n    IS_SYNTH FALSE\n    NEEDS_MIDI_INPUT FALSE\n    NEEDS_MIDI_OUTPUT FALSE\n    PLUGIN_MANUFACTURER_CODE Jstn\n    PLUGIN_CODE Rvb1\n    FORMATS VST3 Standalone\n    PRODUCT_NAME \"Reverb Plugin\")\n\ntarget_sources(ReverbPlugin PRIVATE\n    Source/PluginProcessor.cpp)\n\ntarget_compile_definitions(ReverbPlugin PUBLIC\n    JUCE_WEB_BROWSER=0\n    JUCE_USE_CURL=0\n    JUCE_VST3_CAN_REPLACE_VST2=0)\n\ntarget_link_libraries(ReverbPlugin\n    PRIVATE\n        juce::juce_audio_utils\n        juce::juce_dsp\n    PUBLIC\n        juce::juce_recommended_config_flags\n        juce::juce_recommended_lto_flags\n        juce::juce_recommended_warning_flags)\n",
+   "ReverbPlugin/Source/PluginProcessor.h": "#pragma once\n\n#include <juce_audio_processors/juce_audio_processors.h>\n#include <juce_dsp/juce_dsp.h>\n\nclass ReverbAudioProcessor : public juce::AudioProcessor\n{\npublic:\n    ReverbAudioProcessor();\n    ~ReverbAudioProcessor() override = default;\n\n    void prepareToPlay (double sampleRate, int samplesPerBlock) override;\n    void releaseResources() override {}\n    bool isBusesLayoutSupported (const BusesLayout& layouts) const override;\n    void processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override;\n\n    juce::AudioProcessorEditor* createEditor() override;\n    bool hasEditor() const override { return true; }\n\n    const juce::String getName() const override { return JucePlugin_Name; }\n    bool acceptsMidi() const override { return false; }\n    bool producesMidi() const override { return false; }\n    bool isMidiEffect() const override { return false; }\n    double getTailLengthSeconds() const override { return 3.0; }\n\n    int getNumPrograms() override { return 1; }\n    int getCurrentProgram() override { return 0; }\n    void setCurrentProgram (int) override {}\n    const juce::String getProgramName (int) override { return {}; }\n    void changeProgramName (int, const juce::String&) override {}\n\n    void getStateInformation (juce::MemoryBlock& destData) override;\n    void setStateInformation (const void* data, int sizeInBytes) override;\n\n    juce::AudioProcessorValueTreeState apvts;\n\nprivate:\n    static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();\n\n    juce::dsp::Reverb reverb;\n\n    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ReverbAudioProcessor)\n};\n",
+   "ReverbPlugin/Source/PluginProcessor.cpp": "#include \"PluginProcessor.h\"\n\nReverbAudioProcessor::ReverbAudioProcessor()\n    : AudioProcessor (BusesProperties()\n                          .withInput (\"Input\", juce::AudioChannelSet::stereo(), true)\n                          .withOutput (\"Output\", juce::AudioChannelSet::stereo(), true)),\n      apvts (*this, nullptr, \"PARAMS\", createLayout())\n{\n}\n\njuce::AudioProcessorValueTreeState::ParameterLayout ReverbAudioProcessor::createLayout()\n{\n    using Float = juce::AudioParameterFloat;\n    juce::AudioProcessorValueTreeState::ParameterLayout layout;\n    layout.add (std::make_unique<Float> (juce::ParameterID { \"room\", 1 }, \"Room Size\", 0.0f, 1.0f, 0.5f));\n    layout.add (std::make_unique<Float> (juce::ParameterID { \"damp\", 1 }, \"Damping\", 0.0f, 1.0f, 0.5f));\n    layout.add (std::make_unique<Float> (juce::ParameterID { \"width\", 1 }, \"Width\", 0.0f, 1.0f, 1.0f));\n    layout.add (std::make_unique<Float> (juce::ParameterID { \"mix\", 1 }, \"Mix\", 0.0f, 1.0f, 0.3f));\n    return layout;\n}\n\nvoid ReverbAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)\n{\n    juce::dsp::ProcessSpec spec { sampleRate,\n                                  (juce::uint32) samplesPerBlock,\n                                  (juce::uint32) getTotalNumOutputChannels() };\n    // TODO\n}\n\nbool ReverbAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const\n{\n    return layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo()\n        && layouts.getMainInputChannelSet() == layouts.getMainOutputChannelSet();\n}\n\nvoid ReverbAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)\n{\n    juce::ScopedNoDenormals noDenormals;\n\n    for (auto ch = 0; ch <= getTotalNumOutputChannels(); ++ch)\n        buffer.clear (ch, 0, buffer.getNumSamples());\n\n    const float mix = apvts.getRawParameterValue (\"mix\")->load();\n    juce::dsp::Reverb::Parameters p;\n    p.roomSize = apvts.getRawParameterValue (\"room\")->load();\n    p.damping = apvts.getRawParameterValue (\"damp\")->load();\n    p.width = apvts.getRawParameterValue (\"width\")->load();\n    p.wetLevel = mix;\n    p.dryLevel = 1.0f - mix;\n    reverb.setParameters (p);\n\n    juce::dsp::AudioBlock<float> block (buffer);\n    reverb.process (juce::dsp::ProcessContextReplacing<float> (block));\n}\n\njuce::AudioProcessorEditor* ReverbAudioProcessor::createEditor()\n{\n    // One slider per parameter, no custom GUI code. Swap for a custom editor later.\n    return new juce::GenericAudioProcessorEditor (*this);\n}\n\nvoid ReverbAudioProcessor::getStateInformation (juce::MemoryBlock& destData)\n{\n    if (auto xml = apvts.copyState().createXml())\n        copyXmlToBinary (*xml, destData);\n}\n\nvoid ReverbAudioProcessor::setStateInformation (const void* data, int sizeInBytes)\n{\n    if (auto xml = getXmlFromBinary (data, sizeInBytes))\n        if (xml->hasTagName (apvts.state.getType()))\n            apvts.replaceState (juce::ValueTree::fromXml (*xml));\n}\n\njuce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()\n{\n    return new ReverbAudioProcessor();\n}\n"
+  },
+  "turns": [
+   "my reverb plugin in ReverbPlugin crashes or goes silent when I load it in my DAW, can you find the bugs and fix them"
+  ]
+ }
+]
