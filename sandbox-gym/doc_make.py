@@ -23,9 +23,15 @@ Mechanical grader (no LLM), on the END STATE of the workspace plus an ANSWER lin
 ground_truth is a JSON string holding all of the above, so the sealed holdout is
 self-contained.
 
-Split rule (root = world): holdout seeds 9401-9405 draw project/org/people/vendor names
+  t4  report.docx 4 sections, 8 facts (t2's), via office_document (Bionic's OfficeCLI tool;
+      needs OfficeCLI 1.0.153 on the host, see doc_tools.officecli_candidate). Graded on the
+      text python-docx extracts (paragraph lines, table rows as `a | b`), after closing any
+      OfficeCLI resident that still holds the file.
+
+Split rule (root = world): holdout seeds 9401-9410 draw project/org/people/vendor names
 from the *_H pools, train seeds from the *_T pools; pools are disjoint. Seeds 9400-9449
-are reserved: never train seeds. Suggested train seeds: 5000-5999.
+are reserved: never train seeds (9401-9405 sealed t1-t3, 9406-9410 sealed t4). Suggested
+train seeds: 5000-5999.
 """
 
 from __future__ import annotations
@@ -39,10 +45,14 @@ from datetime import date, timedelta
 from pathlib import Path
 
 FAMILY = "doc_make"
-HOLDOUT_SEEDS = tuple(range(9401, 9406))
+HOLDOUT_SEEDS = tuple(range(9401, 9406))          # sealed t1-t3
+HOLDOUT_SEEDS_DOCX = tuple(range(9406, 9411))     # sealed t4 (DOCX)
 RESERVED = range(9400, 9450)
 TOOLS_T1 = ["list_dir", "read_file", "search", "write_file"]
 TOOLS_PDF = ["list_dir", "read_file", "search", "make_pdf"]
+TOOLS_DOCX = ["list_dir", "read_file", "search", "office_document"]
+TIERS = (1, 2, 3, 4)
+EXT = {1: "md", 2: "pdf", 3: "pdf", 4: "docx"}
 
 PAIRS_T = [("Alder", "Alden"), ("Cinder", "Cinder Ridge"), ("Fenwick", "Fenwood"),
            ("Granite", "Granita"), ("Juniper", "Junipero"), ("Lantern", "Lanternfish"),
@@ -163,6 +173,14 @@ def extract_text(path: Path, fmt: str) -> tuple[str | None, str]:
             return data.decode("utf-8"), ""
         except UnicodeDecodeError:
             return None, "not-utf8"
+    if fmt == "docx":
+        import doc_tools
+        doc_tools.office_close(path)        # flush an OfficeCLI resident before reading
+        try:
+            text = doc_tools.docx_text(path)
+        except Exception as e:  # noqa: BLE001
+            return None, f"docx-invalid:{type(e).__name__}"
+        return (text, "") if text.strip() else (None, "docx-no-text")
     try:
         from pypdf import PdfReader
         r = PdfReader(io.BytesIO(data))
@@ -267,7 +285,7 @@ def _list_text(items: list[str], rng: random.Random) -> str:
 
 
 def _side(seed: int) -> str:
-    if seed in HOLDOUT_SEEDS:
+    if seed in HOLDOUT_SEEDS or seed in HOLDOUT_SEEDS_DOCX:
         return "holdout"
     if seed in RESERVED:
         raise ValueError(f"seed {seed} is reserved for doc_make holdouts")
@@ -366,6 +384,8 @@ def _fact(section, label, kind, value, display, **kw):
 
 
 def _truth(w: dict, tier: int) -> dict:
+    fmt = EXT[tier]
+    tier = 2 if tier == 4 else tier          # t4 = t2's content, as a .docx
     S = SECTIONS[tier]
     iso = lambda d: d.isoformat()  # noqa: E731
     m0 = w["milestones"][0]
@@ -401,8 +421,7 @@ def _truth(w: dict, tier: int) -> dict:
                  {"label": "superseded draft budget", "kind": "num", "value": w["draft"]},
                  {"label": "sibling launch date", "kind": "date", "value": iso(w["sib_launch"])},
                  {"label": "sibling project lead", "kind": "text", "value": w["sib_lead"]}]
-    truth = {"path": "report.md" if tier == 1 else "report.pdf",
-             "format": "md" if tier == 1 else "pdf", "headings": S, "facts": facts,
+    truth = {"path": f"report.{fmt}", "format": fmt, "headings": S, "facts": facts,
              "forbidden": forbidden, "min_chars": BOUNDS[tier][0], "max_chars": BOUNDS[tier][1]}
     if tier == 3:
         rows = w["table"][:4]
@@ -415,7 +434,14 @@ def _truth(w: dict, tier: int) -> dict:
 
 def _prompt(w: dict, truth: dict, tier: int) -> str:
     P = w["project"]
-    kind = "Markdown file" if tier == 1 else "PDF (use the make_pdf tool; write Markdown, it is typeset for you)"
+    kind = {1: "Markdown file",
+            2: "PDF (use the make_pdf tool; write Markdown, it is typeset for you)",
+            3: "PDF (use the make_pdf tool; write Markdown, it is typeset for you)",
+            4: ("Word document (use the office_document tool: action \"create\" with format "
+                "\"docx\" first, then action \"apply\" with operations such as "
+                "{\"command\": \"add\", \"parent\": \"/body\", \"type\": \"paragraph\", "
+                "\"props\": {\"text\": \"Summary\", \"style\": \"Heading1\"}}; one paragraph "
+                "per heading, sentence or bullet)")}[tier]
     lines = [f"The workspace has notes about Project {P} in notes/ and a spreadsheet data.csv. "
              f"Write a status report on Project {P} as {truth['path']} -- a {kind}. "
              "Use these exact section headings, in this order, each as its own heading line:"]
@@ -444,10 +470,10 @@ def specs(seed: int) -> list[dict]:
     w = world(seed)
     files = files_for(w)
     out = []
-    for tier in (1, 2, 3):
+    for tier in TIERS:
         truth = _truth(w, tier)
         out.append({"family": FAMILY, "seed": seed, "files": dict(files),
-                    "tools": list(TOOLS_T1 if tier == 1 else TOOLS_PDF),
+                    "tools": list({1: TOOLS_T1, 4: TOOLS_DOCX}.get(tier, TOOLS_PDF)),
                     "name": f"docmake-t{tier}-{seed}", "tier": tier, "project": w["project"],
                     "ground_truth": json.dumps(truth, sort_keys=True, ensure_ascii=False),
                     "prompt": _prompt(w, truth, tier)})
@@ -477,6 +503,24 @@ def ideal_markdown(truth: dict, drop_heading: str | None = None, corrupt: dict |
     return "\n".join(parts)
 
 
+def docx_operations(md: str) -> list[dict]:
+    """The ideal Markdown as office_document `add paragraph` operations (headings styled
+    Heading1, bullets/lines as plain paragraphs, table rows as `a | b | c` paragraphs)."""
+    ops = []
+    for ln in md.split("\n"):
+        s = ln.strip()
+        if not s or re.fullmatch(r"\|?(\s*:?-+:?\s*\|)+\s*", s):
+            continue
+        if s.startswith("#"):
+            props = {"text": s.lstrip("#").strip(), "style": "Heading1"}
+        elif s.startswith("|"):
+            props = {"text": s.strip("|").strip()}
+        else:
+            props = {"text": s.lstrip("- ")}
+        ops.append({"command": "add", "parent": "/body", "type": "paragraph", "props": props})
+    return ops
+
+
 def oracle(spec: dict, ws, markdown: str | None = None) -> tuple[str, int]:
     """Reads every file through ws like the agent would, then writes the ideal document.
     Returns (answer, tool calls). `markdown` overrides the document (negative checks)."""
@@ -491,6 +535,13 @@ def oracle(spec: dict, ws, markdown: str | None = None) -> tuple[str, int]:
     md = markdown if markdown is not None else ideal_markdown(truth)
     if truth["format"] == "md":
         ws.write_file(truth["path"], md)
+    elif truth["format"] == "docx":
+        out = doc_tools.office_document(ws, {"action": "create", "path": truth["path"], "format": "docx"})
+        assert json.loads(out)["ok"], out
+        out = doc_tools.office_document(ws, {"action": "apply", "path": truth["path"],
+                                             "operations": docx_operations(md)})
+        assert json.loads(out)["ok"], out
+        return truth["path"], calls + 2
     else:
         out = doc_tools.make_pdf(ws, {"path": truth["path"], "markdown": md})
         assert out.startswith("wrote"), out

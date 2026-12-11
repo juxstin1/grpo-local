@@ -21,6 +21,9 @@ from workspace import Workspace
 
 HOLDOUT_DIR = Path(__file__).parent / "data" / "holdout"
 SEALED = {t: HOLDOUT_DIR / f"smoke_docmake_t{t}_9401-9405.json" for t in (1, 2, 3)}
+SEALED_DOCX = HOLDOUT_DIR / "smoke_docmake_t4_9406-9410.json"
+OFFICE = doc_tools.office_available()
+NO_OFFICE = "OfficeCLI 1.0.153 not on this host (OFFICECLI_PATH / BIONIC_DIR vendor)"
 TRAIN_SEEDS = [5000, 5001, 5002, 5003, 5004, 5007, 5100, 5555]
 
 
@@ -38,9 +41,17 @@ class Base(unittest.TestCase):
         self.ws = Workspace(Path(self._td.name) / "ws", Runner("host"))
 
     def tearDown(self):
+        self.close_office()
         self._td.cleanup()
 
+    def close_office(self):
+        """OfficeCLI keeps a resident holding each created file; release before deleting."""
+        if OFFICE and self.ws.root.exists():
+            for f in self.ws.root.rglob("*.docx"):
+                doc_tools.office_close(f)
+
     def fresh(self, spec):
+        self.close_office()
         self.ws.reset()
         write_files(spec["files"], self.ws.root)
 
@@ -52,6 +63,10 @@ class Base(unittest.TestCase):
         t = json.loads(spec["ground_truth"])
         if t["format"] == "md":
             (self.ws.root / t["path"]).write_text(md, encoding="utf-8")
+        elif t["format"] == "docx":
+            doc_tools.office_document(self.ws, {"action": "create", "path": t["path"], "format": "docx"})
+            doc_tools.office_document(self.ws, {"action": "apply", "path": t["path"],
+                                                "operations": D.docx_operations(md)})
         else:
             doc_tools.make_pdf(self.ws, {"path": t["path"], "markdown": md})
 
@@ -61,13 +76,16 @@ class Generation(Base):
         for s in (9401, 9405, 5000, 5123):
             self.assertEqual(D.specs(s), D.specs(s))
             self.assertEqual(make_specs(s, "doc_make"), D.specs(s))
-        self.assertEqual([sp["tier"] for sp in D.specs(9402)], [1, 2, 3])
+        self.assertEqual([sp["tier"] for sp in D.specs(9402)], [1, 2, 3, 4])
+        sp4 = find_spec(9407, "doc_make", "docmake-t4-9407")
+        self.assertEqual(sp4["tools"], D.TOOLS_DOCX)
+        self.assertEqual(json.loads(sp4["ground_truth"])["path"], "report.docx")
         sp = find_spec(9402, "doc_make", "docmake-t2-9402")
         self.assertIn("make_pdf", sp["tools"])
         self.assertIn("write_file", find_spec(9402, "doc_make", "docmake-t1-9402")["tools"])
 
     def test_reserved_seed_refused(self):
-        for s in (9400, 9406, 9449):
+        for s in (9400, 9411, 9449):
             with self.assertRaises(ValueError):
                 D.specs(s)
 
@@ -121,8 +139,10 @@ class Generation(Base):
 
 class Oracle(Base):
     def test_oracle_passes_holdouts_and_train(self):
-        for s in list(D.HOLDOUT_SEEDS) + TRAIN_SEEDS:
+        for s in list(D.HOLDOUT_SEEDS) + list(D.HOLDOUT_SEEDS_DOCX) + TRAIN_SEEDS:
             for sp in D.specs(s):
+                if sp["tier"] == 4 and (not OFFICE or s not in D.HOLDOUT_SEEDS_DOCX + (5000,)):
+                    continue                     # OfficeCLI is slow; t4 oracle on its seeds only
                 self.fresh(sp)
                 ans, calls = D.oracle(sp, self.ws)
                 ok, why = self.grade(sp)
@@ -130,7 +150,7 @@ class Oracle(Base):
                 self.assertLessEqual(calls + 1, 10, sp["name"])
 
     def test_missing_section_fails(self):
-        for tier in (1, 2, 3):
+        for tier in (1, 2, 3, 4) if OFFICE else (1, 2, 3):
             sp = D.specs(9403)[tier - 1]
             t = json.loads(sp["ground_truth"])
             for h in (t["headings"][0], t["headings"][-1]):
@@ -140,7 +160,7 @@ class Oracle(Base):
                 self.assertFalse(ok, (tier, h))
 
     def test_wrong_number_fails(self):
-        for tier in (1, 2, 3):
+        for tier in (1, 2, 3, 4) if OFFICE else (1, 2, 3):
             sp = D.specs(9404)[tier - 1]
             t = json.loads(sp["ground_truth"])
             f = next(f for f in t["facts"] if f["kind"] == "num")
@@ -258,6 +278,41 @@ class Wiring(Base):
         names = [x["function"]["name"] for x in agent._openai_tools(
             [{"role": "system", "content": T.describe_tools(D.TOOLS_PDF)}])]
         self.assertIn("make_pdf", names)
+
+    @unittest.skipUnless(OFFICE, NO_OFFICE)
+    def test_office_document_tool_and_docx_grade(self):
+        sp = D.specs(9408)[3]
+        t = json.loads(sp["ground_truth"])
+        self.fresh(sp)
+        self.assertEqual(self.grade(sp), (False, "missing-file"))
+        run = lambda a: agent.run_action(self.ws, Action(name="office_document", arguments=a),  # noqa: E731
+                                         ["office_document"])
+        out = json.loads(run({"action": "create", "path": "report.docx", "format": "docx"}))
+        self.assertTrue(out["ok"] and out["changedPaths"] == ["report.docx"], out)
+        self.assertEqual(self.grade(sp), (False, "docx-no-text"))
+        out = json.loads(run({"action": "apply", "path": "report.docx",
+                              "operations": D.docx_operations(D.ideal_markdown(t))}))
+        self.assertTrue(out["ok"], out)
+        self.assertEqual(self.grade(sp), (True, "ok"))
+        self.assertEqual(run({"action": "view", "path": "../x.docx", "view": "text"}),
+                         "Builtin tool error (backend unavailable?): PATH_ESCAPE: office paths "
+                         "must be plain workspace-relative paths")
+        self.assertEqual(run({"path": "report.docx"}), "office_document requires `action` and `path`.")
+        self.assertIn("office_document(action, path, format?", T.describe_tools(D.TOOLS_DOCX))
+        spec = [x for x in agent._openai_tools([{"role": "system", "content": T.describe_tools(D.TOOLS_DOCX)}])
+                if x["function"]["name"] == "office_document"][0]
+        self.assertEqual(spec["function"]["parameters"]["properties"]["action"]["enum"][0], "create")
+
+    def test_sealed_docx_holdout_matches_generator(self):
+        ok, m = seal.verify(SEALED_DOCX)
+        self.assertTrue(ok, SEALED_DOCX)
+        self.assertEqual(m["seeds"], list(D.HOLDOUT_SEEDS_DOCX))
+        self.assertEqual(len(m["items"]), 5)
+        for it in m["items"]:
+            sp = find_spec(it["seed"], "doc_make", it["name"])
+            self.assertEqual(sp["tier"], 4)
+            self.assertEqual(it["tools"], D.TOOLS_DOCX)
+            self.assertEqual((sp["prompt"], sp["ground_truth"]), (it["prompt"], it["ground_truth"]))
 
     def test_sealed_holdouts_match_generator(self):
         for tier, path in SEALED.items():

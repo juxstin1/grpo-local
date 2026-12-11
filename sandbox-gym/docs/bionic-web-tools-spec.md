@@ -38,7 +38,9 @@ llama-studio client routes on exactly these names (`src/lib/toolRegistry.ts:29`
 
 | Item | Value | Where |
 |---|---|---|
-| description | `Fetch 1-3 web pages and return their readable article text as markdown, trimmed to the parts relevant to your objective. Use this to READ pages — e.g. after web_search hands you links — so you answer from real content instead of snippets.` | W:299 |
+| description | `Fetch 1-3 web pages and return their readable article text as markdown, trimmed to the parts relevant to your objective. Use this to READ pages — e.g. after web_search hands you links — so you answer from real content instead of snippets. To read a long page in order, pass offset (0 for the start); a cut page ends with a line giving the next offset.` (last sentence added in v2.2) | W:299 |
+| arg `offset` (v2.2) | integer, minimum 0, optional. `Character position to start reading from (default 0). With an offset you get the raw page text in order, not trimmed to the objective; copy the offset=N from a '[truncated — …]' line to read on.` | schema |
+| offset parse | absent/null → legacy path (byte-identical to v2.1); JSON integer ≥ 0 or a `/^[0-9]+$/` string → offset; anything else → `fetch_url offset must be a whole number ≥ 0 — the character position to resume reading from.` (isError, checked after the urls error) | `parseOffset` |
 | arg `urls` | array of string, minItems 1, maxItems 3, **required**. `1-3 full http(s) URLs to fetch` | W:303-308, W:312 |
 | arg `objective` | string, optional. `Natural-language description of what to pull from the pages. Keep it specific so the excerpt stays focused.` | W:310 |
 | legacy salvage | no `urls` array but `url` given → `[url]` | W:323-324 |
@@ -48,7 +50,10 @@ llama-studio client routes on exactly these names (`src/lib/toolRegistry.ts:29`
 | body | `urls.map((u, i) => "## " + u + "\n" + text_i).join("\n\n")` (header is the URL as she wrote it, after trim) | W:332 |
 | page text | live: defuddle/Readability → markdown, Jina fallback when < 800 chars (W:169-200). **Corpus:** the stored document text, no fallback | — |
 | fetch failure | `(couldn't fetch — ${note})`, live notes `HTTP ${status}` / `non-HTML content: …` / error message. **Corpus:** URL not in corpus → `(couldn't fetch — HTTP 404)` | W:186-199 |
-| trimming | `trimToObjective(text, objective, budget)` below | W:149-167 |
+| trimming | no offset: `trimToObjective(text, objective, budget)` below | W:149-167 |
+| offset window | with an offset (0 included): **raw** `text.slice(offset, offset+budget)` (UTF-16 units), objective ignored — trimming is non-contiguous, so offsets into it would mean nothing. Cut → window + `\n` + `[truncated — ${left} chars left; call fetch_url again with offset=${end}]` (`continuationLine`, defined once; `left = len - end`). Reaches the end → window only. `offset >= len` → `(offset ${offset} is past the end — the page has ${len} chars)`. Same offset applies to every URL in the call. | `windowText` / `renderPage` |
+
+W: line refs above are for v2.1.0; v2.2.0 (branch `feat/fetch-url-offset`) moved the fetch_url body into `fetchUrlTool(a, getText)` (pure, network injected) between `const STOP` and `// ── end fetch_url ──`, which is the section `web_tools_parity.mjs` lifts.
 
 ### trimToObjective (W:144-167), exact
 

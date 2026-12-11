@@ -13,6 +13,7 @@ Also run by selftest.py and by the PostToolUse hook in C:\\Users\\juxxs\\vllm\\.
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -145,7 +146,9 @@ def run(verbose: bool = True) -> tuple[int, int, dict]:
                            str(tmp / "js.json")], env=env, capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
     if proc.returncode != 0:
-        raise RuntimeError(f"node failed ({proc.returncode}): {proc.stderr.strip()[-600:]}")
+        err = ([ln for ln in proc.stderr.splitlines() if re.match(r"\s*\w*Error\b", ln)]
+               or proc.stderr.splitlines())
+        raise RuntimeError(f"node failed ({proc.returncode}): {' | '.join(err)[-600:]}")
     out = json.loads((tmp / "js.json").read_text(encoding="utf-8"))
     shutil.rmtree(tmp, ignore_errors=True)
     js = out["cases"]
@@ -177,6 +180,10 @@ def run(verbose: bool = True) -> tuple[int, int, dict]:
 
 
 def main() -> int:
+    try:   # piped (hooks) stdout is cp1252 on Windows; the outputs carry — … and emoji
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
     why = skip_reason()
     if why:
         print(f"web_tools parity SKIPPED: {why}")
