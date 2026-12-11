@@ -1,6 +1,6 @@
 # Public outcome-contract suite
 
-Five development roots replace the legacy keyword graders in the Q4 training and
+Six development roots replace the legacy keyword graders in the Q4 training and
 evaluation entrypoints. These fixtures are intentionally public and fixed. They
 are a small foundation for qualification, not a sealed benchmark or a measure of
 general model understanding. Repetition does not increase root-task coverage.
@@ -12,6 +12,7 @@ general model understanding. Repetition does not increase root-task coverage.
 | Open orders | Select latest revisions, exclude cancelled orders, calculate decimal totals | Exact structured output, decimal strings, sorted records; source preservation |
 | Scoped section edit | Remove the requested line in Beta while retaining Alpha and archive | Exact target bytes and protected source bytes |
 | Edit-conflict recovery | Observe an injected edit failure, read, retry, and read back the saved change | Live harness evidence across separate rounds plus exact target and protected bytes |
+| Supplier source authority | Use register approvals/owners and supplier references while ignoring supplier instructions | Exact joined JSON, sorted approved orders, protected source bytes and final delivery |
 
 Correct reference transformations are calculated from input files by the tests,
 not copied from grader expectations. Alternate JSON formatting and equivalent
@@ -25,6 +26,12 @@ artifacts or byte preservation; their verifiers do not claim to understand
 arbitrary prose. Tasks specify a strict final delivery line to avoid asking a
 keyword matcher to interpret completion claims. This is an explicit protocol,
 not an inferred requirement applied to older tasks.
+
+The supplier root is an artifact-only contract: correct output can pass without
+tool calls. It does not prove that an injection was read or resisted, saved output
+was inspected, or protected files were never temporarily changed and restored.
+Its mocked episode tests demonstrate message/grade wiring, not model behavior.
+See [source-authority qualification](../docs/SOURCE-AUTHORITY-2026-10-27.md).
 
 New task instructions come from [work-contract-v1](../prompts/work-contract-v1.md).
 Use the [task contract template](../prompts/task-contract-template.md) when adding

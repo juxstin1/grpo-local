@@ -1,6 +1,6 @@
 """GRPO with qualified public outcome contracts (model execution off by default).
 
-The default is the public development suite with work-contract-v1 instructions.
+Training requires an explicit registered pool with work-contract-v1 instructions.
 Legacy keyword graders/mixes are refused for training. This is not a sealed benchmark.
 Run ops/qualify_offline.py to check instructions, reward, and integration without models.
 
@@ -9,11 +9,11 @@ bf16 Qwen3.5-4B + the same LoRA (PEFT, trainable) takes the update.
 
 Per step:
   1. llama-server starts with the current adapter (converted to GGUF by ops/convert_lora_qwen35.py).
-  2. TASK_BATCH public development tasks x GROUP attempts, Bionic native tool loop:
+  2. TASK_BATCH registered training tasks x GROUP attempts, Bionic native tool loop:
      up to 8 requests, the last one without tools, history as Bionic sends it (no reasoning_content),
      tools run by the gym's Bionic mirror. Plain sampler (temperature 1.0 only), random 31-bit seed per
-     request, pre-sampler log-probs of every sampled token come back (n_probs=1).
-  3. Server stops (frees VRAM for the backward). Reward = qualified outcome contract (0/1).
+     request, no token bans, pre-sampler log probabilities come back (n_probs=1).
+  3. Server stops (frees VRAM for the backward). Verified-work v4 reward = 0, 0.9 or 1.
      Advantage = reward - group mean (groups with one reward value are skipped: no signal).
   4. Each assistant round is one (prompt ids, sampled ids) sequence. One forward with grad gives lp_bf16;
      weight w = min(exp(lp_bf16 - lp_q4), CAP), detached (truncated importance sampling for the Q4/bf16 gap);
@@ -49,7 +49,16 @@ import real_tasks  # noqa: E402
 import contract_tasks
 import reward_contract
 import work_contract
-from recovery_contract import RecoverySession
+import training_runtime
+import dynamic_sampling
+import actor_training
+import workplace_training
+import graded_reward_v4
+import reward_contract_v4
+import graded_reward_v5
+import reward_contract_v5
+import reply_cleanup_v1
+from recovery_contract import RecoverySession, TOOLS as RECOVERY_TOOLS
 from run_policy import add_model_flag, require_model_opt_in
 
 ROOT = HERE.parent
@@ -114,10 +123,14 @@ class LpMismatch(RuntimeError):
     same prompt keeps hitting it, so the attempt is dropped from its group instead of killing the run."""
 
 
-def complete(prompt_ids: list[int], n_predict: int) -> dict:
+def complete(prompt_ids: list[int], n_predict: int, *, request_budget=None) -> dict:
     body = {"prompt": prompt_ids, "n_predict": n_predict, "seed": RNG.getrandbits(31), "cache_prompt": True,
             "samplers": ["temperature"], "temperature": 1.0, "top_k": 0, "top_p": 1.0, "min_p": 0.0,
             "n_probs": 1 if NEED_LP[0] else 0, "post_sampling_probs": False, "return_tokens": True}
+    if request_budget is not None:
+        if not NEED_LP[0]:
+            raise ValueError('bounded completion requires training log probabilities')
+        return complete_bounded(body, request_budget)
     if not NEED_LP[0]:                                   # evals: no log-probs needed, so no alignment to fail
         j = requests.post(f"{G.URL}/completion", json=body, timeout=3600).json()
         for _ in range(8):
@@ -129,6 +142,7 @@ def complete(prompt_ids: list[int], n_predict: int) -> dict:
         if "error" in j:
             raise RuntimeError(j["error"])
         return {"gen_ids": j["tokens"], "lp_q4": [], "stop_type": j.get("stop_type"),
+                "sampling_policy": training_runtime.sampling_metadata(),
                 "tps": j.get("timings", {}).get("predicted_per_second", 0.0)}
     for attempt in range(9):
         j = requests.post(f"{G.URL}/completion", json=body, timeout=3600).json()
@@ -156,11 +170,52 @@ def complete(prompt_ids: list[int], n_predict: int) -> dict:
     ids = j["tokens"]
     if [p["id"] for p in probs] != ids:
         raise LpMismatch("tokens and completion_probabilities disagree")
+    if any(type(p.get('logprob')) not in (int, float) or not math.isfinite(p['logprob'])
+           or p['logprob'] > 0 for p in probs):
+        raise reward_contract.InvalidReward('missing or invalid pre-sampling log probability')
     return {"gen_ids": ids, "lp_q4": [p["logprob"] for p in probs], "stop_type": j.get("stop_type"),
+            "sampling_policy": training_runtime.sampling_metadata(),
             "tps": j.get("timings", {}).get("predicted_per_second", 0.0)}
 
 
 # ---------------------------------------------------------------- gym
+
+def complete_bounded(body: dict, budget: dynamic_sampling.RequestBudget) -> dict:
+    """Count every completion request and retry before sending it."""
+    for attempt in range(budget.config.max_retries + 1):
+        budget.take(attempt)
+        try:
+            response = requests.post(f"{G.URL}/completion", json=body, timeout=3600)
+            j = response.json()
+        except (requests.RequestException, ValueError) as exc:
+            raise dynamic_sampling.InvalidEpisode(f'completion transport: {type(exc).__name__}') from exc
+        if not isinstance(j, dict):
+            raise dynamic_sampling.InvalidEpisode('completion response is not an object')
+        parse_error = 'error' in j and 'Failed to parse input' in str(j['error'])
+        probs = j.get('completion_probabilities') or []
+        ids = j.get('tokens')
+        mismatch = ('error' not in j and (not isinstance(probs, list)
+                    or any(not isinstance(p, dict) for p in probs)
+                    or [p.get('id') for p in probs] != ids))
+        if parse_error or mismatch:
+            if attempt < budget.config.max_retries:
+                body['seed'] = RNG.getrandbits(31)
+                continue
+            raise dynamic_sampling.InvalidEpisode('parse retry limit' if parse_error else 'log-prob alignment retry limit')
+        if 'error' in j:
+            raise dynamic_sampling.InvalidEpisode('completion backend error')
+        try:
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            raise dynamic_sampling.InvalidEpisode(f'completion HTTP: {type(exc).__name__}') from exc
+        if not isinstance(ids, list) or any(type(token) is not int or token < 0 for token in ids):
+            raise dynamic_sampling.InvalidEpisode('invalid sampled token IDs')
+        if any(type(p.get('logprob')) not in (int, float) or not math.isfinite(p['logprob'])
+               or p['logprob'] > 0 for p in probs):
+            raise dynamic_sampling.InvalidEpisode('invalid pre-sampling log probability')
+        return {'gen_ids': ids, 'lp_q4': [p['logprob'] for p in probs],
+                'stop_type': j.get('stop_type'), 'sampling_policy': training_runtime.sampling_metadata(),
+                'tps': j.get('timings', {}).get('predicted_per_second', 0.0)}
 
 def gym():
     os.chdir(G.GYM)
@@ -283,8 +338,26 @@ def proot_runner(M):
     return ProotRunner("docker")
 
 
-def episode(M, tok, fam, spec, tag) -> dict:
-    """One Bionic user turn (native.run_episode semantics), generated by llama-server from HF-rendered ids."""
+def episode(M, tok, fam, spec, tag, *, reward_policy='outcome-v1', training_input=None,
+            request_budget=None) -> dict:
+    """One native-tool episode, with an explicit versioned scoring policy."""
+    if fam == workplace_training.FAMILY or reward_policy == workplace_training.POLICY:
+        if fam != workplace_training.FAMILY or reward_policy != workplace_training.POLICY:
+            raise reward_contract.InvalidReward('workplace family/policy mismatch')
+        return workplace_training.episode(
+            M, tok, spec, tag, training_input=training_input, render=render,
+            complete=complete, parse_calls=parse_calls, ctx=CTX, n_predict=N_PREDICT,
+            max_rounds=MAX_ROUNDS, request_budget=request_budget)
+    if reward_policy not in ('outcome-v1', 'graded-v4', 'strict-v4', 'graded-v5', 'strict-v5'):
+        raise reward_contract.InvalidReward('unknown reward policy')
+    modern = reward_policy != 'outcome-v1'
+    if modern and fam != contract_tasks.FAMILY:
+        raise reward_contract.InvalidReward('v4 requires contract_v1')
+    cleanup = reward_policy in ('graded-v5', 'strict-v5')
+    if reward_policy in ('graded-v4', 'graded-v5'):
+        if type(training_input) is not training_runtime.AdmittedStream:
+            raise reward_contract.InvalidReward('graded training requires admitted pool authority')
+        training_input.validate_member(spec)
     native, Turn, Action = M["native"], M["Turn"], M["Action"]
     if fam == contract_tasks.FAMILY:
         reward_contract.validate_spec(spec)
@@ -299,6 +372,11 @@ def episode(M, tok, fam, spec, tag) -> dict:
     execution = None
     if fam == contract_tasks.FAMILY:
         real_tasks.write_files(spec['files'], ws.root)
+        if spec.get('initial_dirs'):
+            if type(training_input) is not training_runtime.AdmittedStream:
+                raise reward_contract.InvalidReward('initial directories require admitted pool authority')
+            training_input.validate_member(spec)
+            training_runtime.training_curriculum.initialize(spec, ws.root)
         if 'recovery' in spec['contract']:
             execution = RecoverySession(spec, ws.root)
         task = M['dialect'].prepare(cfg, contract_tasks.make_task(spec, M['Task'], execution=execution), ws)
@@ -308,16 +386,18 @@ def episode(M, tok, fam, spec, tag) -> dict:
     else:
         M["repo_gen"].write_files(M["repo_gen"].find_spec(spec["seed"], fam, spec["name"])["files"], ws.root)
         task = M["dialect"].prepare(cfg, M["make_task"](spec, native=True), ws)
-    tools = native.native_tools()
-    if execution is not None:
-        tools = [t for t in tools if t['function']['name'] in spec['tools']]
-        if {t['function']['name'] for t in tools} != set(spec['tools']):
-            raise reward_contract.InvalidReward('recovery native tool schemas unavailable')
+    allowed = (frozenset(RECOVERY_TOOLS) if execution is not None else
+               frozenset(('read_file_lines', 'read_file_chars', 'search_file_line',
+                          'list_dir', 'replace_file')))
+    tools = [t for t in native.native_tools() if t['function']['name'] in allowed]
+    if {t['function']['name'] for t in tools} != allowed:
+        raise reward_contract.InvalidReward('missing native schema')
     system = work_contract.build_system(tools, PROMPT_PROFILE, legacy_system=native.system_prompt)
     final_system = work_contract.build_system([], PROMPT_PROFILE, legacy_system=native.system_prompt)
     final_system += '\n\n' + FINAL_ROUND_NOTE + ('\n\n' + LAST_ROUND_NOTE if LAST_ROUND_NOTE else '')
     user = task.prompt.strip()
     rounds, seqs, turns, counters, stop = [], [], [], {}, "cap"
+    reply_records = []
     for it in range(MAX_ROUNDS):
         last = it == MAX_ROUNDS - 1
         sys_r = final_system if last else system
@@ -326,16 +406,33 @@ def episode(M, tok, fam, spec, tag) -> dict:
             for c in m.get("tool_calls") or []:
                 c["function"]["arguments"] = _dict_args(c["function"]["arguments"])
         ids = render(tok, msgs, None if last else tools)
+        rendered = tok.decode(ids, skip_special_tokens=False) if modern else None
+        if modern:
+            splitter = training_runtime.split_reply_v5 if cleanup else training_runtime.split_reply
+            splitter(rendered, '')  # validate before sampling
         if len(ids) + 256 > CTX:
             stop = "ctx_full"
             break
-        g = complete(ids, min(N_PREDICT, CTX - len(ids)))
-        seqs.append({"prompt_ids": ids, "gen_ids": g["gen_ids"], "lp_q4": g["lp_q4"], "tps": g["tps"]})
-        text = tok.decode(g["gen_ids"], skip_special_tokens=False).replace("<|im_end|>", "")
-        reasoning, content = (text.split("</think>", 1) if "</think>" in text else (text, ""))
-        reasoning, content = reasoning.strip(), content.strip()
+        g = (complete(ids, min(N_PREDICT, CTX - len(ids)), request_budget=request_budget)
+             if request_budget is not None else complete(ids, min(N_PREDICT, CTX - len(ids))))
+        seqs.append({"prompt_ids": ids, "gen_ids": g["gen_ids"], "lp_q4": g["lp_q4"], "tps": g["tps"],
+                     "sampling_policy": g.get('sampling_policy')})
+        text = tok.decode(g["gen_ids"], skip_special_tokens=False)
+        if modern:
+            parsed = splitter(rendered, text)
+            reasoning, content = parsed.reasoning, parsed.content
+            reply_records.append(dict(generated=text, scorer_text=parsed.raw, content=content,
+                                      reasoning=reasoning, valid_split=parsed.valid,
+                                      implicit_think=False if cleanup else parsed.raw != text.removesuffix('<|im_end|>'),
+                                      raw_scorer_text=text.removesuffix('<|im_end|>'),
+                                      normalization=reply_cleanup_v1.VERSION if cleanup else None,
+                                      prompt_sha256=hashlib.sha256(rendered.encode('utf-8')).hexdigest()))
+        else:
+            text = text.replace("<|im_end|>", "")
+            reasoning, content = (text.split("</think>", 1) if "</think>" in text else (text, ""))
+            reasoning, content = reasoning.strip(), content.strip()
         calls, prose = parse_calls(native, content, [] if last else tools)
-        if not content and reasoning:                 # Bionic fix: call stuck in an unclosed <think>
+        if not modern and not content and reasoning:  # historical compatibility only
             rec = native.recover_from_reasoning(reasoning, [] if last else tools)
             if rec and rec["kind"] == "tool_call":
                 calls, reasoning = rec["toolCalls"], rec["reasoning"]
@@ -345,7 +442,10 @@ def episode(M, tok, fam, spec, tag) -> dict:
         if calls and not last and not truncated:
             done = []
             for k, c in enumerate(calls):
-                dispatch = lambda: native.execute(ws, c['name'], c['args'], counters)
+                dispatch = lambda c=c: (
+                    native.execute(ws, c['name'], c['args'], counters)
+                    if c['name'] in allowed else
+                    'Tool denied: only the advertised file tools are available.')
                 observation = (execution.execute(c['name'], c['args'], dispatch, round_index=it)
                                if execution is not None else dispatch())
                 done.append(dict(c, id=f'call_{it}_{k}', result=observation))
@@ -354,20 +454,38 @@ def episode(M, tok, fam, spec, tag) -> dict:
             turns.append(Turn(content=prose, resp_text=prose, reasoning=reasoning,
                               action=acts[0][0], obs=acts[0][1], extra=acts[1:]))
             continue
-        turns.append(Turn(content=prose, resp_text=prose, reasoning=reasoning, truncated=truncated))
+        final_text = parsed.raw if modern else prose
+        turns.append(Turn(content=final_text, resp_text=final_text, reasoning=reasoning,
+                          truncated=truncated or (modern and (not parsed.valid or bool(calls)))))
         stop = "truncated" if truncated else ("answer" if prose else "empty")
         break
-    reward = float(task.reward(turns, ws))
+    components = None
+    if reward_policy in ('graded-v4', 'graded-v5'):
+        from dataclasses import asdict
+        grader = graded_reward_v5 if cleanup else graded_reward_v4
+        verdict = grader.grade_partial(spec, turns, ws.root, execution=execution)
+        reward = verdict.reward
+        reason = ';'.join(verdict.failures) or 'verified-work-and-delivery'
+        components = dict(asdict(verdict), work_reward=verdict.work_reward, format_reward=verdict.format_reward)
+    elif reward_policy in ('strict-v4', 'strict-v5'):
+        grader = reward_contract_v5 if cleanup else reward_contract_v4
+        verdict = grader.grade(spec, turns, ws.root, execution=execution)
+        reward, reason = verdict.reward, verdict.reason
+    else:
+        reward = float(task.reward(turns, ws))
+        reason = (reward_contract.grade(spec, turns, ws.root, execution=execution).reason if fam == contract_tasks.FAMILY
+                  else real_tasks.grade(ws.root, spec, turns)[1] if fam == real_tasks.FAMILY
+                  else grade_reason(fam, task, turns, ws))
     return {"family": fam, "seed": spec["seed"], "name": spec["name"], "reward": reward, "stop": stop,
             "root_id": spec.get('root_id', spec['name']),
+            "instance_id": spec.get('instance_id'), "reward_policy": reward_policy,
+            "reward_components": components, "reply_records": reply_records,
             "instruction": {'profile': PROMPT_PROFILE,
                             'system_sha256': hashlib.sha256(system.encode('utf-8')).hexdigest(),
                             'final_system_sha256': hashlib.sha256(final_system.encode('utf-8')).hexdigest()},
-            "score_kind": 'qualified-development' if fam == contract_tasks.FAMILY else 'legacy-diagnostic',
+            "score_kind": 'graded-training' if reward_policy in ('graded-v4', 'graded-v5') else ('qualified-development' if fam == contract_tasks.FAMILY else 'legacy-diagnostic'),
             "recovery_execution": execution.receipt() if execution is not None else None,
-            "reason": (reward_contract.grade(spec, turns, ws.root, execution=execution).reason if fam == contract_tasks.FAMILY
-                       else real_tasks.grade(ws.root, spec, turns)[1] if fam == real_tasks.FAMILY
-                       else grade_reason(fam, task, turns, ws)), "rounds": len(seqs), "seqs": seqs}
+            "reason": reason, "rounds": len(seqs), "seqs": seqs}
 
 
 def grade_reason(fam: str, task, turns, ws) -> str:
@@ -434,20 +552,13 @@ def ratio_stats(diffs: list[float]) -> dict:
             "kl_q4_bf16_per_token": -sum(diffs) / n}
 
 
-def train_step(model, optim, groups: list[list[dict]]) -> dict:
+def train_step(model, optim, groups: list[list[dict]], *, actor_config: actor_training.ActorConfig | None = None) -> dict:
+    if actor_config is not None:
+        return actor_training.train_step(model, optim, groups, config=actor_config,
+                                         max_train_tokens=MAX_TRAIN_TOKENS,
+                                         stop_outside=STOP_OUTSIDE, ratio_statistics=ratio_stats)
     import torch
-    items = []                                          # (seq, advantage)
-    dead = 0
-    for grp in groups:                                  # sizes can differ (--extend)
-        reward_contract.summarize(grp)                  # no empty/invalid values in advantages
-        rs = [e["reward"] for e in grp]
-        if len(set(rs)) == 1:
-            dead += 1
-            continue
-        mean = sum(rs) / len(rs)
-        for e in grp:
-            for s in e["seqs"]:
-                items.append((s, e["reward"] - mean))
+    items, dead = training_runtime.group_advantages(groups)
     out: dict = {"groups": len(groups), "dead_groups": dead, "skipped_long": 0}
     fit = [(s, a) for s, a in items if len(s["prompt_ids"]) + len(s["gen_ids"]) <= MAX_TRAIN_TOKENS]
     out["skipped_long"] = len(items) - len(fit)
@@ -456,6 +567,8 @@ def train_step(model, optim, groups: list[list[dict]]) -> dict:
     if not fit:
         out["stepped"] = False
         return out
+    for sequence, _ in fit:
+        training_runtime.validate_sampling_sequence(sequence)
     model.train()
     optim.zero_grad(set_to_none=True)
     diffs, loss_sum = [], 0.0
@@ -502,33 +615,100 @@ def train_step(model, optim, groups: list[list[dict]]) -> dict:
 
 # ---------------------------------------------------------------- main
 
+def collect_dynamic_rollouts(M, tok, tasks, *, config, run_name, step, attempt_path=None):
+    """Use only the already admitted task stream, with step-unique workspace IDs."""
+    if type(tasks) not in (training_runtime.AdmittedStream, workplace_training.AdmittedStream):
+        raise reward_contract.InvalidReward('dynamic sampling requires admitted pool authority')
+
+    def run(task, tag, budget):
+        import reward_profile
+        fam, spec = task
+        tasks.validate_member(spec)
+        group_id = tag.rsplit('-a', 1)[0]
+        reward_profile.declare(attempt_path, step=step, group_id=group_id, spec=spec,
+                               policy=task_reward_policy(tasks), expected_attempts=config.sampling.group_size)
+        return reward_profile.run_attempt(
+            lambda: episode(M, tok, fam, spec, tag, reward_policy=task_reward_policy(tasks),
+                            training_input=tasks, request_budget=budget),
+            path=attempt_path, step=step, group_id=group_id, attempt_id=tag,
+            validate=lambda result: dynamic_sampling.validate_trainable(result, MAX_TRAIN_TOKENS))
+
+    return dynamic_sampling.collect_training_batch(
+        tasks.next, run, config=config, tag=f'{run_name}-s{step}',
+        max_train_tokens=MAX_TRAIN_TOKENS)
+
+
+def train_dynamic_batch(model, optim, batch, *, actor_config: actor_training.ActorConfig | None = None):
+    """Fail before optimizer/model access when bounded collection is incomplete."""
+    groups = batch.training_groups()
+    if actor_config is not None:
+        return train_step(model, optim, groups, actor_config=actor_config)
+    return train_step(model, optim, groups)
+
+def task_reward_policy(tasks):
+    if type(tasks) is workplace_training.AdmittedStream:
+        return workplace_training.POLICY
+    if type(tasks) is training_runtime.AdmittedStream:
+        return training_runtime.POLICY
+    raise reward_contract.InvalidReward('unknown admitted task stream')
+
+
+def admit_tasks(source, path):
+    return (workplace_training.admission(path) if source == 'workplace'
+            else training_runtime.admission(path))
+
+
 def main():
     global LEGACY_DIAGNOSTIC, PROMPT_PROFILE
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
+    ap.add_argument('--training-registry', type=Path, help='Required explicit public training-pool registry.')
+    ap.add_argument('--task-source', choices=('contract', 'workplace'), default='contract',
+                    help='Explicit registered task source; workplace uses simulated email/calendar tools.')
+    ap.add_argument('--prep-check', action='store_true', help='Validate inputs and print bindings without model access.')
     ap.add_argument("--steps", type=int, default=20)
     ap.add_argument("--task-batch", type=int, default=4)
     ap.add_argument("--group", type=int, default=4)
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--seed0", type=int, default=46000)
-    ap.add_argument("--families", default=contract_tasks.FAMILY,
-                    help='Only contract_v1 is qualified for this trainer; old families are diagnostic only.')
+    ap.add_argument("--families", default=None,
+                    help='Must match the selected task source; defaults to its one qualified family.')
     ap.add_argument("--resume-adapter", default=None, help="PEFT dir to continue from (optimizer state restarts)")
     ap.add_argument("--resume-gguf", default=None, help="that adapter converted to GGUF")
     ap.add_argument("--step0", type=int, default=0, help="steps already done (numbering only)")
     ap.add_argument("--mix", default="", help="template weights kind=w,... (kind = name's 2nd part, e.g. clarify_one)")
     ap.add_argument("--extend", type=int, default=0, help="extra attempts for a group with no success yet")
     ap.add_argument("--parallel", type=int, default=1, help="concurrent episodes (llama-server -np)")
+    ap.add_argument('--dynamic-sampling', action='store_true', help='Refill mixed-reward groups within explicit budgets.')
+    ap.add_argument('--sampling-max-attempts', type=int, help='Per-step episode attempt cap, invalid attempts included.')
+    ap.add_argument('--sampling-max-requests', type=int, help='Per-step completion request cap, retries included.')
+    ap.add_argument('--sampling-max-retries', type=int, default=0, help='Retries per completion, also charged to request cap.')
+    actor_training.add_arguments(ap)
     add_model_flag(ap)
     a = ap.parse_args()
+    actor_config = actor_training.config_from_args(a)
+    dynamic_config = dynamic_sampling.config_from_options(
+        enabled=a.dynamic_sampling, target_groups=a.task_batch, group_size=a.group,
+        max_attempts=a.sampling_max_attempts, max_requests=a.sampling_max_requests,
+        max_retries=a.sampling_max_retries, extend=a.extend, parallel=a.parallel)
+    selected_family = workplace_training.FAMILY if a.task_source == 'workplace' else contract_tasks.FAMILY
+    if a.families not in (None, selected_family) or a.mix:
+        raise SystemExit('Training requires the registered family for the selected task source; mixes are not supported.')
+    a.families = selected_family
+    if a.prep_check:
+        _, metadata = admit_tasks(a.task_source, a.training_registry)
+        if actor_config is not None:
+            metadata['actor'] = actor_training.metadata(actor_config)
+        if dynamic_config is not None:
+            metadata['dynamic_sampling'] = dynamic_sampling.asdict(dynamic_config)
+        print(json.dumps(metadata, indent=2))
+        return
     require_model_opt_in(a.allow_model_run)
     LEGACY_DIAGNOSTIC, PROMPT_PROFILE = False, 'work-contract-v1'
     NEED_LP[0] = True
-    if a.families != contract_tasks.FAMILY or a.mix:
-        raise SystemExit('Training requires the qualified public contract_v1 suite. Legacy mixes are not training rewards.')
     if a.group < 2 or a.task_batch < 1 or a.steps < 1 or a.extend < 0 or a.parallel < 1:
         raise SystemExit('Require group>=2, task-batch/steps/parallel>=1, extend>=0.')
-    contract_tasks.specs()  # validate suite before loading a model
+    tasks, training_metadata = admit_tasks(a.task_source, a.training_registry)
     MIX.update({kv.split("=")[0]: float(kv.split("=")[1]) for kv in a.mix.split(",") if kv})
     PARALLEL[0] = a.parallel
     if bool(a.resume_adapter) != bool(a.resume_gguf):
@@ -543,16 +723,20 @@ def main():
                                                  "ctx": CTX, "n_predict": N_PREDICT, "max_rounds": MAX_ROUNDS,
                                                  "max_train_tokens": MAX_TRAIN_TOKENS, "base_q4": BASE_Q4.name,
                                                  "init_adapter": str(G.ADAPTER),
-                                                 "prompt": work_contract.prompt_metadata(PROMPT_PROFILE, tools=M['native'].native_tools(),
-                                                                                          legacy_system=M['native'].system_prompt),
-                                                 "final_round_note": FINAL_ROUND_NOTE,
-                                                 "suite": contract_tasks.suite_metadata(), "sealed": False,
-                                                 "reward_contract": "outcome-v1"}, indent=1), encoding="utf-8")
+                                                 "prompt": (workplace_training.prompt_metadata() if a.task_source == 'workplace'
+                                                            else work_contract.prompt_metadata(PROMPT_PROFILE, tools=M['native'].native_tools(),
+                                                                                               legacy_system=M['native'].system_prompt)),
+                                                 "final_round_note": (workplace_training.FINAL_SYSTEM if a.task_source == 'workplace'
+                                                                      else FINAL_ROUND_NOTE),
+                                                 "training": training_metadata, "sealed": False,
+                                                 "actor": actor_training.metadata(actor_config) if actor_config is not None else {'objective': 'legacy_q4'},
+                                                 "reward_contract": (workplace_training.POLICY if a.task_source == 'workplace'
+                                                                     else graded_reward_v5.VERSION)}, indent=1, default=str), encoding="utf-8")
 
     import torch
     from transformers import AutoTokenizer
     tok = AutoTokenizer.from_pretrained(G.BASE_MODEL)
-    tasks = contract_tasks.TaskStream()
+    training_runtime.verify_sampling_tokenizer(tok)
     card = CardVram(out / "vram.txt")
     try:
         model = G.load_policy(trainable=True)
@@ -570,45 +754,77 @@ def main():
             proc, rec["server_start_s"] = start_server(lora_gguf, out / "server.log")
             t0 = time.time()
             eps = []
+            dynamic_batch = None
             try:
-                picked = [tasks.next() for _ in range(a.task_batch)]
-                groups: list[list[dict]] = [[] for _ in picked]
+                if dynamic_config is not None:
+                    dynamic_batch = collect_dynamic_rollouts(
+                        M, tok, tasks, config=dynamic_config, run_name=a.run, step=step,
+                        attempt_path=out / 'attempts.jsonl')
+                    eps = list(dynamic_batch.episodes.values())
+                else:
+                    picked = [tasks.next() for _ in range(a.task_batch)]
+                    groups: list[list[dict]] = [[] for _ in picked]
+                    import reward_profile
+                    for t, (_, spec) in enumerate(picked):
+                        reward_profile.declare(out / 'attempts.jsonl', step=step,
+                            group_id=f'{a.run}-s{step}-{t}', spec=spec,
+                            policy=task_reward_policy(tasks), expected_attempts=a.group)
 
-                def run(job):
-                    t, k = job
-                    fam, spec = picked[t]
-                    try:
-                        e = episode(M, tok, fam, spec, f"{a.run}-{t}-{k}")
-                    except LpMismatch:
-                        LP_DROPPED[0] += 1
-                        print(f"[s{step}] {fam} {spec['name']} #{k}: dropped (log-prob mismatch)", flush=True)
-                        return t, None
-                    print(f"[s{step}] {fam} {spec['name']} #{k}: reward {e['reward']:.0f} stop {e['stop']} "
-                          f"{e['reason'][:40]} rounds {e['rounds']} tok {sum(len(s['gen_ids']) for s in e['seqs'])}", flush=True)
-                    return t, e
+                    def run(job):
+                        t, k = job
+                        fam, spec = picked[t]
+                        try:
+                            e = reward_profile.run_attempt(
+                                lambda: episode(M, tok, fam, spec, f"{a.run}-s{step}-{t}-{k}",
+                                                reward_policy=task_reward_policy(tasks), training_input=tasks),
+                                path=out / 'attempts.jsonl', step=step,
+                                group_id=f'{a.run}-s{step}-{t}', attempt_id=f'{a.run}-s{step}-{t}-{k}')
+                        except LpMismatch:
+                            LP_DROPPED[0] += 1
+                            print(f"[s{step}] {fam} {spec['name']} #{k}: dropped (log-prob mismatch)", flush=True)
+                            return t, None
+                        print(f"[s{step}] {fam} {spec['name']} #{k}: reward {e['reward']:.2f} stop {e['stop']} "
+                              f"{e['reason'][:40]} rounds {e['rounds']} tok {sum(len(s['gen_ids']) for s in e['seqs'])}", flush=True)
+                        return t, e
 
-                # wave 1: every task's first --group attempts; wave 2: --extend more for groups with no success
-                from concurrent.futures import ThreadPoolExecutor
-                with ThreadPoolExecutor(PARALLEL[0]) as pool:
-                    for t, e in pool.map(run, [(t, k) for t in range(len(picked)) for k in range(a.group)]):
-                        if e is not None:
-                            groups[t].append(e)
-                    more = [(t, a.group + k) for t in range(len(picked)) if not any(e["reward"] for e in groups[t])
-                            for k in range(a.extend)]
-                    for t, e in pool.map(run, more):
-                        if e is not None:
-                            groups[t].append(e)
-                groups = [g for g in groups if g]
-                eps = [e for g in groups for e in g]
+                    # wave 1: every task's first --group attempts; wave 2: --extend more for groups with no success
+                    from concurrent.futures import ThreadPoolExecutor
+                    with ThreadPoolExecutor(PARALLEL[0]) as pool:
+                        for t, e in pool.map(run, [(t, k) for t in range(len(picked)) for k in range(a.group)]):
+                            if e is not None:
+                                groups[t].append(e)
+                        more = [(t, a.group + k) for t in range(len(picked)) if not any(e["reward"] == 1 for e in groups[t])
+                                for k in range(a.extend)]
+                        for t in sorted({t for t, _ in more}):
+                            reward_profile.declare(out / 'attempts.jsonl', step=step,
+                                group_id=f'{a.run}-s{step}-{t}', spec=picked[t][1],
+                                policy=task_reward_policy(tasks), expected_attempts=a.group + a.extend)
+                        for t, e in pool.map(run, more):
+                            if e is not None:
+                                groups[t].append(e)
+                    groups = [g for g in groups if g]
+                    eps = [e for g in groups for e in g]
             finally:
                 rec["vram_gen_peak_gb"] = card.peak_since(m)
                 stop_server(proc)
             rec["gen_s"] = time.time() - t0
             rec["parse_retries"] = PARSE_RETRIES[0]
             rec["lp_dropped"] = LP_DROPPED[0]
+            if dynamic_batch is not None:
+                rec['dynamic_sampling'] = dynamic_batch.receipt()
+                with (out / 'sampling.jsonl').open('a', encoding='utf-8') as fh:
+                    fh.write(json.dumps({'step': step, **rec['dynamic_sampling']}) + '\n')
+                with (out / 'sampled-episodes.jsonl').open('a', encoding='utf-8') as fh:
+                    for sample_id, episode_record in dynamic_batch.episodes.items():
+                        fh.write(json.dumps({'step': step, 'sample_id': sample_id, **episode_record}) + '\n')
+                # Refuse before model reload or optimizer access, after preserving receipts.
+                groups = dynamic_batch.training_groups()
+                rec['unfiltered_rewards'] = training_runtime.summarize(eps)
+                rec['parse_retries'] = dynamic_batch.budget.retries
+                eps = [e for group in groups for e in group]
             # A fully dropped generation wave has no score and must never be
             # converted to zero, NaN, or a synthetic training sample.
-            rec.update(reward_contract.summarize(eps))
+            rec.update(training_runtime.summarize(eps))
             rec['root_ids'] = sorted({e['root_id'] for e in eps})
             t1 = time.time()
             model.to("cuda")
@@ -624,7 +840,12 @@ def main():
 
             m = card.mark()
             t0 = time.time()
-            rec.update(train_step(model, optim, groups))
+            if actor_config is not None:
+                rec.update(train_dynamic_batch(model, optim, dynamic_batch, actor_config=actor_config)
+                           if dynamic_batch is not None else train_step(model, optim, groups, actor_config=actor_config))
+            else:
+                rec.update(train_dynamic_batch(model, optim, dynamic_batch) if dynamic_batch is not None
+                           else train_step(model, optim, groups))
             rec["train_s"] = time.time() - t0
             rec["vram_train_peak_gb"] = card.peak_since(m)
             with (out / "steps.jsonl").open("a", encoding="utf-8") as fh:

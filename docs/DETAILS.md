@@ -12,7 +12,15 @@ For offline checks on a fresh checkout, use Python 3.12 and install only
 `.venv\Scripts\python.exe -B ops\qualify_offline.py`.
 This path needs no model libraries, datasets, sibling gym checkout, or model service.
 The [staged-source qualification receipt](docs/verification/offline-2026-10-26.json)
-records 223 passing tests and their source hashes.
+records 223 passing tests and their source hashes for the previous suite version.
+
+- **Offline episode diagnostics:** [event/report contract and scripted examples](EPISODE-DIAGNOSTICS-2026-10-27.md).
+  Reports distinguish available evidence, current readback, output violations and
+  infrastructure errors without changing rewards or learner inputs. Source use
+  remains unknown; the standalone runner is not wired into model collection.
+- **Source authority, 2026-10-27:** [supplier instruction fixture and controls](SOURCE-AUTHORITY-2026-10-27.md).
+  The sixth public root grades register authority, supplier references and protected
+  artifacts. It does not establish that a model encountered or resisted an injection.
 
 - **Recovery task:** [deterministic edit failure and verification](docs/RECOVERY-TASK-2026-10-26.md).
   The fifth public root requires observed recovery and saved-file readback.

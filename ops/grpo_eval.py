@@ -59,6 +59,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--adapters", required=True, help="label=path.gguf,label=path.gguf")
+    ap.add_argument('--scorer', choices=('outcome-v1', 'strict-v4', 'strict-v5'), default='outcome-v1',
+                    help='Use strict-v5 for edge-tag cleanup; strict-v4 remains frozen.')
     ap.add_argument("--families", default=contract_tasks.FAMILY)
     ap.add_argument("--per-family", type=int, default=12)
     ap.add_argument("--attempts", type=int, default=2)
@@ -85,6 +87,8 @@ def main():
     a = ap.parse_args()
     validate_export_policy(a.holdout, a.transcripts, task_level_exports=a.holdout)
     require_model_opt_in(a.allow_model_run)
+    if a.legacy_diagnostic and a.scorer != 'outcome-v1':
+        raise SystemExit('v4 requires public contract tasks')
     if a.attempts < 1 or a.per_family < 1:
         raise SystemExit('attempts and per-family must be positive')
     if not a.legacy_diagnostic and (a.real or a.families != contract_tasks.FAMILY):
@@ -144,6 +148,8 @@ def main():
     report = {"tasks": [(f, s["name"]) for f, s in tasks], "attempts": a.attempts, "arms": {},
               "loop": {"max_rounds": Q.MAX_ROUNDS, "ctx": Q.CTX, "last_round_note": bool(Q.LAST_ROUND_NOTE)}, "prompt_extra": a.prompt_extra, "prompt_patch": a.prompt_patch}
     report.update(sealed=False, score_kind='legacy-diagnostic' if a.legacy_diagnostic else 'qualified-development',
+                  scorer=a.scorer, reasoning_split=(Q.training_runtime.SPLIT_VERSION if a.scorer == 'strict-v5'
+                      else 'validated-prefix-v2' if a.scorer == 'strict-v4' else 'historical'),
                   suite=contract_tasks.suite_metadata() if not a.legacy_diagnostic else None,
                   final_round_note=Q.FINAL_ROUND_NOTE, extra_last_round_note=Q.LAST_ROUND_NOTE,
                   instruction=work_contract.prompt_metadata(Q.PROMPT_PROFILE, tools=M['native'].native_tools(),
@@ -161,7 +167,7 @@ def main():
         try:
             for fam, spec in tasks:
                 for k in range(a.attempts):
-                    e = Q.episode(M, tok, fam, spec, f"eval-{label}-{k}")
+                    e = Q.episode(M, tok, fam, spec, f"eval-{label}-{k}", reward_policy=a.scorer)
                     seqs = e.pop("seqs")
                     if a.transcripts and seqs:                 # last request = whole conversation + final output
                         td = out / "transcripts"
