@@ -1,0 +1,17 @@
+{
+ "name": "juce-research-installed",
+ "job": "research",
+ "env": "work",
+ "image": "grpo-juce-sandbox:1",
+ "prompt": "I have JUCE installed at `/opt/JUCE` on this machine. Answer from the installed source, not from memory (module layouts change between JUCE versions): which JUCE version is it, and which header file declares the class `juce::AudioProcessor`? Don't change or create any files.\nEnd your reply with exactly these two lines:\n`VERSION: <major.minor.patch>`\n`HEADER: <path of that header, relative to /opt/JUCE>`",
+ "files": {},
+ "check": {
+  "reply_tail": [
+   "VERSION: 9.0.2",
+   "HEADER: modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h"
+  ]
+ },
+ "source": "JUCE 9.0.2 (git archive of the local checkout) installed in grpo-juce-sandbox:1",
+ "break": "none (question); JUCE 9 moved AudioProcessor into juce_audio_processors_headless, so the answer from older-JUCE memory (juce_audio_processors/processors/...) is wrong",
+ "skill": "check the installed library instead of trusting memory; exact paths"
+}

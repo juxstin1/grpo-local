@@ -148,3 +148,7 @@ Format: `- YYYY-MM-DD HH:MM [claude|codex|user] OPEN <path> — <why>`
 - 2026-10-02 20:57 [claude] OPEN grpo-local/sandbox-gym/tools.py -- additive office_document TOOLS entry (+make_pdf schema) only
 - 2026-10-02 20:57 [claude] OPEN grpo-local/sandbox-gym/agent.py -- additive office_document dispatch in execute_tool
 - 2026-10-02 20:57 [claude] OPEN grpo-local/.venv -- pip install python-docx
+- 2026-12-13 20:44 [claude] DONE 21:01 data/juce-real-v1/, ops/juce_real.py -- user: 'use real repos from github, make test problems 1 at a time': JUCE training tasks from real GitHub plugins (training pool, NOT eval; local-jobs-v1/v2 stay held out); builds of untrusted repos only in the networkless docker sandbox; no models
+- 2026-12-13 21:18 [claude] DONE 21:43 data/real-pool-v1/ (renamed from data/juce-real-v1), ops/real_pool.py (renamed from ops/juce_real.py), ops/work_sandbox/ -- user: 'build a few more: api, documentation, research, postgres, sqlite problems'; training pool only; no models
+- 2026-12-13 21:46 [claude] DONE 22:28 data/real-pool-v1/ (batch 2), ops/real_pool.py -- user: 'keep building': cleanup (real .gitignore), python+sqlite API bug, postgres report, EasyMeter juce/docs/research, JUCE-source research; training pool only; no models
+- 2026-12-13 22:42 [claude] DONE 22:42 docs/HANDOFF-2026-12-13-REAL-POOL.md -- session handoff (user asked)

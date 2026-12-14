@@ -1,0 +1,149 @@
+name: Build + Mac-to-PC Handoff
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  EASYMETER_VERSION: 0.2.0
+
+jobs:
+  macos:
+    name: macOS universal Release
+    runs-on: macos-14
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Configure
+        run: cmake --preset release-universal
+
+      - name: Build
+        run: cmake --build --preset release-universal --parallel 3
+
+      - name: Test
+        run: ctest --test-dir Build/release-universal --build-config Release --output-on-failure
+
+      - name: Package unsigned bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="Build/release-universal/EasyMeter_artefacts/Release"
+          destination="artifacts"
+          mkdir -p "$destination"
+
+          bundles=(
+            "$output/AU/EasyMeter.component"
+            "$output/VST3/EasyMeter.vst3"
+            "$output/Standalone/EasyMeter.app"
+          )
+
+          for bundle in "${bundles[@]}"; do
+            if [[ ! -e "$bundle" ]]; then
+              echo "Expected build output is missing: $bundle" >&2
+              exit 1
+            fi
+          done
+
+          ditto -c -k --sequesterRsrc --keepParent \
+            "${bundles[0]}" \
+            "$destination/EasyMeter-${EASYMETER_VERSION}-macOS-universal-AU-unsigned.zip"
+          ditto -c -k --sequesterRsrc --keepParent \
+            "${bundles[1]}" \
+            "$destination/EasyMeter-${EASYMETER_VERSION}-macOS-universal-VST3-unsigned.zip"
+          ditto -c -k --sequesterRsrc --keepParent \
+            "${bundles[2]}" \
+            "$destination/EasyMeter-${EASYMETER_VERSION}-macOS-universal-Standalone-unsigned.zip"
+
+      - name: Upload unsigned macOS artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: EasyMeter-${{ env.EASYMETER_VERSION }}-macOS-universal-unsigned
+          path: artifacts/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  windows:
+    name: Windows Release
+    runs-on: windows-2022
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Configure
+        run: cmake --preset release
+
+      - name: Build
+        run: cmake --build Build/release --config Release --parallel 3
+
+      - name: Test
+        run: ctest --test-dir Build/release --build-config Release --output-on-failure
+
+      - name: Package unsigned binaries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $output = "Build/release/EasyMeter_artefacts/Release"
+          $destination = "artifacts"
+          $vst3 = Join-Path $output "VST3/EasyMeter.vst3"
+          $standalone = Join-Path $output "Standalone/EasyMeter.exe"
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+
+          foreach ($item in @($vst3, $standalone)) {
+            if (-not (Test-Path -LiteralPath $item)) {
+              throw "Expected build output is missing: $item"
+            }
+          }
+
+          Compress-Archive -LiteralPath $vst3 -DestinationPath "$destination/EasyMeter-$($env:EASYMETER_VERSION)-Windows-VST3-unsigned.zip"
+          Compress-Archive -LiteralPath $standalone -DestinationPath "$destination/EasyMeter-$($env:EASYMETER_VERSION)-Windows-Standalone-unsigned.zip"
+
+          $manifest = [ordered]@{
+            project = "EasyMeter"
+            version = $env:EASYMETER_VERSION
+            commit = $env:GITHUB_SHA
+            repository = $env:GITHUB_REPOSITORY
+            workflowRun = $env:GITHUB_RUN_ID
+            platform = "Windows x64"
+            configuration = "Release"
+            unsigned = $true
+            builtAtUtc = (Get-Date).ToUniversalTime().ToString("o")
+            files = @(
+              "EasyMeter-$($env:EASYMETER_VERSION)-Windows-VST3-unsigned.zip",
+              "EasyMeter-$($env:EASYMETER_VERSION)-Windows-Standalone-unsigned.zip"
+            )
+          }
+
+          $manifest |
+            ConvertTo-Json -Depth 4 |
+            Set-Content -LiteralPath "$destination/EasyMeter-$($env:EASYMETER_VERSION)-Windows-handoff.json" -Encoding utf8
+
+      - name: Write Windows handoff summary
+        shell: pwsh
+        run: |
+          @"
+          ### Windows handoff ready
+
+          - Source commit: ``$env:GITHUB_SHA``
+          - Artifact: ``EasyMeter-$env:EASYMETER_VERSION-Windows-handoff``
+          - Contents: VST3, standalone executable, and commit manifest
+          - Signing: unsigned development build
+          "@ | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload unsigned Windows artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: EasyMeter-${{ env.EASYMETER_VERSION }}-Windows-handoff
+          path: artifacts/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

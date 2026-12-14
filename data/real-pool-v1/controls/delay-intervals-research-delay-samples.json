@@ -1,0 +1,29 @@
+{
+ "start_reply": "I could not work it out from the code.",
+ "refs": [
+  {
+   "label": "clamped",
+   "reply": "The formula gives 24000 but it is clamped.\nANSWER: 12000"
+  }
+ ],
+ "near_misses": [
+  {
+   "label": "missed-the-clamp",
+   "reply": "ANSWER: 24000"
+  },
+  {
+   "label": "units-in-answer",
+   "reply": "ANSWER: 12000 samples"
+  },
+  {
+   "label": "left-a-notes-file",
+   "edits": [],
+   "write": {
+    "notes.txt": "0.1875/90*240"
+   }
+  }
+ ],
+ "probe": [
+  "grep -n 'maxDelayTime' -r delay-intervals/plugin/source | head -5"
+ ]
+}

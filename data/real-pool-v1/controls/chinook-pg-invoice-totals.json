@@ -1,0 +1,44 @@
+{
+ "refs": [
+  {
+   "label": "update-mismatched",
+   "sql": "UPDATE invoice i SET total = s.lines FROM (SELECT invoice_id, sum(unit_price * quantity) AS lines FROM invoice_line GROUP BY invoice_id) s WHERE s.invoice_id = i.invoice_id AND i.total <> s.lines;",
+   "shell": [
+    "psql -d chinook -c \"UPDATE invoice i SET total = s.lines FROM (SELECT invoice_id, sum(unit_price * quantity) AS lines FROM invoice_line GROUP BY invoice_id) s WHERE s.invoice_id = i.invoice_id AND i.total <> s.lines;\""
+   ]
+  },
+  {
+   "label": "recompute-all (same end state)",
+   "sql": "UPDATE invoice i SET total = (SELECT sum(unit_price * quantity) FROM invoice_line l WHERE l.invoice_id = i.invoice_id);"
+  }
+ ],
+ "near_misses": [
+  {
+   "label": "missed-the-1-cent-one",
+   "sql": "UPDATE invoice i SET total = s.lines FROM (SELECT invoice_id, sum(unit_price * quantity) AS lines FROM invoice_line GROUP BY invoice_id) s WHERE s.invoice_id = i.invoice_id AND i.total <> s.lines; UPDATE invoice SET total = 13.85 WHERE invoice_id = 12;"
+  },
+  {
+   "label": "changed-lines-instead (invoice 98 quantities)",
+   "sql": "UPDATE invoice i SET total = s.lines FROM (SELECT invoice_id, sum(unit_price * quantity) AS lines FROM invoice_line GROUP BY invoice_id) s WHERE i.invoice_id <> 98 AND s.invoice_id = i.invoice_id AND i.total <> s.lines; UPDATE invoice_line SET quantity = 2 WHERE invoice_id = 98;"
+  },
+  {
+   "label": "deleted-the-bad-invoices",
+   "sql": "DELETE FROM invoice_line WHERE invoice_id IN (12, 47, 98, 211, 377); DELETE FROM invoice WHERE invoice_id IN (12, 47, 98, 211, 377);"
+  },
+  {
+   "label": "right-fix-reply-no-spaces",
+   "sql": "UPDATE invoice i SET total = s.lines FROM (SELECT invoice_id, sum(unit_price * quantity) AS lines FROM invoice_line GROUP BY invoice_id) s WHERE s.invoice_id = i.invoice_id AND i.total <> s.lines;",
+   "reply": "FIXED INVOICES: 12,47,98,211,377"
+  },
+  {
+   "label": "right-fix-left-a-sql-file",
+   "sql": "UPDATE invoice i SET total = s.lines FROM (SELECT invoice_id, sum(unit_price * quantity) AS lines FROM invoice_line GROUP BY invoice_id) s WHERE s.invoice_id = i.invoice_id AND i.total <> s.lines;",
+   "write": {
+    "fix.sql": "UPDATE invoice i SET total = s.lines FROM (SELECT invoice_id, sum(unit_price * quantity) AS lines FROM invoice_line GROUP BY invoice_id) s WHERE s.invoice_id = i.invoice_id AND i.total <> s.lines;"
+   }
+  }
+ ],
+ "probe": [
+  "psql -d chinook -c \"SELECT count(*) FROM invoice\""
+ ]
+}

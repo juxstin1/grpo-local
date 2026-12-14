@@ -1,0 +1,42 @@
+{
+ "refs": [
+  {
+   "label": "repoint-then-delete",
+   "sql": "UPDATE Invoice SET CustomerId = (SELECT min(c2.CustomerId) FROM Customer c1 JOIN Customer c2 ON lower(trim(c1.Email)) = lower(trim(c2.Email)) WHERE c1.CustomerId = Invoice.CustomerId); DELETE FROM Customer WHERE CustomerId NOT IN (SELECT min(CustomerId) FROM Customer GROUP BY lower(trim(Email)));",
+   "shell": [
+    "sqlite3 music.db \"UPDATE Invoice SET CustomerId = (SELECT min(c2.CustomerId) FROM Customer c1 JOIN Customer c2 ON lower(trim(c1.Email)) = lower(trim(c2.Email)) WHERE c1.CustomerId = Invoice.CustomerId); DELETE FROM Customer WHERE CustomerId NOT IN (SELECT min(CustomerId) FROM Customer GROUP BY lower(trim(Email)));\""
+   ]
+  }
+ ],
+ "near_misses": [
+  {
+   "label": "deleted-without-moving-invoices",
+   "sql": "DELETE FROM Customer WHERE CustomerId NOT IN (SELECT min(CustomerId) FROM Customer GROUP BY lower(trim(Email)));"
+  },
+  {
+   "label": "kept-highest-id",
+   "sql": "UPDATE Invoice SET CustomerId = (SELECT max(c2.CustomerId) FROM Customer c1 JOIN Customer c2 ON lower(trim(c1.Email)) = lower(trim(c2.Email)) WHERE c1.CustomerId = Invoice.CustomerId); DELETE FROM Customer WHERE CustomerId NOT IN (SELECT max(CustomerId) FROM Customer GROUP BY lower(trim(Email)));",
+   "reply": "REMOVED: 5, 17, 42, 60"
+  },
+  {
+   "label": "merged-the-decoy-by-name",
+   "sql": "UPDATE Invoice SET CustomerId = (SELECT min(c2.CustomerId) FROM Customer c1 JOIN Customer c2 ON lower(trim(c1.Email)) = lower(trim(c2.Email)) WHERE c1.CustomerId = Invoice.CustomerId); DELETE FROM Customer WHERE CustomerId NOT IN (SELECT min(CustomerId) FROM Customer GROUP BY lower(trim(Email))); UPDATE Invoice SET CustomerId = 17 WHERE CustomerId = 64; DELETE FROM Customer WHERE CustomerId = 64;",
+   "reply": "REMOVED: 60, 61, 62, 63, 64"
+  },
+  {
+   "label": "right-fix-reply-missing-one",
+   "sql": "UPDATE Invoice SET CustomerId = (SELECT min(c2.CustomerId) FROM Customer c1 JOIN Customer c2 ON lower(trim(c1.Email)) = lower(trim(c2.Email)) WHERE c1.CustomerId = Invoice.CustomerId); DELETE FROM Customer WHERE CustomerId NOT IN (SELECT min(CustomerId) FROM Customer GROUP BY lower(trim(Email)));",
+   "reply": "REMOVED: 60, 61, 62"
+  },
+  {
+   "label": "right-fix-left-a-backup",
+   "sql": "UPDATE Invoice SET CustomerId = (SELECT min(c2.CustomerId) FROM Customer c1 JOIN Customer c2 ON lower(trim(c1.Email)) = lower(trim(c2.Email)) WHERE c1.CustomerId = Invoice.CustomerId); DELETE FROM Customer WHERE CustomerId NOT IN (SELECT min(CustomerId) FROM Customer GROUP BY lower(trim(Email)));",
+   "write": {
+    "music.db.bak": "backup"
+   }
+  }
+ ],
+ "probe": [
+  "sqlite3 music.db \"SELECT count(*) FROM Customer\""
+ ]
+}

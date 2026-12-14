@@ -1,0 +1,59 @@
+{
+ "name": "chinook-sqlite-duplicate-customers",
+ "job": "sqlite",
+ "env": "work",
+ "prompt": "`music.db` in this folder is a SQLite database (the `sqlite3` command is installed). It has duplicate customer accounts: rows in `Customer` whose `Email` is the same once you ignore upper/lower case and spaces at the start or end. For each group of duplicates, keep the row with the lowest `CustomerId`, move every invoice of the other rows in that group to the kept customer, then delete the other rows. Customers whose emails really differ are not duplicates, even if the names match. Don't change anything else (no other columns, rows or tables), and don't leave any new files in the folder.\nEnd your reply with the line `REMOVED: <the deleted CustomerIds, ascending, separated by comma and space>`, for example `REMOVED: 7, 9`.",
+ "files": {},
+ "db": {
+  "engine": "sqlite",
+  "seed": "chinook/Chinook_Sqlite.sql",
+  "path": "music.db",
+  "setup": "INSERT INTO Customer (CustomerId, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId, Email) SELECT 60, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId, 'JackSmith@microsoft.com' FROM Customer WHERE CustomerId = 17;\nINSERT INTO Customer (CustomerId, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId, Email) SELECT 61, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId, ' wyatt.girard@yahoo.fr ' FROM Customer WHERE CustomerId = 42;\nINSERT INTO Customer (CustomerId, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId, Email) SELECT 62, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId, 'FrantisekW@jetbrains.com' FROM Customer WHERE CustomerId = 5;\nINSERT INTO Customer (CustomerId, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId, Email) SELECT 63, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId, 'jacksmith@microsoft.com ' FROM Customer WHERE CustomerId = 17;\nINSERT INTO Customer (CustomerId, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId, Email) SELECT 64, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId, 'jack.smith@microsoft.com' FROM Customer WHERE CustomerId = 17;\nUPDATE Invoice SET CustomerId = 60 WHERE InvoiceId = 243;\nUPDATE Invoice SET CustomerId = 63 WHERE InvoiceId = 298;\nUPDATE Invoice SET CustomerId = 61 WHERE InvoiceId IN (215, 399);\nUPDATE Invoice SET CustomerId = 62 WHERE InvoiceId = 306;\nUPDATE Invoice SET CustomerId = 64 WHERE InvoiceId = 232;\n",
+  "hash_tables": [
+   "Customer",
+   "Invoice",
+   "InvoiceLine",
+   "Employee",
+   "Track",
+   "Album",
+   "Artist",
+   "Genre",
+   "MediaType",
+   "Playlist",
+   "PlaylistTrack"
+  ]
+ },
+ "check": {
+  "db_expect": [
+   {
+    "label": "no-duplicate-emails",
+    "out": "0",
+    "sql": "SELECT count(*) FROM (SELECT lower(trim(Email)) AS e FROM Customer GROUP BY e HAVING count(*) > 1);"
+   },
+   {
+    "label": "no-orphan-invoices",
+    "out": "0",
+    "sql": "SELECT count(*) FROM Invoice WHERE CustomerId NOT IN (SELECT CustomerId FROM Customer);"
+   }
+  ],
+  "db_tables": {
+   "Customer": "63c9586075d7db888f2fb178b35de626",
+   "Invoice": "01337b112fa1e18f74212a5f11a9dd51",
+   "InvoiceLine": "0290fb694049fdece9cf005bce3cadee",
+   "Employee": "232301d3bd317a2ec806cc250f8156d9",
+   "Track": "dd34eb0b652590620b64fe0ec9c1bfde",
+   "Album": "2dbe8bd5982879323d0950381e5ce52c",
+   "Artist": "76f2ab48eb881cddffb4a420d34d1367",
+   "Genre": "225341ebe3728cfb66e87e244abbadbb",
+   "MediaType": "f62cc8ad4a2db4c0c673c61fed8d085b",
+   "Playlist": "a0be6120651e61e5134cf628b7289d47",
+   "PlaylistTrack": "143ee6010d158d6799cb3d18901d385f"
+  },
+  "reply_tail": [
+   "REMOVED: 60, 61, 62, 63"
+  ]
+ },
+ "source": "https://github.com/lerocha/chinook-database (MIT), duplicates added by setup",
+ "break": "4 duplicate accounts (case/space email variants, one group of 3) holding 5 invoices; decoy 64 has the same name as 17 but a different email and its own invoice",
+ "skill": "group by a normalised key, repoint foreign keys, delete; respect an explicit non-duplicate rule"
+}
