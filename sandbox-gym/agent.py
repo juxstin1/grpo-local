@@ -215,8 +215,9 @@ def _openai_tools(messages: list[dict]) -> list[dict]:
         if f"  {name}(" not in sys_text:          # enabled tools only (describe_tools lines)
             continue
         props = {a: {"type": "string", "description": d} for a, _, d in spec["args"]}
-        params = spec.get("schema") or {"type": "object", "properties": props,
-                                        "required": [a for a, req, _ in spec["args"] if req]}
+        params = spec.get("bionic_schema") or spec.get("schema") or {
+            "type": "object", "properties": props,
+            "required": [a for a, req, _ in spec["args"] if req]}
         out.append({"type": "function", "function": {
             "name": name, "description": spec.get("help", ""), "parameters": params}})
     return out
@@ -291,6 +292,9 @@ def execute_tool(ws: Workspace, action: Action) -> str:
     if n == "make_pdf":
         import doc_tools
         return ws._cap(doc_tools.make_pdf(ws, a))
+    if n == "office_document":
+        import doc_tools
+        return ws._cap(doc_tools.office_document(ws, a))
     return f"unknown tool: {n}"
 
 

@@ -139,13 +139,67 @@ TOOLS = {
                        "'[truncated — …]' line to read on."}},
             "required": ["urls"]},
     },
-    # Group 5 -- Documents (doc_make.py / doc_tools.py). Bionic has no PDF tool (only
-    # office_document for DOCX/XLSX/PPTX), so this is a minimal reportlab-backed tool.
+    # Group 5 -- Documents (doc_make.py / doc_tools.py). make_pdf: the gym is the reference,
+    # Bionic mirrors it (console/src/pdf.rs, branch feat/make-pdf-tool); its derived schema
+    # (agent._openai_tools) is exactly Bionic's. office_document: Bionic is the reference
+    # (src/lib/builtinTools.ts) -- see docs/bionic-doc-tools-spec.md.
     "make_pdf": {
         "args": [("path", True, "output path ending in .pdf, inside the workspace"),
                  ("markdown", True, "document body as Markdown (#/## headings, paragraphs, "
                   "- bullets, | pipe | tables |, **bold**)")],
         "help": "Typeset Markdown into a PDF file at path (overwrites).",
+    },
+    "office_document": {
+        "args": [("action", True, "create | view | get | query | apply | validate"),
+                 ("path", True, "Active-project-relative Office document path."),
+                 ("format", False, "docx | xlsx | pptx (create only)"),
+                 ("view", False, "text | outline | stats | issues | html"),
+                 ("selector", False, "DOM path for get or CSS-like selector for query."),
+                 ("operations", False, "array of {command, parent, path, type, props, ...}"),
+                 ("timeoutMs", False, "1-60000")],
+        "help": "Create, inspect, query, edit, or validate a DOCX/XLSX/PPTX/XLSM file under the "
+                "active project. This uses typed Office document operations, never a shell "
+                "command. Use apply with add/set/remove/move/swap operations.",
+        # Bionic's JSON schema verbatim (builtinTools.ts office_document.parameters). Kept
+        # under its own key: describe_tools' "schema" arg lines assume flat string args.
+        "bionic_schema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string",
+                           "enum": ["create", "view", "get", "query", "apply", "validate"]},
+                "path": {"type": "string",
+                         "description": "Active-project-relative Office document path."},
+                "format": {"type": "string", "enum": ["docx", "xlsx", "pptx"]},
+                "view": {"type": "string", "enum": ["text", "outline", "stats", "issues", "html"]},
+                "selector": {"type": "string",
+                             "description": "DOM path for get or CSS-like selector for query."},
+                "operations": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "command": {"type": "string",
+                                        "enum": ["add", "set", "remove", "move", "swap"]},
+                            "parent": {"type": "string"},
+                            "path": {"type": "string"},
+                            "selector": {"type": "string"},
+                            "type": {"type": "string"},
+                            "props": {"type": "object", "additionalProperties": True},
+                            "to": {"type": "string"},
+                            "after": {"type": "string"},
+                            "before": {"type": "string"},
+                            "path2": {"type": "string"},
+                        },
+                        "required": ["command"],
+                        "additionalProperties": False,
+                    },
+                },
+                "timeoutMs": {"type": "integer", "minimum": 1, "maximum": 60000},
+            },
+            "required": ["action", "path"],
+            "additionalProperties": False,
+        },
     },
 }
 
