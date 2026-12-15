@@ -1,0 +1,53 @@
+{
+  "dataset": "SWE-Gym/SWE-Gym",
+  "dataset_revision": "bb94ed9e39bbeb96a7fcbfb533b80f25a7fd59cb",
+  "evaluator_repository": "SWE-Gym/SWE-Bench-Fork",
+  "evaluator_revision": "242429c188fcfd06aad13fce9a54d450470bf0ac",
+  "files": {
+    "source/train.parquet": {
+      "url": "https://huggingface.co/datasets/SWE-Gym/SWE-Gym/resolve/bb94ed9e39bbeb96a7fcbfb533b80f25a7fd59cb/data/train-00000-of-00001.parquet",
+      "sha256": "60569cea74bb281f7a5579467436a2bc1932c6e0c5f2f7fa0d084392abd9ad97",
+      "bytes": 43644473
+    },
+    "source/DATASET_CARD.md": {
+      "url": "https://huggingface.co/datasets/SWE-Gym/SWE-Gym/raw/bb94ed9e39bbeb96a7fcbfb533b80f25a7fd59cb/README.md",
+      "sha256": "d6fc7d653a1b65c486b0a273bedf14b6a9c892c201bb85776bc0132d29639c31",
+      "bytes": 1141
+    },
+    "vendor/LICENSE": {
+      "url": "https://raw.githubusercontent.com/SWE-Gym/SWE-Bench-Fork/242429c188fcfd06aad13fce9a54d450470bf0ac/LICENSE",
+      "sha256": "2bd2e08df7147f67a69b42c10efae09bd4bf119df397371036187d5dd1b02f57",
+      "bytes": 1159
+    },
+    "vendor/swebench/harness/constants.py": {
+      "url": "https://raw.githubusercontent.com/SWE-Gym/SWE-Bench-Fork/242429c188fcfd06aad13fce9a54d450470bf0ac/swebench/harness/constants.py",
+      "sha256": "5bd655172c9a9dfcb494d9c52bcbcc0d79a59cd20c39b8bbdc41ab8b0a9baf14",
+      "bytes": 69496
+    },
+    "vendor/swebench/harness/grading.py": {
+      "url": "https://raw.githubusercontent.com/SWE-Gym/SWE-Bench-Fork/242429c188fcfd06aad13fce9a54d450470bf0ac/swebench/harness/grading.py",
+      "sha256": "ce6dbe44af58ec602d5906af14cd08e816500ac13fc9a6d0f88ee79375113619",
+      "bytes": 8382
+    },
+    "vendor/swebench/harness/log_parsers.py": {
+      "url": "https://raw.githubusercontent.com/SWE-Gym/SWE-Bench-Fork/242429c188fcfd06aad13fce9a54d450470bf0ac/swebench/harness/log_parsers.py",
+      "sha256": "44ce810ca5bc14fb07f5f765cf6955ad9fac9218f1e1f7112914edbd52fc825f",
+      "bytes": 13298
+    },
+    "vendor/swebench/harness/test_spec.py": {
+      "url": "https://raw.githubusercontent.com/SWE-Gym/SWE-Bench-Fork/242429c188fcfd06aad13fce9a54d450470bf0ac/swebench/harness/test_spec.py",
+      "sha256": "94207893a3dc148fc8d010d642bca3e94a6881be4f271265dd0c36fb562da749",
+      "bytes": 13160
+    },
+    "vendor/swebench/harness/dockerfiles.py": {
+      "url": "https://raw.githubusercontent.com/SWE-Gym/SWE-Bench-Fork/242429c188fcfd06aad13fce9a54d450470bf0ac/swebench/harness/dockerfiles.py",
+      "sha256": "94c0b9937d2d3f6ca752676835225ed249b8397481645d03e0c73981ec5ab919",
+      "bytes": 1841
+    },
+    "vendor/swebench/harness/utils.py": {
+      "url": "https://raw.githubusercontent.com/SWE-Gym/SWE-Bench-Fork/242429c188fcfd06aad13fce9a54d450470bf0ac/swebench/harness/utils.py",
+      "sha256": "f7b9d10eab20099977b953cdb5333687455db53002390748a7933209d260293b",
+      "bytes": 11554
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# provenance.json pins these bytes; keep checkouts byte-identical on Windows.
+vendor/LICENSE text eol=lf
+*.json text eol=lf
