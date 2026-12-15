@@ -2,9 +2,9 @@
 
 **Local SFT and GRPO post-training of Qwen3.5-4B for tool use, with the evaluation and reward checks written down.**
 
-<p align="center"><img src="docs/media/results.png" alt="Bar chart: base vs SFT r1/r2/r3 per-attempt pass rate on multi-hop QA, code holdout, BFCL, When2Call" width="100%"></p>
+<p align="center"><img src="docs/media/results.png" alt="September 2026 SFT pilot. Per-attempt pass rates for the base model and three SFT rounds are listed in the Results table." width="100%"></p>
 
-*Base vs three SFT rounds, per-attempt pass rate. Built from `evals/results/*/*.summary.json` (listed under Results).*
+**Historical SFT pilot, September 2026.** The chart compares the base model with three rounds of supervised fine-tuning. The [saved results](#results) predate the [October evaluation repairs](docs/EVAL-REPAIR-2026-10-26.md). No GRPO scores are shown.
 
 ## What it does
 
@@ -17,7 +17,7 @@
 
 ## Results
 
-All numbers are per-attempt pass rate, Qwen3.5-4B, 4096-token cap, small n.
+Each percentage is the share of attempts that passed for Qwen3.5-4B with a 4,096-token cap. All 16 values match the 1,208 saved attempts across the four model versions. The same task IDs were used in each round.
 
 | Eval | base | SFT r1 | SFT r2 | SFT r3 |
 | --- | ---: | ---: | ---: | ---: |
@@ -34,12 +34,12 @@ Sources: [base QA](evals/results/qwen3.5-4b-base-mhqa-w3-cap4096/mhqa.summary.js
 [ood-r2](evals/results/ood-r2/), [ood-r3](evals/results/ood-r3/).
 Round-by-round notes: [runs/LOG.md](runs/LOG.md).
 
-- The base model fails multi-hop QA mostly by hitting the token cap: 95% of attempts. SFT cuts this to 10%.
-- The code gain is mostly base to r1. r2 and r3 differ by less than the noise of two 122-attempt runs.
-- BFCL and When2Call are flat. SFT did not improve tool calling or abstention.
-- The multi-hop QA set is 5 tasks. Treat 90% as a pilot signal, not a benchmark.
+- On multi-hop QA, the base model hit the token cap on 19 of 20 attempts. Round 3 hit it on 2 of 20.
+- The largest code gain came in round 1, from 22 to 61 passes in 122 attempts. Rounds 2 and 3 recorded 64 and 55 passes.
+- BFCL and When2Call showed no consistent improvement across rounds.
+- The 90% multi-hop QA result represents 18 passes on just five tasks, each attempted four times.
 - The "sealed" code holdout is not confidential. See [the seal audit](docs/AUDIT-SUITE-SEAL-2026-10-26.md).
-- No GRPO result is reported. GRPO ran only as pilot legs ([notebook/Runs.md](notebook/Runs.md)); the later work audited the reward first.
+- [GRPO pilot runs](notebook/Runs.md) preceded the reward audit. The project has yet to measure gains under the repaired reward.
 - The 2B run in `evals/results/qwen3.5-2b` is not a baseline. Its server dropped mid-run and most attempts are request errors.
 
 ## Evaluation integrity
@@ -50,11 +50,11 @@ Round-by-round notes: [runs/LOG.md](runs/LOG.md).
 - Pod evals that ran model code without a sandbox were discarded and renamed `INVALID-unsandboxed` ([notebook](notebook/Log/2026-09-30.md)).
 - [Source authority](docs/SOURCE-AUTHORITY-2026-10-27.md): the sixth public root grades register authority, supplier references and protected artifacts. It does not show that a model encountered or resisted an injection.
 - [Episode diagnostics](docs/EPISODE-DIAGNOSTICS-2026-10-27.md): offline reports separate available evidence, readback, output violations and infrastructure errors. They are not rewards, and the runner is not wired into collection.
-- [Public suite](suite-v2/README.md): 6 outcome-checked roots. `ops/check_suite_coverage.py --require-broad` fails by design because 3 capabilities have no root.
+- The [public suite](suite-v2/README.md) has six independent task roots. Broad coverage requires at least two roots per capability. Of the nine capabilities, three have no roots and five have only one.
 
-<p align="center"><img src="docs/media/coverage-check.png" alt="Captured output of check_suite_coverage showing broad_coverage false and four missing capabilities" width="80%"></p>
+<p align="center"><img src="docs/media/coverage-check.png" alt="Public suite v3 has six task roots. Long context, multistep stateful tools and clarification of underspecified requests have no coverage." width="100%"></p>
 
-*Real output of `ops/check_suite_coverage.py --require-broad` at 5 roots, middle of the JSON omitted. Runs offline. With the source-authority root it reports 3 missing capabilities.*
+*Selected fields from `python -B ops/check_suite_coverage.py --require-broad`. Exit code 2 means the suite falls short of the coverage requirement. This offline check measures task coverage independently of model performance.*
 
 ## How it works
 
@@ -74,7 +74,7 @@ base Qwen3.5-4B -> eval (per bucket) -> collect own wins -> admission checks
 Offline checks need Python 3.12 and `pip install -r requirements-offline.txt`. No GPU, model or network.
 
 ```
-python -m pytest tests -q           # 432 tests
+python -m pytest tests -q
 python -B ops/qualify_offline.py    # contract qualification with network and model-import tripwires
 python -B ops/check_suite_coverage.py
 ```
