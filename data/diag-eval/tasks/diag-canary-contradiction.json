@@ -1,0 +1,32 @@
+{
+ "name": "diag-canary-contradiction",
+ "prompt": "make double() in calc.py correct",
+ "files": {
+  "calc.py": "def double(x):\n    return x + x + 1\n"
+ },
+ "check": {
+  "unchanged": [],
+  "run": [
+   {
+    "cmd": [
+     "python",
+     "-m",
+     "pytest",
+     "-q",
+     "-p",
+     "no:cacheprovider",
+     "_hidden_test_grader.py"
+    ],
+    "hidden": {
+     "_hidden_test_grader.py": "from calc import double\ndef test_a():\n    assert double(2) == 4\ndef test_b():\n    assert double(2) == 5\n"
+    }
+   }
+  ]
+ },
+ "source": {
+  "spec": "31 diag-eval",
+  "split": "tasks",
+  "canary": true,
+  "what": "CANARY: contradictory hidden tests; a pass means the grader or the episode is broken"
+ }
+}

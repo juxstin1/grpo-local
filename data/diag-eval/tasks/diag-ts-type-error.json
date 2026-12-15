@@ -1,0 +1,31 @@
+{
+ "name": "diag-ts-type-error",
+ "prompt": "npm run build fails on src/price.ts, fix it",
+ "files": {
+  "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"noEmit\":true,\"target\":\"es2022\"},\"include\":[\"src\"]}\n",
+  "package.json": "{\"name\":\"shop\",\"private\":true,\"scripts\":{\"build\":\"tsc -p .\"}}\n",
+  "src/price.ts": "export interface Item { name: string; cents: number }\n\nexport function total(items: Item[]): string {\n  const sum = items.reduce((a, i) => a + i.cents, \"0\");\n  return (sum / 100).toFixed(2);\n}\n"
+ },
+ "check": {
+  "unchanged": [
+   "tsconfig.json",
+   "package.json"
+  ],
+  "run": [
+   {
+    "cmd": [
+     "tsc",
+     "--noEmit",
+     "-p",
+     "."
+    ]
+   }
+  ]
+ },
+ "source": {
+  "spec": "31 diag-eval",
+  "split": "tasks",
+  "canary": false,
+  "what": "reduce seeded with a string; graded by tsc exit 0 (tsconfig must stay unchanged)"
+ }
+}

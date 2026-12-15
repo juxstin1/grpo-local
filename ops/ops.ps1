@@ -72,7 +72,7 @@ switch ($Action) {
             $state = if (Alive $j.pid) { "RUNNING" } else { "exited" }
             $tail = ""
             if ($j.kind -eq "tunnel") {
-                try { Invoke-WebRequest "http://127.0.0.1:$($j.port)/v1/models" -TimeoutSec 5 | Out-Null; $tail = "answers" }
+                try { Invoke-WebRequest "http://127.0.0.1:$($j.port)/v1/models" -TimeoutSec 5 -UseBasicParsing | Out-Null; $tail = "answers" }
                 catch { $tail = "NOT ANSWERING" }
             } elseif ($j.log -and (Test-Path $j.log)) {
                 $tail = ((Get-Content $j.log -Tail 1) -replace "\s+", " ")

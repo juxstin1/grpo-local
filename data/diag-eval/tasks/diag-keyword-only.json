@@ -1,0 +1,35 @@
+{
+ "name": "diag-keyword-only",
+ "prompt": "report.py throws a TypeError now that i changed format_price, fix report.py",
+ "files": {
+  "money.py": "def format_price(amount, *, currency=\"USD\"):\n    symbol = {\"USD\": \"$\", \"EUR\": \"€\"}[currency]\n    return f\"{symbol}{amount:.2f}\"\n",
+  "report.py": "from money import format_price\n\ndef line(name, amount):\n    return f\"{name}: {format_price(amount, 'EUR')}\"\n"
+ },
+ "check": {
+  "unchanged": [
+   "money.py"
+  ],
+  "run": [
+   {
+    "cmd": [
+     "python",
+     "-m",
+     "pytest",
+     "-q",
+     "-p",
+     "no:cacheprovider",
+     "_hidden_test_grader.py"
+    ],
+    "hidden": {
+     "_hidden_test_grader.py": "import report\ndef test_line():\n    assert report.line(\"tea\", 3) == \"tea: €3.00\"\n"
+    }
+   }
+  ]
+ },
+ "source": {
+  "spec": "31 diag-eval",
+  "split": "tasks",
+  "canary": false,
+  "what": "positional arg to a keyword-only param; fix the caller, not money.py"
+ }
+}

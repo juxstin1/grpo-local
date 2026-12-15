@@ -1,0 +1,1 @@
+Start by writing facts.md with two lines: "Goal: <the task in one sentence>" and "Progress: <done so far / next step>". Whenever you find a confirmed figure, add it to facts.md with where you found it and update Progress. After any context reset, read facts.md first.

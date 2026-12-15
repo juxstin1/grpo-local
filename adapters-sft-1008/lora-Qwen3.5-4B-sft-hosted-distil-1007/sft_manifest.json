@@ -1,0 +1,72 @@
+{
+ "data": {
+  "/workspace/runpod-sft-1007/dataset/train.jsonl": "b91f70578332353366bc3676430d788990f560f714e907d1dbbf0b1e4b44a651"
+ },
+ "records": 617,
+ "by_bucket": {
+  "file_work_artifact": 76,
+  "edit": 41,
+  "md_edit_external": 13,
+  "doc_digest": 104,
+  "pptx_make": 32,
+  "gather_produce": 18,
+  "repo_q": 148,
+  "doc_make": 60,
+  "svg_make": 20,
+  "office_draft": 45,
+  "web_q": 20,
+  "file_work_clarify": 40
+ },
+ "completion_tokens": 292714,
+ "episode_packing": {
+  "examples": 540,
+  "records": 617,
+  "teacher_episodes": 497,
+  "compacted_episodes": 24,
+  "split_episodes": 21,
+  "two_window_examples": 17,
+  "note_resume_examples": 58,
+  "max_example_tokens": 32729
+ },
+ "selected_user_records": 0,
+ "epochs": 1,
+ "batch": 8,
+ "lr": 0.0001,
+ "model": "Qwen/Qwen3.5-4B",
+ "tokenizer_template_sha": "867ff31f57574d070c2a64d109c26fe530cba15a1c34385754d92a8adccd9262",
+ "lora_r": 8,
+ "lora_targets": ".*language_model.*\\.(q_proj|k_proj|v_proj|o_proj|in_proj_qkv|in_proj_z|out_proj|gate_proj|up_proj|down_proj)",
+ "init_adapter": {
+  "base_model": "Qwen/Qwen3.5-4B",
+  "files_sha256": {
+   "adapter_config.json": "4253c4da0038c6c8908a2e90397b29e6adef5eebe647b48fed1c5f426c4fc1fd",
+   "adapter_model.safetensors": "f7832d628ae0d710c99d308fa94747749c411020d766c91e8785cff84a3b171d"
+  }
+ },
+ "allow_mixed_teachers": true,
+ "checkpoint_fingerprint": {
+  "data_sha256": {
+   "/workspace/runpod-sft-1007/dataset/train.jsonl": "b91f70578332353366bc3676430d788990f560f714e907d1dbbf0b1e4b44a651"
+  },
+  "example_order_sha256": "ac5add47f0b1608709411a4a30ac659c7a2ae05131eb8226c22ca139e00d1ac0",
+  "teacher_selection_sha256": null,
+  "tokenizer_template_sha": "867ff31f57574d070c2a64d109c26fe530cba15a1c34385754d92a8adccd9262",
+  "model": "Qwen/Qwen3.5-4B",
+  "init_adapter": {
+   "base_model": "Qwen/Qwen3.5-4B",
+   "files_sha256": {
+    "adapter_config.json": "4253c4da0038c6c8908a2e90397b29e6adef5eebe647b48fed1c5f426c4fc1fd",
+    "adapter_model.safetensors": "f7832d628ae0d710c99d308fa94747749c411020d766c91e8785cff84a3b171d"
+   }
+  },
+  "allow_mixed_teachers": true,
+  "epochs": 1,
+  "batch": 8,
+  "lr": 0.0001,
+  "seed": 0,
+  "max_per_root": 2,
+  "max_per_user_conversation": 16,
+  "admit_selected_user": false,
+  "max_example_tokens": 32768
+ }
+}

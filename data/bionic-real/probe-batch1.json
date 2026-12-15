@@ -1,0 +1,44 @@
+[
+  {
+    "turns": [
+      "yo can you build me a reverb plugin in JUCE",
+      "continue"
+    ],
+    "name": "reverb"
+  },
+  {
+    "turns": [
+      "make me a little python script that keeps a todo list in a json file, with add, list and done commands",
+      "add \"buy milk\" and \"call mom\" then show me the list"
+    ],
+    "name": "todo-cli"
+  },
+  {
+    "turns": [
+      "write fizzbuzz.py that prints 1 to 20",
+      "run it and check 15 prints FizzBuzz, fix it if not"
+    ],
+    "name": "fizzbuzz-fix"
+  },
+  {
+    "turns": [
+      "clean up this folder its a mess"
+    ],
+    "name": "vague-cleanup"
+  },
+  {
+    "turns": [
+      "my name is Justin, im working on a reverb plugin for my band",
+      "whats a good default room size for vocals",
+      "and for drums?",
+      "wait remind me what im working on and my name"
+    ],
+    "name": "context-memory"
+  },
+  {
+    "turns": [
+      "whats the latest version of JUCE right now"
+    ],
+    "name": "juce-version"
+  }
+]

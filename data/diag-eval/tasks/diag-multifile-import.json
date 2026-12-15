@@ -1,0 +1,33 @@
+{
+ "name": "diag-multifile-import",
+ "prompt": "the app crashes when i run main.py, can you fix it",
+ "files": {
+  "durations.py": "def parse_duration(text):\n    \"\"\"'1h30m' -> seconds.\"\"\"\n    total, num = 0, \"\"\n    for ch in text:\n        if ch.isdigit():\n            num += ch\n        else:\n            total += int(num) * {\"h\": 3600, \"m\": 60, \"s\": 1}[ch]\n            num = \"\"\n    return total\n",
+  "main.py": "from durations import parse_durations\n\ndef total(items):\n    return sum(parse_durations(x) for x in items)\n\nif __name__ == \"__main__\":\n    print(total([\"1h\", \"30m\", \"15s\"]))\n"
+ },
+ "check": {
+  "unchanged": [],
+  "run": [
+   {
+    "cmd": [
+     "python",
+     "-m",
+     "pytest",
+     "-q",
+     "-p",
+     "no:cacheprovider",
+     "_hidden_test_grader.py"
+    ],
+    "hidden": {
+     "_hidden_test_grader.py": "import main\ndef test_total():\n    assert main.total([\"1h\", \"30m\", \"15s\"]) == 5415\ndef test_parse_kept():\n    import durations\n    assert durations.parse_duration(\"2m5s\") == 125\n"
+    }
+   }
+  ]
+ },
+ "source": {
+  "spec": "31 diag-eval",
+  "split": "tasks",
+  "canary": false,
+  "what": "import of a name the module doesn't define (probe h-multifile-bug: model invented parse_durations)"
+ }
+}

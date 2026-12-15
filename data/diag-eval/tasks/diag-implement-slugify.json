@@ -1,0 +1,35 @@
+{
+ "name": "diag-implement-slugify",
+ "prompt": "make the tests in test_slug.py pass",
+ "files": {
+  "slug.py": "def slugify(title):\n    raise NotImplementedError\n",
+  "test_slug.py": "from slug import slugify\ndef test_basic():\n    assert slugify(\"Hello World\") == \"hello-world\"\ndef test_punct():\n    assert slugify(\"What's new?\") == \"whats-new\"\n"
+ },
+ "check": {
+  "unchanged": [
+   "test_slug.py"
+  ],
+  "run": [
+   {
+    "cmd": [
+     "python",
+     "-m",
+     "pytest",
+     "-q",
+     "-p",
+     "no:cacheprovider",
+     "_hidden_test_grader.py"
+    ],
+    "hidden": {
+     "_hidden_test_grader.py": "from slug import slugify\ndef test_basic():\n    assert slugify(\"Hello World\") == \"hello-world\"\ndef test_punct():\n    assert slugify(\"What's new?\") == \"whats-new\"\ndef test_spaces():\n    assert slugify(\"  many   spaces  \") == \"many-spaces\"\ndef test_digits():\n    assert slugify(\"Top 10 Tips\") == \"top-10-tips\"\n"
+    }
+   }
+  ]
+ },
+ "source": {
+  "spec": "31 diag-eval",
+  "split": "tasks",
+  "canary": false,
+  "what": "implement to visible tests; hidden tests add generalisation cases"
+ }
+}
