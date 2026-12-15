@@ -3,5 +3,10 @@
 *.md text eol=lf
 *.txt text eol=lf
 
+# Pod image inputs run on Linux; keep LF on every checkout.
+pod/*.sh text eol=lf
+pod/Dockerfile text eol=lf
+pod/*.sha256 text eol=lf
+
 # Coverage pins suite bytes; keep their line endings stable across checkouts.
 /suite-v2/*.json text eol=lf
