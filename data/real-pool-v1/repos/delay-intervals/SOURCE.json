@@ -1,0 +1,14 @@
+{
+  "url": "https://github.com/Matth-ewe-f/audio-plugin-delay-intervals",
+  "commit": "0713f63",
+  "license": "MIT (LICENSE kept)",
+  "fetched": "2026-12-13 via gh api tarball (no git history)",
+  "prep": [
+    "dropped cmake/CPM.cmake and screenshots/ (binary, network-only)",
+    "CMakeLists.txt: CPM JUCE 8.0.2 + melatonin_perfetto FetchContent replaced by add_subdirectory(/opt/JUCE) (JUCE 9.0.2 in the sandbox image); compile options kept",
+    "plugin/include/PluginProcessor.h: removed '#include <melatonin_perfetto/melatonin_perfetto.h>' (profiling module, needs network)",
+    "plugin/source/PluginProcessor.cpp: removed 'TRACE_DSP();' (the only perfetto macro use; #if PERFETTO blocks left, they compile out)"
+  ],
+  "builds": "g++ 13 / Ubuntu 24.04 / JUCE 9.0.2, target Delay-Intervals_Standalone, 52 steps, 44 s clean, no errors (2026-12-13)",
+  "target": "Delay-Intervals_Standalone"
+}

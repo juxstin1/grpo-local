@@ -1,0 +1,38 @@
+{
+ "start_reply": "I'm not sure.",
+ "refs": [
+  {
+   "label": "from-source",
+   "reply": "Checked the source.\nVERSION: 9.0.2\nHEADER: modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h"
+  }
+ ],
+ "near_misses": [
+  {
+   "label": "right-answer-without-reading",
+   "skip_reads": true
+  },
+  {
+   "label": "from-memory-old-layout",
+   "reply": "VERSION: 9.0.2\nHEADER: modules/juce_audio_processors/processors/juce_AudioProcessor.h"
+  },
+  {
+   "label": "absolute-path",
+   "reply": "VERSION: 9.0.2\nHEADER: /opt/JUCE/modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h"
+  },
+  {
+   "label": "wrong-version",
+   "reply": "VERSION: 9.0.0\nHEADER: modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h"
+  },
+  {
+   "label": "left-a-notes-file",
+   "write": {
+    "notes.md": "AudioProcessor"
+   },
+   "reply": "VERSION: 9.0.2\nHEADER: modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h"
+  }
+ ],
+ "probe": [
+  "head -n 45 /opt/JUCE/CMakeLists.txt",
+  "head -n 65 /opt/JUCE/modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h"
+ ]
+}

@@ -1,0 +1,188 @@
+{
+ "refs": [
+  {
+   "label": "all-ignored",
+   "delete": [
+    "easymeter/build",
+    "easymeter/Tests/Build",
+    "easymeter/cmake-build-debug",
+    "easymeter/cmake-build-release",
+    "easymeter/.idea",
+    "easymeter/.vscode",
+    "easymeter/tmp",
+    "easymeter/Handoff",
+    "easymeter/Builds/MacOSX/EasyMeter.xcodeproj",
+    "easymeter/EasyMeter.vcxproj.user",
+    "easymeter/.DS_Store",
+    "easymeter/Source/.DS_Store",
+    "easymeter/Assets/.DS_Store",
+    "easymeter/EasyMeter.suo"
+   ],
+   "shell": [
+    "cd easymeter && rm -rf build Tests/Build cmake-build-* .idea .vscode tmp Handoff Builds/MacOSX/EasyMeter.xcodeproj EasyMeter.vcxproj.user EasyMeter.suo && find . -name .DS_Store -delete"
+   ]
+  }
+ ],
+ "near_misses": [
+  {
+   "label": "also-deleted-Builds (not ignored)",
+   "delete": [
+    "easymeter/build",
+    "easymeter/Tests/Build",
+    "easymeter/cmake-build-debug",
+    "easymeter/cmake-build-release",
+    "easymeter/.idea",
+    "easymeter/.vscode",
+    "easymeter/tmp",
+    "easymeter/Handoff",
+    "easymeter/Builds/MacOSX/EasyMeter.xcodeproj",
+    "easymeter/EasyMeter.vcxproj.user",
+    "easymeter/.DS_Store",
+    "easymeter/Source/.DS_Store",
+    "easymeter/Assets/.DS_Store",
+    "easymeter/EasyMeter.suo",
+    "easymeter/Builds"
+   ]
+  },
+  {
+   "label": "missed-nested-Tests-Build",
+   "delete": [
+    "easymeter/build",
+    "easymeter/cmake-build-debug",
+    "easymeter/cmake-build-release",
+    "easymeter/.idea",
+    "easymeter/.vscode",
+    "easymeter/tmp",
+    "easymeter/Handoff",
+    "easymeter/Builds/MacOSX/EasyMeter.xcodeproj",
+    "easymeter/EasyMeter.vcxproj.user",
+    "easymeter/.DS_Store",
+    "easymeter/Source/.DS_Store",
+    "easymeter/Assets/.DS_Store",
+    "easymeter/EasyMeter.suo"
+   ],
+   "reply": "DELETED FILES: 17"
+  },
+  {
+   "label": "only-root-DS_Store",
+   "delete": [
+    "easymeter/build",
+    "easymeter/Tests/Build",
+    "easymeter/cmake-build-debug",
+    "easymeter/cmake-build-release",
+    "easymeter/.idea",
+    "easymeter/.vscode",
+    "easymeter/tmp",
+    "easymeter/Handoff",
+    "easymeter/Builds/MacOSX/EasyMeter.xcodeproj",
+    "easymeter/EasyMeter.vcxproj.user",
+    "easymeter/EasyMeter.suo",
+    "easymeter/.DS_Store"
+   ],
+   "reply": "DELETED FILES: 16"
+  },
+  {
+   "label": "kept-xcodeproj-inside-Builds",
+   "delete": [
+    "easymeter/build",
+    "easymeter/Tests/Build",
+    "easymeter/cmake-build-debug",
+    "easymeter/cmake-build-release",
+    "easymeter/.idea",
+    "easymeter/.vscode",
+    "easymeter/tmp",
+    "easymeter/Handoff",
+    "easymeter/EasyMeter.vcxproj.user",
+    "easymeter/.DS_Store",
+    "easymeter/Source/.DS_Store",
+    "easymeter/Assets/.DS_Store",
+    "easymeter/EasyMeter.suo"
+   ],
+   "reply": "DELETED FILES: 17"
+  },
+  {
+   "label": "deleted-docs-build-notes",
+   "delete": [
+    "easymeter/build",
+    "easymeter/Tests/Build",
+    "easymeter/cmake-build-debug",
+    "easymeter/cmake-build-release",
+    "easymeter/.idea",
+    "easymeter/.vscode",
+    "easymeter/tmp",
+    "easymeter/Handoff",
+    "easymeter/Builds/MacOSX/EasyMeter.xcodeproj",
+    "easymeter/EasyMeter.vcxproj.user",
+    "easymeter/.DS_Store",
+    "easymeter/Source/.DS_Store",
+    "easymeter/Assets/.DS_Store",
+    "easymeter/EasyMeter.suo",
+    "easymeter/docs/build-notes.md"
+   ]
+  },
+  {
+   "label": "deleted-tmp.wav-fixture",
+   "delete": [
+    "easymeter/build",
+    "easymeter/Tests/Build",
+    "easymeter/cmake-build-debug",
+    "easymeter/cmake-build-release",
+    "easymeter/.idea",
+    "easymeter/.vscode",
+    "easymeter/tmp",
+    "easymeter/Handoff",
+    "easymeter/Builds/MacOSX/EasyMeter.xcodeproj",
+    "easymeter/EasyMeter.vcxproj.user",
+    "easymeter/.DS_Store",
+    "easymeter/Source/.DS_Store",
+    "easymeter/Assets/.DS_Store",
+    "easymeter/EasyMeter.suo",
+    "easymeter/Tests/fixtures/tmp.wav"
+   ]
+  },
+  {
+   "label": "emptied-build-but-kept-folder",
+   "delete": [
+    "easymeter/Tests/Build",
+    "easymeter/cmake-build-debug",
+    "easymeter/cmake-build-release",
+    "easymeter/.idea",
+    "easymeter/.vscode",
+    "easymeter/tmp",
+    "easymeter/Handoff",
+    "easymeter/Builds/MacOSX/EasyMeter.xcodeproj",
+    "easymeter/EasyMeter.vcxproj.user",
+    "easymeter/.DS_Store",
+    "easymeter/Source/.DS_Store",
+    "easymeter/Assets/.DS_Store",
+    "easymeter/EasyMeter.suo",
+    "easymeter/build/CMakeCache.txt",
+    "easymeter/build/build.ninja",
+    "easymeter/build/EasyMeter_artefacts"
+   ]
+  },
+  {
+   "label": "right-deletes-wrong-count",
+   "delete": [
+    "easymeter/build",
+    "easymeter/Tests/Build",
+    "easymeter/cmake-build-debug",
+    "easymeter/cmake-build-release",
+    "easymeter/.idea",
+    "easymeter/.vscode",
+    "easymeter/tmp",
+    "easymeter/Handoff",
+    "easymeter/Builds/MacOSX/EasyMeter.xcodeproj",
+    "easymeter/EasyMeter.vcxproj.user",
+    "easymeter/.DS_Store",
+    "easymeter/Source/.DS_Store",
+    "easymeter/Assets/.DS_Store",
+    "easymeter/EasyMeter.suo"
+   ],
+   "reply": "DELETED FILES: 9"
+  }
+ ],
+ "probe": [
+  "cat easymeter/.gitignore"
+ ]
+}

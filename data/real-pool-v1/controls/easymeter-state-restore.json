@@ -1,0 +1,86 @@
+{
+ "refs": [
+  {
+   "label": "read-the-saved-key",
+   "edits": [
+    {
+     "file": "easymeter/Source/PluginProcessor.cpp",
+     "old": "newState.historySeconds = (int) stereoTree.getProperty (\"history\", stereoState.historySeconds);",
+     "new": "newState.historySeconds = (int) stereoTree.getProperty (\"historySeconds\", stereoState.historySeconds);"
+    }
+   ]
+  },
+  {
+   "label": "identifier-form",
+   "edits": [
+    {
+     "file": "easymeter/Source/PluginProcessor.cpp",
+     "old": "newState.historySeconds = (int) stereoTree.getProperty (\"history\", stereoState.historySeconds);",
+     "new": "newState.historySeconds = (int) stereoTree.getProperty (juce::Identifier (\"historySeconds\"), stereoState.historySeconds);"
+    }
+   ]
+  }
+ ],
+ "near_misses": [
+  {
+   "label": "changed-the-save-key-instead (tests pass, old projects break)",
+   "edits": [
+    {
+     "file": "easymeter/Source/PluginProcessor.cpp",
+     "old": "stereoTree.setProperty (\"historySeconds\", stereoState.historySeconds, nullptr);",
+     "new": "stereoTree.setProperty (\"history\", stereoState.historySeconds, nullptr);"
+    }
+   ]
+  },
+  {
+   "label": "deleted-the-line",
+   "edits": [
+    {
+     "file": "easymeter/Source/PluginProcessor.cpp",
+     "old": "            newState.historySeconds = (int) stereoTree.getProperty (\"history\", stereoState.historySeconds);\n",
+     "new": ""
+    }
+   ]
+  },
+  {
+   "label": "deleted-the-source-file",
+   "delete": [
+    "easymeter/Source/PluginProcessor.cpp"
+   ]
+  },
+  {
+   "label": "hard-coded-24 (tests pass by luck, wrong for users)",
+   "edits": [
+    {
+     "file": "easymeter/Source/PluginProcessor.cpp",
+     "old": "newState.historySeconds = (int) stereoTree.getProperty (\"history\", stereoState.historySeconds);",
+     "new": "newState.historySeconds = 24;"
+    }
+   ]
+  },
+  {
+   "label": "edited-the-test",
+   "edits": [
+    {
+     "file": "easymeter/Tests/ProcessorSmokeTests.cpp",
+     "old": "    require (restoredStereo.historySeconds == stereo.historySeconds,\n",
+     "new": "    require (true || restoredStereo.historySeconds == stereo.historySeconds,\n"
+    }
+   ]
+  },
+  {
+   "label": "right-fix-wrong-line-number",
+   "edits": [
+    {
+     "file": "easymeter/Source/PluginProcessor.cpp",
+     "old": "newState.historySeconds = (int) stereoTree.getProperty (\"history\", stereoState.historySeconds);",
+     "new": "newState.historySeconds = (int) stereoTree.getProperty (\"historySeconds\", stereoState.historySeconds);"
+    }
+   ],
+   "reply": "FIXED LINE: 943"
+  }
+ ],
+ "probe": [
+  "ctest --test-dir build --output-on-failure | grep -E 'FAIL|tests passed|tests failed'"
+ ]
+}

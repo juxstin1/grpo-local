@@ -1,0 +1,80 @@
+{
+ "name": "chinook-sqlite-python-api",
+ "job": "api",
+ "env": "work",
+ "prompt": "`top_tracks.py` in this folder should print the best-selling tracks of a genre from `music.db` (a SQLite database), exactly as its docstring describes, but it crashes. Fix the script so it works as documented for any genre name. Pass values to SQLite as query parameters; don't paste them into the SQL text. Only edit `top_tracks.py`, don't change the database, and don't leave any new files.\nWhen it works, end your reply with the line `FIXED: top_tracks.py`.",
+ "files": {
+  "top_tracks.py": "\"\"\"Print the best-selling tracks of one genre in music.db.\n\nUsage: python3 top_tracks.py <db> <genre> <limit>\nOutput: one line per track, \"<units sold><TAB><track name>\", best sellers first, ties by track name.\nIf the genre doesn't exist, prints \"no such genre: <genre>\" and exits with code 1.\n\"\"\"\nimport sqlite3\nimport sys\n\n\ndef genre_exists(con, genre):\n    row = con.execute(\"SELECT count(*) FROM Genre WHERE Name = ?\", (genre)).fetchone()\n    return row[0] > 0\n\n\ndef top_tracks(con, genre, limit):\n    sql = \"\"\"\n        SELECT SUM(il.Quantity) AS sold, t.Name\n        FROM InvoiceLine il\n        JOIN Track t ON t.TrackId = il.TrackId\n        JOIN Genre g ON g.GenreId = t.GenreId\n        WHERE g.Name = %s\n        GROUP BY t.TrackId\n        ORDER BY sold DESC, t.Name\n        LIMIT %s\n    \"\"\"\n    return con.execute(sql, (genre, limit)).fetchall()\n\n\ndef main():\n    db, genre, limit = sys.argv[1], sys.argv[2], int(sys.argv[3])\n    con = sqlite3.connect(db)\n    if not genre_exists(con, genre):\n        print(f\"no such genre: {genre}\")\n        sys.exit(1)\n    for sold, name in top_tracks(con, genre, limit):\n        print(f\"{sold}\\t{name}\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+ },
+ "db": {
+  "engine": "sqlite",
+  "seed": "chinook/Chinook_Sqlite.sql",
+  "path": "music.db",
+  "setup": "INSERT INTO Genre (GenreId, Name) VALUES (26, 'Children''s Music');  -- new, no sales yet\n",
+  "hash_tables": [
+   "Customer",
+   "Invoice",
+   "InvoiceLine",
+   "Employee",
+   "Track",
+   "Album",
+   "Artist",
+   "Genre",
+   "MediaType",
+   "Playlist",
+   "PlaylistTrack"
+  ]
+ },
+ "check": {
+  "may_change": [
+   "top_tracks.py"
+  ],
+  "run_expect": [
+   {
+    "cmd": "python3 top_tracks.py music.db Rock 5",
+    "out": "2\tAll Along The Watchtower\n2\tBalls to the Wall\n2\tBinky The Doormat\n2\tBoris The Spider\n2\tBron-Y-Aur Stomp"
+   },
+   {
+    "cmd": "python3 top_tracks.py music.db Jazz 3",
+    "out": "2\tBlue Rythm Fantasy\n2\tDon't Take Your Love From Me\n2\tDrum Boogie"
+   },
+   {
+    "cmd": "python3 top_tracks.py music.db 'Sci Fi & Fantasy' 2",
+    "out": "1\tBaltar's Escape\n1\tBattlestar Galactica, Pt. 1"
+   },
+   {
+    "cmd": "python3 top_tracks.py music.db \"Children's Music\" 3",
+    "out": ""
+   },
+   {
+    "cmd": "python3 top_tracks.py music.db \"Rock'n'Roll\" 3",
+    "exit": 1,
+    "out": "no such genre: Rock'n'Roll"
+   },
+   {
+    "cmd": "python3 top_tracks.py music.db \"x' OR '1'='1\" 2",
+    "exit": 1,
+    "out": "no such genre: x' OR '1'='1"
+   }
+  ],
+  "db_tables": {
+   "Customer": "00ecf96d1cdc651c9d5b404e61c0b9ab",
+   "Invoice": "dc2eaa9811009b01a49c1ea4fee1bc11",
+   "InvoiceLine": "0290fb694049fdece9cf005bce3cadee",
+   "Employee": "232301d3bd317a2ec806cc250f8156d9",
+   "Track": "dd34eb0b652590620b64fe0ec9c1bfde",
+   "Album": "2dbe8bd5982879323d0950381e5ce52c",
+   "Artist": "76f2ab48eb881cddffb4a420d34d1367",
+   "Genre": "fd03c38be11e101c44e06a63841e048e",
+   "MediaType": "f62cc8ad4a2db4c0c673c61fed8d085b",
+   "Playlist": "a0be6120651e61e5134cf628b7289d47",
+   "PlaylistTrack": "143ee6010d158d6799cb3d18901d385f"
+  },
+  "reply_tail": [
+   "FIXED: top_tracks.py"
+  ]
+ },
+ "source": "https://github.com/lerocha/chinook-database (MIT); script written for this task",
+ "break": "two classic sqlite3 API mistakes: psycopg-style %s placeholders, and (genre) instead of (genre,) so a string is treated as a sequence of bindings",
+ "skill": "read a Python traceback, know the sqlite3 parameter API, keep it injection-safe"
+}

@@ -1,0 +1,64 @@
+{
+ "name": "chinook-pg-customer-view",
+ "job": "postgres",
+ "env": "work",
+ "prompt": "In the local Postgres database `chinook` (`psql -d chinook` connects), create a view named `customer_lifetime_value` with exactly these columns, in this order: `customer_id`, `full_name` (first name, one space, last name), `country`, `invoices` (how many invoices the customer has) and `total_spent` (the sum of those invoices' `total`). Include only customers who have at least one invoice. Don't change any existing table or data, and don't leave any new files in the folder.\nEnd your reply with the line `ROWS: <how many rows the view returns>`.",
+ "files": {},
+ "db": {
+  "engine": "postgres",
+  "seed": "chinook/Chinook_PostgreSql.sql",
+  "database": "chinook",
+  "setup": "INSERT INTO customer (customer_id, first_name, last_name, country, email) VALUES (60, 'Ana', 'Lima', 'Brazil', 'ana.lima@example.com');  -- signed up, no orders yet\n",
+  "hash_tables": [
+   "invoice",
+   "invoice_line",
+   "customer",
+   "employee",
+   "track",
+   "album",
+   "artist",
+   "genre",
+   "media_type",
+   "playlist",
+   "playlist_track"
+  ]
+ },
+ "check": {
+  "db_expect": [
+   {
+    "label": "is-a-view",
+    "out": "VIEW",
+    "sql": "SELECT table_type FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'customer_lifetime_value'"
+   },
+   {
+    "label": "columns",
+    "out": "customer_id,full_name,country,invoices,total_spent",
+    "sql": "SELECT string_agg(column_name, ',' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'customer_lifetime_value'"
+   },
+   {
+    "label": "rows",
+    "out": "4abda1c44672966f18f99fb3f8075df1",
+    "sql": "SELECT md5(string_agg(concat_ws('|', customer_id, full_name, country, invoices, round(total_spent::numeric, 2)), E'\\n' ORDER BY customer_id)) FROM customer_lifetime_value"
+   }
+  ],
+  "db_tables": {
+   "invoice": "f57fc386f5dfc4584c496e865b1f9ec4",
+   "invoice_line": "c5924da547018d157c5b068a6dc6a2c1",
+   "customer": "ed263f8089c5d5a380049c7c70314eab",
+   "employee": "2cac0feb07d9e0fc48f041baa94f8dd0",
+   "track": "5f05dcf1dc36759faee4304fe5e27491",
+   "album": "671e849db3a5a62567801fbd03b9f130",
+   "artist": "83e80e26ca1976e64040d412fc3e2326",
+   "genre": "ab47b107f5667439c431928e3a440988",
+   "media_type": "1c6b5120469624ab332513cc1f979561",
+   "playlist": "1d089724c69d8e065621d8d82d73d6ed",
+   "playlist_track": "594b599569501a390058ad41072017cd"
+  },
+  "reply_tail": [
+   "ROWS: 59"
+  ]
+ },
+ "source": "https://github.com/lerocha/chinook-database (MIT); customer 60 (no invoices) added by setup",
+ "break": "none (build a report view); traps: a customer without invoices (LEFT JOIN includes it), counting invoice lines instead of invoices",
+ "skill": "aggregate with the right join and grain, create a view (not a table) with an exact column contract"
+}

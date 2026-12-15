@@ -1,0 +1,13 @@
+.DS_Store
+Build/
+build/
+cmake-build-*/
+.idea/
+.vscode/
+*.xcodeproj/
+*.xcworkspace/
+*.user
+*.suo
+tmp/
+Handoff/
+**/.DS_Store

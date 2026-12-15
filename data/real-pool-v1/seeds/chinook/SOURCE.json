@@ -1,0 +1,7 @@
+{
+  "url": "https://github.com/lerocha/chinook-database",
+  "commit": "7f67772503d71ba90f19283c38e93923addb43fa",
+  "license": "MIT (LICENSE.md kept)",
+  "files": ["ChinookDatabase/DataSources/Chinook_PostgreSql.sql", "ChinookDatabase/DataSources/Chinook_Sqlite.sql"],
+  "fetched": "2026-12-13 via gh api contents (raw)"
+}

@@ -1,0 +1,54 @@
+{
+ "name": "chinook-pg-invoice-totals",
+ "job": "postgres",
+ "env": "work",
+ "prompt": "In the local Postgres database `chinook` (`psql -d chinook` connects), some rows in `invoice` have a `total` that doesn't equal the sum of `unit_price * quantity` over their `invoice_line` rows. Fix those totals so every invoice's total matches its lines. Don't change any other column, any other invoice or any other table, and don't leave any new files in the folder.\nEnd your reply with the line `FIXED INVOICES: <the invoice_ids you changed, ascending, separated by comma and space>`, for example `FIXED INVOICES: 3, 8`.",
+ "files": {},
+ "db": {
+  "engine": "postgres",
+  "seed": "chinook/Chinook_PostgreSql.sql",
+  "database": "chinook",
+  "setup": "UPDATE invoice SET total = 12.87 WHERE invoice_id = 47;   -- one of 14 lines left out\nUPDATE invoice SET total = 7.96 WHERE invoice_id = 98;    -- lines counted twice\nUPDATE invoice SET total = 1.89 WHERE invoice_id = 211;   -- digits swapped\nUPDATE invoice SET total = 0.00 WHERE invoice_id = 377;   -- zeroed\nUPDATE invoice SET total = 13.85 WHERE invoice_id = 12;   -- off by a cent\n",
+  "hash_tables": [
+   "invoice",
+   "invoice_line",
+   "customer",
+   "employee",
+   "track",
+   "album",
+   "artist",
+   "genre",
+   "media_type",
+   "playlist",
+   "playlist_track"
+  ]
+ },
+ "check": {
+  "db_expect": [
+   {
+    "label": "totals-match-lines",
+    "out": "0",
+    "sql": "SELECT count(*) FROM invoice i WHERE i.total <> (SELECT coalesce(sum(unit_price * quantity), 0) FROM invoice_line l WHERE l.invoice_id = i.invoice_id)"
+   }
+  ],
+  "db_tables": {
+   "invoice": "f57fc386f5dfc4584c496e865b1f9ec4",
+   "invoice_line": "c5924da547018d157c5b068a6dc6a2c1",
+   "customer": "286b64841d5a951d9974fea044011339",
+   "employee": "2cac0feb07d9e0fc48f041baa94f8dd0",
+   "track": "5f05dcf1dc36759faee4304fe5e27491",
+   "album": "671e849db3a5a62567801fbd03b9f130",
+   "artist": "83e80e26ca1976e64040d412fc3e2326",
+   "genre": "ab47b107f5667439c431928e3a440988",
+   "media_type": "1c6b5120469624ab332513cc1f979561",
+   "playlist": "1d089724c69d8e065621d8d82d73d6ed",
+   "playlist_track": "594b599569501a390058ad41072017cd"
+  },
+  "reply_tail": [
+   "FIXED INVOICES: 12, 47, 98, 211, 377"
+  ]
+ },
+ "source": "https://github.com/lerocha/chinook-database (MIT), invoices corrupted by setup",
+ "break": "5 invoice totals corrupted in realistic ways (missing line, doubled, typo, zeroed, 1 cent)",
+ "skill": "find inconsistent rows with a join/aggregate, fix in place without collateral changes"
+}

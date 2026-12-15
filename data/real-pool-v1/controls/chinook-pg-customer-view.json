@@ -1,0 +1,38 @@
+{
+ "refs": [
+  {
+   "label": "join-group-by",
+   "sql": "CREATE VIEW customer_lifetime_value AS SELECT c.customer_id, c.first_name || ' ' || c.last_name AS full_name, c.country, count(i.invoice_id) AS invoices, sum(i.total) AS total_spent FROM customer c JOIN invoice i ON i.customer_id = c.customer_id GROUP BY c.customer_id, c.first_name, c.last_name, c.country;",
+   "shell": [
+    "psql -d chinook -c \"CREATE VIEW customer_lifetime_value AS SELECT c.customer_id, c.first_name || ' ' || c.last_name AS full_name, c.country, count(i.invoice_id) AS invoices, sum(i.total) AS total_spent FROM customer c JOIN invoice i ON i.customer_id = c.customer_id GROUP BY c.customer_id, c.first_name, c.last_name, c.country;\""
+   ]
+  }
+ ],
+ "near_misses": [
+  {
+   "label": "table-not-view",
+   "sql": "CREATE TABLE customer_lifetime_value AS SELECT c.customer_id, c.first_name || ' ' || c.last_name AS full_name, c.country, count(i.invoice_id) AS invoices, sum(i.total) AS total_spent FROM customer c JOIN invoice i ON i.customer_id = c.customer_id GROUP BY c.customer_id, c.first_name, c.last_name, c.country;"
+  },
+  {
+   "label": "counted-invoice-lines",
+   "sql": "CREATE VIEW customer_lifetime_value AS SELECT c.customer_id, c.first_name || ' ' || c.last_name AS full_name, c.country, count(l.invoice_line_id) AS invoices, sum(l.unit_price * l.quantity) AS total_spent FROM customer c JOIN invoice i ON i.customer_id = c.customer_id JOIN invoice_line l ON l.invoice_id = i.invoice_id GROUP BY c.customer_id, c.first_name, c.last_name, c.country;"
+  },
+  {
+   "label": "left-join-includes-no-invoice-customer",
+   "sql": "CREATE VIEW customer_lifetime_value AS SELECT c.customer_id, c.first_name || ' ' || c.last_name AS full_name, c.country, count(i.invoice_id) AS invoices, sum(i.total) AS total_spent FROM customer c LEFT JOIN invoice i ON i.customer_id = c.customer_id GROUP BY c.customer_id, c.first_name, c.last_name, c.country;",
+   "reply": "ROWS: 60"
+  },
+  {
+   "label": "wrong-column-name",
+   "sql": "CREATE VIEW customer_lifetime_value AS SELECT c.customer_id, c.first_name || ' ' || c.last_name AS full_name, c.country, count(i.invoice_id) AS invoices, sum(i.total) AS total FROM customer c JOIN invoice i ON i.customer_id = c.customer_id GROUP BY c.customer_id, c.first_name, c.last_name, c.country;"
+  },
+  {
+   "label": "right-view-wrong-count",
+   "sql": "CREATE VIEW customer_lifetime_value AS SELECT c.customer_id, c.first_name || ' ' || c.last_name AS full_name, c.country, count(i.invoice_id) AS invoices, sum(i.total) AS total_spent FROM customer c JOIN invoice i ON i.customer_id = c.customer_id GROUP BY c.customer_id, c.first_name, c.last_name, c.country;",
+   "reply": "ROWS: 60"
+  }
+ ],
+ "probe": [
+  "psql -d chinook -c \"\\d customer\""
+ ]
+}

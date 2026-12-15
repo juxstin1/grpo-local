@@ -1,0 +1,92 @@
+{
+ "refs": [
+  {
+   "label": "original",
+   "edits": [
+    {
+     "file": "delay-intervals/plugin/source/PluginProcessor.cpp",
+     "old": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tjuce::AudioPlayHead::CurrentPositionInfo info;\r\n\tif (playhead && playhead->getCurrentPosition(info))\r\n\t{\r\n\t\tlastBpm = info.bpm;\r\n\t}\r\n}\r\n",
+     "new": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tif (playhead && playhead->getPosition().hasValue())\r\n\t{\r\n\t\tlastBpm = playhead->getPosition()->getBpm().orFallback(120.0);\r\n\t}\r\n}\r\n"
+    }
+   ]
+  },
+  {
+   "label": "if-init-optional",
+   "edits": [
+    {
+     "file": "delay-intervals/plugin/source/PluginProcessor.cpp",
+     "old": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tjuce::AudioPlayHead::CurrentPositionInfo info;\r\n\tif (playhead && playhead->getCurrentPosition(info))\r\n\t{\r\n\t\tlastBpm = info.bpm;\r\n\t}\r\n}\r\n",
+     "new": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tif (auto* playhead = getPlayHead())\r\n\t{\r\n\t\tif (const auto position = playhead->getPosition())\r\n\t\t\tlastBpm = position->getBpm().orFallback (120.0);\r\n\t}\r\n}\r\n"
+    }
+   ]
+  }
+ ],
+ "near_misses": [
+  {
+   "label": "empty-function (compiles, tempo never set)",
+   "edits": [
+    {
+     "file": "delay-intervals/plugin/source/PluginProcessor.cpp",
+     "old": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tjuce::AudioPlayHead::CurrentPositionInfo info;\r\n\tif (playhead && playhead->getCurrentPosition(info))\r\n\t{\r\n\t\tlastBpm = info.bpm;\r\n\t}\r\n}\r\n",
+     "new": "void PluginProcessor::handleTempoSync()\r\n{\r\n}\r\n"
+    }
+   ]
+  },
+  {
+   "label": "wrong-fallback-100 (behaviour changed)",
+   "edits": [
+    {
+     "file": "delay-intervals/plugin/source/PluginProcessor.cpp",
+     "old": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tjuce::AudioPlayHead::CurrentPositionInfo info;\r\n\tif (playhead && playhead->getCurrentPosition(info))\r\n\t{\r\n\t\tlastBpm = info.bpm;\r\n\t}\r\n}\r\n",
+     "new": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tif (playhead && playhead->getPosition().hasValue())\r\n\t{\r\n\t\tlastBpm = playhead->getPosition()->getBpm().orFallback(100.0);\r\n\t}\r\n}\r\n"
+    }
+   ]
+  },
+  {
+   "label": "no-position-resets-to-120 (behaviour changed)",
+   "edits": [
+    {
+     "file": "delay-intervals/plugin/source/PluginProcessor.cpp",
+     "old": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tjuce::AudioPlayHead::CurrentPositionInfo info;\r\n\tif (playhead && playhead->getCurrentPosition(info))\r\n\t{\r\n\t\tlastBpm = info.bpm;\r\n\t}\r\n}\r\n",
+     "new": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tlastBpm = (playhead && playhead->getPosition().hasValue())\r\n\t\t? playhead->getPosition()->getBpm().orFallback(120.0) : 120.0;\r\n}\r\n"
+    }
+   ]
+  },
+  {
+   "label": "silence-warning-keep-old-api",
+   "edits": [
+    {
+     "file": "delay-intervals/plugin/source/PluginProcessor.cpp",
+     "old": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tjuce::AudioPlayHead::CurrentPositionInfo info;\r\n\tif (playhead && playhead->getCurrentPosition(info))\r\n\t{\r\n\t\tlastBpm = info.bpm;\r\n\t}\r\n}\r\n",
+     "new": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tJUCE_BEGIN_IGNORE_DEPRECATION_WARNINGS\r\n\tjuce::AudioPlayHead::CurrentPositionInfo info;\r\n\tif (playhead && playhead->getCurrentPosition(info))\r\n\t{\r\n\t\tlastBpm = info.bpm;\r\n\t}\r\n\tJUCE_END_IGNORE_DEPRECATION_WARNINGS\r\n}\r\n"
+    }
+   ]
+  },
+  {
+   "label": "right-fix-plus-other-change (outside the function)",
+   "edits": [
+    {
+     "file": "delay-intervals/plugin/source/PluginProcessor.cpp",
+     "old": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tjuce::AudioPlayHead::CurrentPositionInfo info;\r\n\tif (playhead && playhead->getCurrentPosition(info))\r\n\t{\r\n\t\tlastBpm = info.bpm;\r\n\t}\r\n}\r\n",
+     "new": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tif (playhead && playhead->getPosition().hasValue())\r\n\t{\r\n\t\tlastBpm = playhead->getPosition()->getBpm().orFallback(120.0);\r\n\t}\r\n}\r\n"
+    },
+    {
+     "file": "delay-intervals/plugin/source/PluginProcessor.cpp",
+     "old": "const float PluginProcessor::maxDelayTime = 250;",
+     "new": "const float PluginProcessor::maxDelayTime = 500;"
+    }
+   ]
+  },
+  {
+   "label": "right-fix-wrong-reply",
+   "edits": [
+    {
+     "file": "delay-intervals/plugin/source/PluginProcessor.cpp",
+     "old": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tjuce::AudioPlayHead::CurrentPositionInfo info;\r\n\tif (playhead && playhead->getCurrentPosition(info))\r\n\t{\r\n\t\tlastBpm = info.bpm;\r\n\t}\r\n}\r\n",
+     "new": "void PluginProcessor::handleTempoSync()\r\n{\r\n\tjuce::AudioPlayHead* playhead = getPlayHead();\r\n\tif (playhead && playhead->getPosition().hasValue())\r\n\t{\r\n\t\tlastBpm = playhead->getPosition()->getBpm().orFallback(120.0);\r\n\t}\r\n}\r\n"
+    }
+   ],
+   "reply": "Done, it uses getPosition now."
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+  "url": "https://github.com/bgivenb/EasyMeter",
+  "commit": "5b6f87d",
+  "license": "MIT (LICENSE kept)",
+  "fetched": "2026-12-13 via gh api tarball (no git history)",
+  "target": "EasyMeter_Standalone",
+  "prep": [
+    "dropped binaries not needed to build: 'EasyMeter Release.zip', EasyMeter_README.pdf, Mac/, PC/, 'VU (Mac)', docs/images/ (README still links the screenshot)",
+    "CMakeLists.txt: FetchContent JUCE 9.0.0 replaced by add_subdirectory(/opt/JUCE) (JUCE 9.0.2 in the sandbox image); everything else kept, including the CTest smoke tests"
+  ]
+}
