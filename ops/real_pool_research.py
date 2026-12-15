@@ -53,20 +53,20 @@ class ResearchSession:
             raise ValueError("Invalid research session or round")
         self._last_round = round_index
 
-    def execute(self, tool: str, args: dict, delegate, *, round_index: int) -> str:
+    def execute(self, tool: str, args: dict, delegate, *, round_index: int, call_id: str | None = None) -> str:
         self._advance(round_index)
         path = _read_path(tool, args)
         result = delegate(tool, args)
         if (path in self.required and isinstance(result, str) and
                 "Builtin tool error" not in result and "(exit code " not in result):
-            self._pending.append((round_index, path, result))
+            self._pending.append((round_index, call_id, path, result))
         return result
 
-    def observe(self, rendered_result: str, *, round_index: int):
+    def observe(self, rendered_result: str, *, round_index: int, call_id: str | None = None):
         """Call only for an actual tool result in a later round's rendered input."""
         self._advance(round_index)
-        for i, (issued, path, result) in enumerate(self._pending):
-            if issued < round_index and result == rendered_result:
+        for i, (issued, issued_id, path, result) in enumerate(self._pending):
+            if issued < round_index and issued_id == call_id and result == rendered_result:
                 self._seen.update((path, fact) for fact in self.required[path] if fact in result)
                 self._pending.pop(i)
                 break

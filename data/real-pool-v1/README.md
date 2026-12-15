@@ -65,13 +65,22 @@ All 12 passed controls and selftest on 2026-12-13. That result predates the Dece
 - Protected text files must match their original bytes. The cleanup task checks the exact remaining directories including empty parents. The held-out `jobs_checks.py` is unchanged.
 - The Python API task uses its six saved cases plus a fresh Chinook database with a randomized genre containing an apostrophe, track prefix, quantity multiplier and result limit. This checks behavior on unseen data. It cannot prove every SQL call uses bound parameters.
 
-### Research collection
+### Scripted episodes and research collection
 
-Create one `real_pool.ResearchSession(ws, task)` per attempt. Wrap actual tool dispatch with `session.execute(tool, args, delegate, round_index=i)`. The trusted delegate calls the existing tools and returns their displayed text. For each matching tool result actually present in a later round, call `session.observe(rendered_result, round_index=j)` with that exact text. Pass `research=session` to `grade` once. The runner must keep this object outside the workspace and discard it after the attempt.
+From the checkout root, run the file-only smoke test and the offline regression tests with these commands.
 
-The two research prompts specify which source lines to inspect and the supported direct reads. A correct reply alone fails. The check establishes that the source lines were available in a later round. How the model used them remains unknown. The probes in `controls` and `selftest` are scripted examples only. A model episode runner still needs to connect these callbacks.
+```powershell
+.venv\Scripts\python.exe -B ops\real_pool_episode.py --smoke
+.venv\Scripts\python.exe -B -m unittest discover -s tests -p "test_real_pool*.py"
+```
 
-Run the offline regression tests with `.venv\Scripts\python.exe -B -m unittest discover -s tests -p test_real_pool.py`. Docker responses in these tests are simulated.
+The smoke test uses the existing Bionic gym at `../grpo-local-wt-filetools/sandbox-gym` or `GRPO_GYM_DIR`. It requires two file reads and a later correct answer to pass, the same answer with no reads to fail, and a README repair via `replace_file` to pass. No model, endpoint or Docker engine is used. Unit tests use simulated gym and Docker responses.
+
+`ops.real_pool_episode.run_episode(name, respond, *, api_id="scripted", max_rounds=24, image_ids=None)` takes a training task name and a trusted round callback. The callback receives the Bionic request body and returns a native response with `text`, `calls` (each with `name` and JSON argument text in `args`) and `finish`. The runner uses the checkout's work contract, records prompt and task hashes, and removes tools in the last round. Invalid attempts have an `invalid` field and no pass verdict. The callback is independent of server startup and training admission. Model execution still requires separate authorization.
+
+Without image IDs, only file tools are available. Shell, cleanup, installed-source, JUCE and database episodes need a mapping from the required image tags above to local immutable `sha256:` image IDs. JUCE builds need the shell, work and repository grader images. The runner verifies those IDs before dispatch. Each attempt gets a temporary workspace. SQLite starts from a copied database. JUCE and PostgreSQL get a new volume copied from the task base. JUCE shell calls default to the repo folder. Grading happens before the attempt volume is released.
+
+The runner creates one `ResearchSession` per research attempt and wraps tool calls outside the workspace. A read counts only when the same call ID and exact returned text appear as a tool message in a later successful request. The grader consumes the session once. This establishes source availability. How the model used the source remains unknown. The `controls` and `selftest` probes remain scripted examples.
 
 ## Known traits
 

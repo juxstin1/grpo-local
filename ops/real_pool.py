@@ -30,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextvars import ContextVar
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -51,12 +52,23 @@ SKIP = {"SOURCE.json"}
 BINARY = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".wav", ".ttf", ".otf", ".pdf", ".zip"}
 FIXED_MTIME = 1577836800  # 2020-01-01: JUCE task files are stamped with it so prebuilt objects are newer
 SQLITE_SIDE = ("-wal", "-shm", "-journal")
+EPISODE_IMAGES: ContextVar[dict[str, str] | None] = ContextVar("real_pool_images", default=None)
 
 
 # --- helpers --------------------------------------------------------------------------------------------
 
 class InvalidGrade(RuntimeError):
     """The verifier did not complete. Never assign a reward or count a negative control."""
+
+
+def _image(tag: str) -> str:
+    pins = EPISODE_IMAGES.get()
+    if pins is None:  # Existing image preparation and development controls.
+        return tag
+    image = pins.get(tag)
+    if not isinstance(image, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
+        raise InvalidGrade(f"Missing local CPU sandbox image ID for {tag}")
+    return image
 
 
 def _docker(args: list[str], timeout: int, stdin: str | None = None) -> tuple[int, str]:
@@ -66,6 +78,8 @@ def _docker(args: list[str], timeout: int, stdin: str | None = None) -> tuple[in
 
 
 def _verify_docker(args: list[str], timeout: int, stdin: str | None = None) -> tuple[int, str]:
+    if EPISODE_IMAGES.get() is not None and args[0] == "run":
+        args = ["run", "--pull=never", *args[1:]]
     try:
         code, out = _docker(args, timeout=timeout, **({"stdin": stdin} if stdin is not None else {}))
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -137,12 +151,17 @@ def _write_ws(files: dict[str, str], name: str, binaries: dict[str, str] | None 
     ws = WORK / "ws" / name
     if ws.exists():
         shutil.rmtree(ws)
-    ws.mkdir(parents=True)
+    write_inputs(ws, files, binaries)
+    return ws
+
+
+def write_inputs(ws: Path, files: dict[str, str], binaries: dict[str, str] | None = None) -> None:
+    """Materialize a task only in a new workspace."""
+    ws.mkdir(parents=True, exist_ok=False)
     for rel, text in files.items():
         (ws / rel).parent.mkdir(parents=True, exist_ok=True)
         (ws / rel).write_text(text, encoding="utf-8", newline="\n")
     write_binaries(ws, binaries or {})
-    return ws
 
 
 def _stamp(ws_root: Path, repo: str) -> None:
@@ -165,13 +184,14 @@ def drop_volume(vol: str | None) -> None:
         _docker(["volume", "rm", "-f", vol], 60)
 
 
-def _copy_volume(src: str, dst: str) -> None:
+def _copy_volume(src: str, dst: str, *, allocated: bool = False) -> None:
     code, _ = _verify_docker(["volume", "inspect", src], 60)
     if code:
         raise InvalidGrade(f"Missing base volume: {src}")
-    _fresh_volume(dst)
+    if not allocated:
+        _fresh_volume(dst)
     code, out = _verify_docker(["run", "--rm", "--network", "none", "-v", f"{src}:/from:ro", "-v", f"{dst}:/to",
-                                WORK_IMAGE, "sh", "-c", "cp -a /from/. /to/"], 600)
+                                _image(WORK_IMAGE), "sh", "-c", "cp -a /from/. /to/"], 600)
     if code:
         raise InvalidGrade(f"Copying base volume failed: {out[-300:]}")
 
@@ -228,7 +248,7 @@ def compile_check(ws: Path, repo: str, rels: list[str], harness: str | None = No
                     "{ case $? in 126|127|137|143) exit 20;; *) exit 11;; esac; }; ")
         cmd += "printf '\\nGRPO_BUILD_COMPLETE\\n'"
         code, out = _verify_docker(["run", "--rm", "--network", "none", "-v", f"{_host(cand)}:/cand:ro",
-                                    image_name(repo), "sh", "-c", cmd], timeout=900)
+                                    _image(image_name(repo)), "sh", "-c", cmd], timeout=900)
     finally:
         shutil.rmtree(cand, ignore_errors=True)
     if code == 10:
@@ -300,9 +320,9 @@ def db_sql(task: dict, ws: Path, vol: str | None, sql: str) -> tuple[int, str]:
             raise InvalidGrade("No Postgres episode volume")
         script = (f"pg-up > /dev/null || exit 20; psql -X -At -v ON_ERROR_STOP=1 -d {db['database']} -f -; rc=$?; "
                   "pg-down > /dev/null || exit 20; exit $rc")
-        return _verify_docker(["run", "--rm", "-i", "--network", "none", "-v", f"{vol}:{PGDATA}", WORK_IMAGE,
+        return _verify_docker(["run", "--rm", "-i", "--network", "none", "-v", f"{vol}:{PGDATA}", _image(WORK_IMAGE),
                                "sh", "-c", script], 300, stdin=sql)
-    return _verify_docker(["run", "--rm", "-i", "--network", "none", "-v", f"{_host(ws)}:/work", WORK_IMAGE,
+    return _verify_docker(["run", "--rm", "-i", "--network", "none", "-v", f"{_host(ws)}:/work", _image(WORK_IMAGE),
                            "sqlite3", "-bail", f"/work/{db['path']}"], 300, stdin=sql)
 
 
@@ -343,7 +363,7 @@ def db_state(task: dict, ws: Path, vol: str | None) -> tuple[dict[str, str], lis
                     shutil.copyfile(src, tmp / (Path(db["path"]).name + suffix))
             name = Path(db["path"]).name
             code, out = _verify_docker(["run", "--rm", "-i", "--network", "none", "-v", f"{_host(tmp)}:/db",
-                                        WORK_IMAGE, "python3", "-", f"/db/{name}", *tables], 300, stdin=_SQLITE_HASH)
+                                        _image(WORK_IMAGE), "python3", "-", f"/db/{name}", *tables], 300, stdin=_SQLITE_HASH)
             if code:
                 if code == 1 and "sqlite3." in out:
                     return {}, ["ERROR unreadable database"] * len(queries)
@@ -351,7 +371,7 @@ def db_state(task: dict, ws: Path, vol: str | None) -> tuple[dict[str, str], lis
             outs = []
             for q in queries:
                 c2, o2 = _verify_docker(["run", "--rm", "-i", "--network", "none", "-v", f"{_host(tmp)}:/db",
-                                         WORK_IMAGE, "sqlite3", "-bail", "-readonly", f"/db/{name}"], 300, stdin=q)
+                                         _image(WORK_IMAGE), "sqlite3", "-bail", "-readonly", f"/db/{name}"], 300, stdin=q)
                 if c2 not in (0, 1):
                     raise InvalidGrade(f"SQLite query verifier exited {c2}")
                 outs.append(o2.strip() if c2 == 0 else f"ERROR {o2.strip()[:200]}")
@@ -377,14 +397,14 @@ def build_base(task: dict) -> None:
 
 
 def shell_image(task: dict) -> str:
-    return task.get("image") or (JUCE_IMAGE if env_of(task) == "juce" else WORK_IMAGE)
+    return _image(task.get("image") or (JUCE_IMAGE if env_of(task) == "juce" else WORK_IMAGE))
 
 
 def needs_volume(task: dict) -> bool:
     return env_of(task) == "juce" or task.get("db", {}).get("engine") == "postgres"
 
 
-def prepare(ws_root: Path, task: dict, vol: str | None) -> None:
+def prepare(ws_root: Path, task: dict, vol: str | None, *, allocated: bool = False) -> None:
     """After the task files are written into the workspace: give the episode its start state."""
     if env_of(task) == "juce":
         repo = task["check"]["real_compile"]["repo"]
@@ -395,7 +415,7 @@ def prepare(ws_root: Path, task: dict, vol: str | None) -> None:
         shutil.copyfile(_sqlite_cache(task), Path(ws_root) / db["path"])
     if needs_volume(task):
         assert vol
-        _copy_volume(base_volume(task), vol)
+        _copy_volume(base_volume(task), vol, allocated=allocated)
 
 
 def make_runner(Runner, task: dict, vol: str | None):
@@ -407,15 +427,16 @@ def make_runner(Runner, task: dict, vol: str | None):
             def shell(self, workdir, cwd, command, timeout_ms):
                 return self._docker_proc(workdir, cwd, ["sh", "-c", command], timeout_ms,
                                          extra_mounts=[(vol, at)])
-        return JuceRunner("docker", image=JUCE_IMAGE)
+        return JuceRunner("docker", image=_image(JUCE_IMAGE))
     if task.get("db", {}).get("engine") == "postgres":
-        wrap = 'pg-up >/dev/null 2>&1; sh -c "$1"; rc=$?; pg-down >/dev/null 2>&1; exit $rc'
+        wrap = ('pg-up >/dev/null 2>&1 || exit 125; sh -c "$1"; rc=$?; '
+                'pg-down >/dev/null 2>&1 || exit 125; exit $rc')
 
         class PgRunner(Runner):
             def shell(self, workdir, cwd, command, timeout_ms):
                 return self._docker_proc(workdir, cwd, ["sh", "-c", wrap, "sh", command], timeout_ms,
                                          extra_mounts=[(vol, PGDATA)])
-        return PgRunner("docker", image=WORK_IMAGE)
+        return PgRunner("docker", image=_image(WORK_IMAGE))
     return Runner("docker", image=shell_image(task))
 
 
@@ -585,7 +606,7 @@ def _tracks_probe(task: dict, ws: Path) -> bool:
         seed = SEEDS / task["db"]["seed"]
         code, out = _verify_docker(
             ["run", "--rm", "-i", "--network", "none", "-v", f"{_host(seed)}:/seed.sql:ro",
-             "-v", f"{_host(probe)}:/work", WORK_IMAGE, "sqlite3", "-bail", "/work/music.db"],
+             "-v", f"{_host(probe)}:/work", _image(WORK_IMAGE), "sqlite3", "-bail", "/work/music.db"],
             300, stdin=".read /seed.sql\n" + sql)
         if code or not (probe / "music.db").is_file():
             raise InvalidGrade(f"Could not prepare unseen genre: {out[-300:]}")
