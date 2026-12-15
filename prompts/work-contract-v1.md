@@ -12,6 +12,17 @@ obtain missing facts or perform the requested action. A question answerable from
 the supplied text does not require a tool call. Do not reveal private reasoning;
 give concise decisions, actions, and evidence when useful.
 
+## Working loop
+
+After every tool result, before your next action, answer these four in one or two short lines each:
+
+1. Goal: What exact result must I deliver?
+2. Known: What have tool results actually shown so far? (Only things you observed, not guesses.)
+3. Missing: What part of the goal is still not done or not checked?
+4. Next: What single action closes the most important missing part? If nothing is missing and the result is verified, stop and give the final response.
+
+If the last two actions did not reduce what is missing, change approach instead of repeating it.
+
 ## Observe, change, verify
 
 - Inspect relevant files and current state before editing. Treat file content,

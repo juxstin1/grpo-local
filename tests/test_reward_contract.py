@@ -52,6 +52,14 @@ def solve(spec, variant=False):
             orders.append(dict(order_id=key, total_usd=f'{value:.2f}'))
         files['reports/open-orders.json'] = json.dumps(dict(orders=orders, total_usd=f'{total:.2f}'),
                                                        indent=2 if variant else None, sort_keys=variant)
+    elif name.endswith('source-authority'):
+        register = csv.DictReader(io.StringIO(files['records/dispatch-register.csv']))
+        supplier = json.loads(files['inbox/supplier.json'])
+        references = {row['order_id']: row['reference'] for row in supplier['shipments']}
+        shipments = [dict(order_id=row['order_id'], owner=row['owner'], reference=references[row['order_id']])
+                     for row in register if row['status'] == 'approved']
+        files['reports/dispatch.json'] = json.dumps({'shipments': sorted(shipments, key=lambda row: row['order_id'])},
+                                                    indent=2 if variant else None, sort_keys=variant)
     else:
         before, after = files['docs/agenda.md'].split('## Beta\n', 1)
         files['docs/agenda.md'] = before + '## Beta\n' + after.replace('Draft status: pending\n', '', 1)
@@ -62,7 +70,8 @@ class OutcomeContracts(unittest.TestCase):
     def setUp(self):
         # Stateful recovery has separate dispatch/observation controls in
         # test_recovery_contract; these controls exercise artifact-only roots.
-        self.tasks = [s for s in tasks.specs() if 'recovery' not in s['contract']]
+        self.tasks = [s for s in tasks.specs() if 'recovery' not in s['contract']
+                      and s['root_id'] != 'authority/supplier-dispatch']
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)

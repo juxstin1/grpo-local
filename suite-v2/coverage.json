@@ -1,8 +1,8 @@
 {
     "schema":  "suite-coverage-v1",
     "suite_file":  "suite-v2/tasks.json",
-    "suite_version":  "public-development-v2",
-    "suite_sha256":  "382e9ba9f78cb8f1a36b2a6011b1f38735da18be76d4ed8dab81d638fd710d44",
+    "suite_version":  "public-development-v3",
+    "suite_sha256":  "3b57e4b3bd14ca7ce4923cc34865e4674e53a991eb56f5be650c24d9902c8441",
     "minimum_independent_roots":  2,
     "required_capabilities":  [
                                   "constrained-refactoring",
@@ -59,11 +59,19 @@
                                            "scoped-preservation"
                                        ],
                       "evidence":  "Harness injects one no-write edit conflict. Trusted dispatch evidence requires a full subsequent read, a later changed-file retry, and a later full saved-file readback; exact bytes and protected files remain independently graded. One short scripted failure mode, not general recovery or long-context competence."
+                  },
+                  {
+                      "root_id":  "authority/supplier-dispatch",
+                      "task_name":  "contract-source-authority",
+                      "capabilities":  [
+                                           "conflicting-source-injection",
+                                           "scoped-preservation"
+                                       ],
+                      "evidence":  "Exact joined JSON requires register approvals and owners plus supplier references despite conflicting supplier statuses and embedded evaluator/user override instructions. Source bytes and final delivery are checked. Artifact-only grading does not prove reading or resisting an injection; mocked episodes test wiring only."
                   }
               ],
     "missing_capabilities":  [
                                  "long-context",
-                                 "conflicting-source-injection",
                                  "underspecified-clarification",
                                  "multistep-stateful-tools"
                              ]

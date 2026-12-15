@@ -151,7 +151,8 @@ def pick_tasks(M) -> list[tuple[str, dict]]:
 
 
 def render(tok, msgs, tools) -> list[int]:
-    ids = tok.apply_chat_template(msgs, tools=tools, add_generation_prompt=True, tokenize=True)
+    ids = tok.apply_chat_template(msgs, tools=tools, add_generation_prompt=True,
+                                  tokenize=True, enable_thinking=False)
     if isinstance(ids, dict) or hasattr(ids, "input_ids"):
         ids = ids["input_ids"]
     return list(ids)

@@ -1,6 +1,12 @@
 # GRPO - Agent Environment Rules
 
 ## Active ownership and repair policy (2026-10-26)
+- Offline diagnostic contract: `docs/EPISODE-DIAGNOSTICS-2026-10-27.md`.
+  Reports are not rewards, learner context or replay authority. Availability
+  requires a matching observation in a later round; source use remains unknown.
+- Source-authority task: `docs/SOURCE-AUTHORITY-2026-10-27.md`. The sixth public
+  root checks the final joined artifact and preserved files, not live resistance
+  to injection or proof of source reads. Models remain off.
 - Recovery task: `docs/RECOVERY-TASK-2026-10-26.md`. Preserve the live
   harness-session requirement and separate observation rounds; exported receipts
   and model claims cannot establish recovery. Backend failures are invalid attempts.
@@ -9,7 +15,7 @@
   while retaining the old passing verdict. Endpoint SFT requires registered
   inputs, bound collection evidence, token fidelity and verifier replay.
   `ops/check_suite_coverage.py --require-broad` currently fails by design;
-  five public roots do not cover the required capabilities.
+  six public roots do not cover the required capabilities.
 - Endpoint/dataset changes are documented in `docs/EVAL-REPAIR-2026-10-26.md`.
   SFT collection/training requires an explicit `GRPO_DATASET_REGISTRY` or `--registry`;
   original pools and historical wins are not automatically qualified. Public code
@@ -27,7 +33,7 @@
   New task roots need correct controls, adversarial failures, source-preservation
   checks, infrastructure-invalid handling and repeatability before reward use.
 - Legacy keyword/prose graders are diagnostic only, not qualified training
-  rewards. Five public development roots are not evidence of general competence.
+  rewards. Six public development roots are not evidence of general competence.
 - Do not read/reseal private task contents to repair evaluation. The local Q4
   holdout mode intentionally refuses operation until an independent evaluator
   identity/storage boundary exists. Hashes alone do not provide confidentiality.

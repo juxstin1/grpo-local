@@ -58,8 +58,11 @@ class PipelineContractTests(unittest.TestCase):
         self.spec = next(s for s in Q.contract_tasks.specs()
                          if s['name'] == 'contract-scoped-section-edit')
         self.schemas = [{'type': 'function', 'function': {
-            'name': 'repair_scoped_section',
-            'parameters': {'type': 'object', 'properties': {}}}}]
+            'name': name,
+            'parameters': {'type': 'object', 'properties': {
+                'path': {'type': 'string'}, 'edits': {'type': 'array'}}}}}
+            for name in ('read_file_lines', 'read_file_chars', 'search_file_line',
+                         'list_dir', 'replace_file')]
         self.old_prompt = Mock(side_effect=AssertionError('Old AGENT prompt invoked'))
         self.native = SimpleNamespace(
             native_tools=lambda: self.schemas,
@@ -84,17 +87,25 @@ class PipelineContractTests(unittest.TestCase):
         )
 
     def repair(self, workspace, name, args, counters):
-        self.assertEqual(name, 'repair_scoped_section')
-        target = workspace.root / 'docs/agenda.md'
+        self.assertEqual(name, 'replace_file')
+        args = json.loads(args) if isinstance(args, str) else args
+        self.assertEqual(args['path'], 'docs/agenda.md')
+        target = workspace.root / args['path']
         before = target.read_bytes()
-        after = before.replace(b'## Beta\nDraft status: pending\n', b'## Beta\n', 1)
+        after = before
+        for edit in args['edits']:
+            old, new = edit['oldText'].encode(), edit['newText'].encode()
+            self.assertEqual(after.count(old), 1)
+            after = after.replace(old, new, 1)
         self.assertNotEqual(before, after)
         target.write_bytes(after)
-        return 'The Beta status line was removed; Alpha and the archive remain unchanged.'
+        return 'Applied 1 edit(s) to docs/agenda.md.'
 
     def run_episode(self, final='ANSWER: docs/agenda.md', stop_type='eos'):
+        edits = json.dumps([{'oldText': '## Beta\nDraft status: pending\n', 'newText': '## Beta\n'}])
         replies = [
-            '</think><tool_call><function=repair_scoped_section></function></tool_call>',
+            '</think><tool_call><function=replace_file><parameter=path>docs/agenda.md</parameter>'
+            '<parameter=edits>' + edits + '</parameter></function></tool_call>',
             '</think>' + final,
         ]
         tokenizer = SimpleNamespace(decode=lambda ids, **kwargs: replies[ids[0]])

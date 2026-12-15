@@ -68,17 +68,19 @@ class SuiteCoverageTests(unittest.TestCase):
         self.assertIn("no model performance", report["limitation"])
         self.assertEqual(self.run_cli("--require-broad")[0], 0)
 
-    def test_actual_five_roots_remain_development_only(self):
+    def test_actual_six_roots_remain_development_only(self):
         report = C.check_coverage(ROOT / "suite-v2/tasks.json", ROOT / "suite-v2/coverage.json")
-        self.assertEqual(report["roots"], 5)
-        self.assertEqual(report["independent_fixtures"], 5)
+        self.assertEqual(report["roots"], 6)
+        self.assertEqual(report["independent_fixtures"], 6)
         self.assertFalse(report["broad_coverage"])
         self.assertEqual(report["status"], "development-only")
         self.assertEqual(set(report["missing_capabilities"]), {
-            "long-context", "conflicting-source-injection",
+            "long-context",
             "underspecified-clarification", "multistep-stateful-tools"})
-        self.assertEqual(report["capabilities"]["scoped-preservation"]["independent_roots"], 5)
+        self.assertEqual(report["capabilities"]["scoped-preservation"]["independent_roots"], 6)
         self.assertEqual(report["capabilities"]["tool-error-recovery"]["independent_roots"], 1)
+        self.assertEqual(report["capabilities"]["conflicting-source-injection"]["independent_roots"], 1)
+        self.assertIn("conflicting-source-injection", report["below_minimum"])
 
     def test_partial_inventory_default_passes_strict_fails(self):
         for mapping in self.manifest["roots"]:

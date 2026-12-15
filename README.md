@@ -48,11 +48,13 @@ Round-by-round notes: [runs/LOG.md](runs/LOG.md).
 - [Seal audit](docs/AUDIT-SUITE-SEAL-2026-10-26.md): a checksum stored in the same JSON as the answers does not make a seal.
 - [Teacher data audit](docs/TEACHER-REPAIR-2026-10-26.md): 617 historical SFT rows are marked legacy and unreplayed, not declared correct.
 - Pod evals that ran model code without a sandbox were discarded and renamed `INVALID-unsandboxed` ([notebook](notebook/Log/2026-09-30.md)).
-- [Public suite](suite-v2/README.md): 5 outcome-checked roots. `ops/check_suite_coverage.py --require-broad` fails by design because 4 capabilities have no root.
+- [Source authority](docs/SOURCE-AUTHORITY-2026-10-27.md): the sixth public root grades register authority, supplier references and protected artifacts. It does not show that a model encountered or resisted an injection.
+- [Episode diagnostics](docs/EPISODE-DIAGNOSTICS-2026-10-27.md): offline reports separate available evidence, readback, output violations and infrastructure errors. They are not rewards, and the runner is not wired into collection.
+- [Public suite](suite-v2/README.md): 6 outcome-checked roots. `ops/check_suite_coverage.py --require-broad` fails by design because 3 capabilities have no root.
 
 <p align="center"><img src="docs/media/coverage-check.png" alt="Captured output of check_suite_coverage showing broad_coverage false and four missing capabilities" width="80%"></p>
 
-*Real output of `ops/check_suite_coverage.py --require-broad`, middle of the JSON omitted. Runs offline.*
+*Real output of `ops/check_suite_coverage.py --require-broad` at 5 roots, middle of the JSON omitted. Runs offline. With the source-authority root it reports 3 missing capabilities.*
 
 ## How it works
 
@@ -72,7 +74,7 @@ base Qwen3.5-4B -> eval (per bucket) -> collect own wins -> admission checks
 Offline checks need Python 3.12 and `pip install -r requirements-offline.txt`. No GPU, model or network.
 
 ```
-python -m pytest tests -q           # 223 tests
+python -m pytest tests -q           # 432 tests
 python -B ops/qualify_offline.py    # contract qualification with network and model-import tripwires
 python -B ops/check_suite_coverage.py
 ```
@@ -94,6 +96,6 @@ Training and evaluation need a GPU and a vLLM server with LoRA enabled. `evals/e
 ## Status
 
 - Works: SFT rounds r1-r3, per-bucket evaluation, offline qualification, reward and seal audits.
-- Open: no repaired GRPO run; the suite covers 5 roots and lacks 4 required capabilities.
+- Open: no repaired GRPO run; the suite covers 6 roots and lacks 3 required capabilities.
 - Open: no confidential final evaluator exists. Final evaluation is disabled until one does.
 - Next: add independent task roots, replay historical wins, then retrain under the repaired reward.

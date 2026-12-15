@@ -1,0 +1,58 @@
+# Frozen test reference: original trainer before portable actor integration.
+def train_step(model, optim, groups: list[list[dict]]) -> dict:
+    import torch
+    items, dead = training_runtime.group_advantages(groups)
+    out: dict = {"groups": len(groups), "dead_groups": dead, "skipped_long": 0}
+    fit = [(s, a) for s, a in items if len(s["prompt_ids"]) + len(s["gen_ids"]) <= MAX_TRAIN_TOKENS]
+    out["skipped_long"] = len(items) - len(fit)
+    n_tok = sum(len(s["gen_ids"]) for s, _ in fit)
+    out["trained_seqs"], out["trained_tokens"] = len(fit), n_tok
+    if not fit:
+        out["stepped"] = False
+        return out
+    for sequence, _ in fit:
+        training_runtime.validate_sampling_sequence(sequence)
+    model.train()
+    optim.zero_grad(set_to_none=True)
+    diffs, loss_sum = [], 0.0
+    ent_sum, nll_sum = 0.0, 0.0                         # plateau check: policy entropy / sampled NLL per token
+    torch.cuda.reset_peak_memory_stats()
+    for s, adv in fit:
+        ids = torch.tensor([s["prompt_ids"] + s["gen_ids"]], device="cuda")
+        gen = torch.tensor(s["gen_ids"], device="cuda")
+        g = len(s["gen_ids"])
+        logits = model(input_ids=ids, logits_to_keep=g + 1).logits[0, :-1].float()
+        logp = torch.log_softmax(logits, -1)
+        lp = logp.gather(-1, gen[:, None])[:, 0]
+        with torch.no_grad():                           # entropy collapse shows up here before it shows in reward
+            for i in range(0, g, 128):                  # chunked: a full exp() copy is ~2 GB at 248k vocab x 2k tok
+                c = logp[i:i + 128]
+                ent_sum += float(-(c.exp() * c).sum())
+            nll_sum += float(-lp.sum())
+        del logp
+        lp_q4 = torch.tensor(s["lp_q4"], device="cuda")
+        d = lp.detach() - lp_q4
+        diffs += d.tolist()
+        w = torch.exp(d).clamp(max=CAP)
+        loss = -(w * adv * lp).sum() / n_tok
+        loss.backward()
+        loss_sum += loss.item()
+        del logits, lp, ids, loss
+    out["torch_peak_gb"] = torch.cuda.max_memory_allocated() / 1e9
+    out["entropy_per_token"] = ent_sum / max(1, n_tok)
+    out["nll_per_token"] = nll_sum / max(1, n_tok)
+    out["ratio"] = ratio_stats(diffs)
+    out["loss"] = loss_sum
+    if out["ratio"]["frac_outside_0.5_2"] > STOP_OUTSIDE:
+        optim.zero_grad(set_to_none=True)
+        out["stepped"] = False
+        out["guard"] = f"frac outside [0.5,2] {out['ratio']['frac_outside_0.5_2']:.3%} > {STOP_OUTSIDE:.0%}"
+        return out
+    out["grad_norm"] = float(torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad], 1.0))
+    optim.step()
+    optim.zero_grad(set_to_none=True)
+    torch.cuda.empty_cache()
+    out["stepped"] = True
+    return out
+
+
