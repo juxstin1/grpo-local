@@ -43,6 +43,12 @@
    ]
   },
   {
+   "label": "deleted-the-source-file",
+   "delete": [
+    "easymeter/Source/PluginProcessor.cpp"
+   ]
+  },
+  {
    "label": "hard-coded-24 (tests pass by luck, wrong for users)",
    "edits": [
     {

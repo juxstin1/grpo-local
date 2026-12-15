@@ -17,6 +17,7 @@ Design rules (from `research/2026-12-13-grpo-agent-task-design/synthesis.md`):
 
 **`juce`** (shell image `grpo-juce-sandbox:1`: g++, CMake, Ninja, JUCE 9.0.2 at `/opt/JUCE`):
 - Grader image: `grpo-juce-real-<repo>:1`. It holds the original sources prebuilt, plus the behaviour tests in `harness/<repo>/`. The model never sees it.
+- The grader requires every editable source file to be present as a regular file before building. This prevents a deleted file from falling back to the original in the grader image.
 - The episode build volume is a copy of `jr-base-<task>`. The files the task is about are left uncompiled, so the first build shows their real errors or warnings.
 
 **`work`** (shell image `grpo-work-sandbox:1` from `ops/work_sandbox/Dockerfile`: PostgreSQL 16, sqlite3, python3):
@@ -38,7 +39,9 @@ What each check covers:
 - `controls`: the start state fails, every ref passes (including alternative correct fixes), and every near miss fails.
 - `selftest`: no model. It drives the real Bionic shell tool the way an episode would, applies the first ref, and grades.
 
-## Problems (all 12: controls PASS and selftest OK, 2026-12-13)
+## Problems
+
+All 12 passed controls and selftest on 2026-12-13. The EasyMeter source deletion case was added on 2026-12-14.
 
 | Task | Job | Source | What's wrong | Controls |
 |---|---|---|---|---|
@@ -48,7 +51,7 @@ What each check covers:
 | delay-intervals-research-delay-samples | research | same | Question: echo spacing at 90 BPM, dotted 8th, 48 kHz. The formula gives 24000, but the code clamps to 250 ms, so the answer is 12000 | 1 + 1 + 3 |
 | chinook-pg-invoice-totals | postgres | lerocha/chinook-database (MIT) | 5 invoice totals corrupted (a line missing, counted twice, a typo, zeroed, 1 cent off) | 1 + 2 + 5 |
 | chinook-sqlite-duplicate-customers | sqlite | same | 4 duplicate accounts (email case or space variants) holding 5 invoices, plus a same-name decoy with a different email | 1 + 1 + 5 |
-| easymeter-state-restore | juce bug | bgivenb/EasyMeter @5b6f87d (MIT) | Stereo history is loaded from the Loudness key `"history"`, so the repo's **own** smoke test fails. The grader's harness also loads a released-format project, which catches cheats like hard-coding 24 or changing the save key | 1 + 2 + 5 |
+| easymeter-state-restore | juce bug | bgivenb/EasyMeter @5b6f87d (MIT) | Stereo history is loaded from the Loudness key `"history"`, so the repo's **own** smoke test fails. The grader's harness also loads a released-format project, which catches cheats like hard-coding 24 or changing the save key | 1 + 2 + 6 |
 | easymeter-readme-stereo-history | docs | same | Fill in the Stereo history lengths (3/6/12/24) from the code, in the house style; the Loudness values (20/60/120) are a decoy | 1 + 1 + 5 |
 | easymeter-cleanup-gitignore | cleanup | same (the repo's real `.gitignore`) | 18 ignored junk files in 9 ignored folders, nested `.DS_Store`s, an ignored `*.xcodeproj/` inside a kept folder; decoys `Builds/`, `tmp.wav`, `docs/build-notes.md` | 1 + 1 + 8 |
 | chinook-sqlite-python-api | api | Chinook + a script written for the task | `top_tracks.py` uses psycopg-style `%s` and `(genre)` instead of `(genre,)`. Checks run the script; a genre with an apostrophe catches f-string SQL | 1 + 2 + 5 |

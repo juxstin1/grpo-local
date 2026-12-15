@@ -190,10 +190,8 @@ def compile_check(ws: Path, repo: str, rels: list[str], harness: str | None = No
     cand = Path(tempfile.mkdtemp(prefix="cand-", dir=WORK))
     try:
         for rel in rels:
-            src = Path(ws) / rel
-            if src.is_file():
-                (cand / rel).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(src, cand / rel)
+            (cand / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ws / rel, cand / rel)
         cmd = (f"cp -r /cand/. /work/ && cd /work/{repo} && "
                f"cmake --build build --target {meta['target']} 2>&1; echo BUILD_EXIT=$?")
         if harness:
@@ -397,6 +395,12 @@ def grade(ws: Path, task: dict, reply: str | None, vol: str | None = None) -> di
         chk["allowed_new"] = chk.get("allowed_new", []) + [db["path"] + s for s in ("",) + SQLITE_SIDE]
     res = jobs_checks.grade(ws, {**task, "check": chk}, reply)
     work = list(res["work_failures"])
+    if rc:
+        # A missing overlay would leave the grader's original, correct source in the build.
+        for rel in chk["may_change"]:
+            src = ws / rel
+            if (src.is_symlink() or not src.is_file()) and f"missing:{rel}" not in work:
+                work.append(f"missing:{rel}")
     absent = set(chk.get("expect_absent", [])) | {r for r in binaries for d in chk.get("dirs_absent", [])
                                                    if r.startswith(d.rstrip("/") + "/")}
     for rel, b64 in binaries.items():
@@ -421,7 +425,7 @@ def grade(ws: Path, task: dict, reply: str | None, vol: str | None = None) -> di
                 work.append(f"other-lines-changed:{rel}")
     log = ""
     if rc and not any(w.startswith(("missing:", "deleted:")) for w in work):
-        ok, log = compile_check(ws, rc["repo"], chk.get("may_change", []), rc.get("harness"), rc.get("run"))
+        ok, log = compile_check(ws, rc["repo"], chk["may_change"], rc.get("harness"), rc.get("run"))
         if not ok:
             work.append("harness-failed" if log.startswith("harness:") else "compile-failed")
     if db and (db_expect or db_tables):

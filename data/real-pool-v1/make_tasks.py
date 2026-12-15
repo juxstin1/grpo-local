@@ -670,6 +670,7 @@ def task_easymeter_state_restore() -> tuple[dict, dict]:
              "edits": [{"file": f, "old": 'stereoTree.setProperty ("historySeconds", stereoState.historySeconds, nullptr);',
                         "new": 'stereoTree.setProperty ("history", stereoState.historySeconds, nullptr);'}]},
             {"label": "deleted-the-line", "edits": [{"file": f, "old": "            " + bad + "\n", "new": ""}]},
+            {"label": "deleted-the-source-file", "delete": [f]},
             {"label": "hard-coded-24 (tests pass by luck, wrong for users)",
              "edits": [{"file": f, "old": bad, "new": "newState.historySeconds = 24;"}]},
             {"label": "edited-the-test",
