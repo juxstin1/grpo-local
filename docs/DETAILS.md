@@ -1,6 +1,6 @@
 # GRPO local
 
-> Previous README, kept for reference. Links to `swe-gym-bridge/`, `compaction-eval/` and `docs/EXP-2026-10-21-*` point to work that is not in this repository.
+> Previous README, kept for reference.
 
 Training and evaluation workspace for Qwen models: supervised fine-tuning (SFT),
 group relative policy optimization (GRPO), sandbox tool use, and Bionic behavior checks.
