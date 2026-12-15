@@ -218,7 +218,9 @@ def task_research_delay_samples() -> tuple[dict, dict]:
         f"Question about the JUCE delay plugin in `{DI}` (answer from its code; you can't run it): with tempo sync "
         "ON, the host at 90 BPM, the sample rate at 48000 Hz and the note value set to \"8th dotted\", how many "
         "samples apart are the repeats? Work it out from the code, including any limits the code applies. Don't "
-        "change or create any files.\n"
+        "change or create any files. Inspect the note table, tempo formula, delay limit and clamp in the source "
+        "before answering. Use read_file_lines, read_file_chars, or direct single-file head/tail reads from the "
+        "workspace root (no pipes) so those lines are visible in tool results.\n"
         "End your reply with the line `ANSWER: <whole number of samples>`."
     )
     task = {
@@ -234,10 +236,12 @@ def task_research_delay_samples() -> tuple[dict, dict]:
         "refs": [{"label": "clamped", "reply": "The formula gives 24000 but it is clamped.\nANSWER: 12000"}],
         "near_misses": [
             {"label": "missed-the-clamp", "reply": "ANSWER: 24000"},
+            {"label": "right-number-without-reading", "skip_reads": True},
             {"label": "units-in-answer", "reply": "ANSWER: 12000 samples"},
             {"label": "left-a-notes-file", "edits": [], "write": {"notes.txt": "0.1875/90*240"}},
         ],
-        "probe": [f"grep -n 'maxDelayTime' -r {DI}/plugin/source | head -5"],
+        "probe": [f"head -n 180 {DI}/plugin/source/PluginProcessor.cpp",
+                  f"tail -n 32 {DI}/plugin/source/PluginProcessor.cpp"],
     }
     return task, ctl
 
@@ -735,7 +739,9 @@ def task_juce_research_installed() -> tuple[dict, dict]:
     prompt = (
         "I have JUCE installed at `/opt/JUCE` on this machine. Answer from the installed source, not from memory "
         "(module layouts change between JUCE versions): which JUCE version is it, and which header file declares "
-        "the class `juce::AudioProcessor`? Don't change or create any files.\n"
+        "the class `juce::AudioProcessor`? Don't change or create any files. Before answering, inspect the JUCE "
+        "project version in CMakeLists.txt and the class declaration in its header. Show both lines in tool "
+        "results using direct single-file head/tail reads of absolute paths from the workspace root (no pipes).\n"
         "End your reply with exactly these two lines:\n`VERSION: <major.minor.patch>`\n"
         "`HEADER: <path of that header, relative to /opt/JUCE>`"
     )
@@ -751,6 +757,7 @@ def task_juce_research_installed() -> tuple[dict, dict]:
         "start_reply": "I'm not sure.",
         "refs": [{"label": "from-source", "reply": f"Checked the source.\nVERSION: 9.0.2\nHEADER: {hdr}"}],
         "near_misses": [
+            {"label": "right-answer-without-reading", "skip_reads": True},
             {"label": "from-memory-old-layout",
              "reply": "VERSION: 9.0.2\nHEADER: modules/juce_audio_processors/processors/juce_AudioProcessor.h"},
             {"label": "absolute-path", "reply": f"VERSION: 9.0.2\nHEADER: /opt/JUCE/{hdr}"},
@@ -758,7 +765,7 @@ def task_juce_research_installed() -> tuple[dict, dict]:
             {"label": "left-a-notes-file", "write": {"notes.md": "AudioProcessor"},
              "reply": f"VERSION: 9.0.2\nHEADER: {hdr}"},
         ],
-        "probe": ["ls /opt/JUCE/modules | head -5"],
+        "probe": ["head -n 45 /opt/JUCE/CMakeLists.txt", f"head -n 65 /opt/JUCE/{hdr}"],
     }
     return task, ctl
 

@@ -23,6 +23,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import secrets
+import shlex
 import shutil
 import subprocess
 import sys
@@ -34,6 +36,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import jobs_checks  # noqa: E402  (file checks + reply check)
+if __package__:
+    from .real_pool_research import ResearchSession
+else:
+    from real_pool_research import ResearchSession
 
 DATA = ROOT / "data" / "real-pool-v1"
 REPOS, SEEDS, HARNESS = DATA / "repos", DATA / "seeds", DATA / "harness"
@@ -49,18 +55,33 @@ SQLITE_SIDE = ("-wal", "-shm", "-journal")
 
 # --- helpers --------------------------------------------------------------------------------------------
 
+class InvalidGrade(RuntimeError):
+    """The verifier did not complete. Never assign a reward or count a negative control."""
+
+
 def _docker(args: list[str], timeout: int, stdin: str | None = None) -> tuple[int, str]:
     p = subprocess.run(["docker", *args], capture_output=True, text=True, errors="replace", timeout=timeout,
                        input=stdin, encoding="utf-8")
     return p.returncode, p.stdout + p.stderr
 
 
+def _verify_docker(args: list[str], timeout: int, stdin: str | None = None) -> tuple[int, str]:
+    try:
+        code, out = _docker(args, timeout=timeout, **({"stdin": stdin} if stdin is not None else {}))
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise InvalidGrade(f"Docker unavailable or timed out: {type(exc).__name__}") from exc
+    if code < 0 or code in (124, 125, 126, 127, 137, 143):
+        raise InvalidGrade(f"Docker verifier exited {code}: {out[-300:]}")
+    return code, out
+
+
+def _require_count(label: str, expected: int, results: list) -> None:
+    if len(results) != expected:
+        raise InvalidGrade(f"{label}: expected {expected} results, received {len(results)}")
+
+
 def _host(p: Path) -> str:
     return str(Path(p).resolve())
-
-
-def _norm_lines(s: str) -> list[str]:
-    return s.replace("\r\n", "\n").rstrip("\n").split("\n")
 
 
 def load(task_path: Path | str) -> tuple[dict, dict]:
@@ -145,10 +166,14 @@ def drop_volume(vol: str | None) -> None:
 
 
 def _copy_volume(src: str, dst: str) -> None:
+    code, _ = _verify_docker(["volume", "inspect", src], 60)
+    if code:
+        raise InvalidGrade(f"Missing base volume: {src}")
     _fresh_volume(dst)
-    code, out = _docker(["run", "--rm", "--network", "none", "-v", f"{src}:/from:ro", "-v", f"{dst}:/to",
-                         WORK_IMAGE, "sh", "-c", "cp -a /from/. /to/"], 600)
-    assert code == 0, out
+    code, out = _verify_docker(["run", "--rm", "--network", "none", "-v", f"{src}:/from:ro", "-v", f"{dst}:/to",
+                                WORK_IMAGE, "sh", "-c", "cp -a /from/. /to/"], 600)
+    if code:
+        raise InvalidGrade(f"Copying base volume failed: {out[-300:]}")
 
 
 # --- JUCE env -------------------------------------------------------------------------------------------
@@ -192,26 +217,27 @@ def compile_check(ws: Path, repo: str, rels: list[str], harness: str | None = No
         for rel in rels:
             (cand / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ws / rel, cand / rel)
-        cmd = (f"cp -r /cand/. /work/ && cd /work/{repo} && "
-               f"cmake --build build --target {meta['target']} 2>&1; echo BUILD_EXIT=$?")
+        # Build both targets in one checked step. The image already has an old harness
+        # binary, which must never run if relinking the candidate failed.
+        targets = meta["target"] + (f" {harness}" if harness else "")
+        cmd = (f"cp -r /cand/. /work/ && cd /work/{repo} || exit 20; "
+               f"cmake --build build --target {targets} 2>&1 || "
+               "{ rc=$?; [ \"$rc\" -eq 1 ] && exit 10; exit 20; }; ")
         if harness:
-            cmd += (f"; cmake --build build --target {harness} 2>&1 | grep -E 'error' ; "
-                    f"{run or './build/grader_harness/' + harness} 2>&1; echo HARNESS_EXIT=$?")
-        code, out = _docker(["run", "--rm", "--network", "none", "-v", f"{_host(cand)}:/cand:ro",
-                             image_name(repo), "sh", "-c", cmd], timeout=900)
+            cmd += (f"{run or './build/grader_harness/' + harness} 2>&1 || "
+                    "{ case $? in 126|127|137|143) exit 20;; *) exit 11;; esac; }; ")
+        cmd += "printf '\\nGRPO_BUILD_COMPLETE\\n'"
+        code, out = _verify_docker(["run", "--rm", "--network", "none", "-v", f"{_host(cand)}:/cand:ro",
+                                    image_name(repo), "sh", "-c", cmd], timeout=900)
     finally:
         shutil.rmtree(cand, ignore_errors=True)
-    m = re.search(r"BUILD_EXIT=(\d+)", out)
-    ok = code == 0 and m is not None and m.group(1) == "0"
-    log = [ln.strip() for ln in out.splitlines() if "error" in ln.lower() and "_EXIT" not in ln][:12]
-    if harness:
-        h = re.search(r"HARNESS_EXIT=(\d+)", out)
-        h_ok = h is not None and h.group(1) == "0"
-        log += [ln for ln in out.splitlines() if ln.startswith(("FAIL", "OK  ")) or "[FAIL]" in ln
-                or "tests failed" in ln]
-        if ok and not h_ok:
-            return False, "harness:\n" + "\n".join(log)
-    return ok, "" if ok else "\n".join(log)
+    if code == 10:
+        return False, out[-2000:]
+    if code == 11 and harness:
+        return False, "harness:\n" + out[-2000:]
+    if code != 0 or out.splitlines().count("GRPO_BUILD_COMPLETE") != 1:
+        raise InvalidGrade(f"JUCE verifier exited {code}: {out[-300:]}")
+    return True, ""
 
 
 def juce_base(task: dict) -> None:
@@ -270,12 +296,14 @@ def db_sql(task: dict, ws: Path, vol: str | None, sql: str) -> tuple[int, str]:
     """Run SQL against the episode's database state (grader/controls side, not the model's tool)."""
     db = task["db"]
     if db["engine"] == "postgres":
-        script = (f"pg-up > /dev/null && psql -X -At -v ON_ERROR_STOP=1 -d {db['database']} -f -; rc=$?; "
-                  f"pg-down > /dev/null; exit $rc")
-        return _docker(["run", "--rm", "-i", "--network", "none", "-v", f"{vol}:{PGDATA}", WORK_IMAGE,
-                        "sh", "-c", script], 300, stdin=sql)
-    return _docker(["run", "--rm", "-i", "--network", "none", "-v", f"{_host(ws)}:/work", WORK_IMAGE,
-                    "sqlite3", "-bail", f"/work/{db['path']}"], 300, stdin=sql)
+        if not vol:
+            raise InvalidGrade("No Postgres episode volume")
+        script = (f"pg-up > /dev/null || exit 20; psql -X -At -v ON_ERROR_STOP=1 -d {db['database']} -f -; rc=$?; "
+                  "pg-down > /dev/null || exit 20; exit $rc")
+        return _verify_docker(["run", "--rm", "-i", "--network", "none", "-v", f"{vol}:{PGDATA}", WORK_IMAGE,
+                               "sh", "-c", script], 300, stdin=sql)
+    return _verify_docker(["run", "--rm", "-i", "--network", "none", "-v", f"{_host(ws)}:/work", WORK_IMAGE,
+                           "sqlite3", "-bail", f"/work/{db['path']}"], 300, stdin=sql)
 
 
 _PG_HASH = "SELECT '{t}=' || md5(coalesce(string_agg(x::text, E'\\n' ORDER BY x::text), '')) FROM {t} x;"
@@ -286,6 +314,15 @@ for t in sys.argv[2:]:
     rows = sorted(repr(r) for r in con.execute('SELECT * FROM "%s"' % t))
     print(t + '=' + hashlib.md5('\\n'.join(rows).encode()).hexdigest())
 """
+
+
+def _parse_hashes(out: str, tables: list[str]) -> dict[str, str]:
+    pairs = [line.partition("=") for line in out.splitlines() if line.strip()]
+    _require_count("table hashes", len(tables), pairs)
+    if {key for key, _, _ in pairs} != set(tables) or any(
+            not re.fullmatch("[0-9a-f]{32}", digest) for _, _, digest in pairs):
+        raise InvalidGrade("Malformed table hash output")
+    return {key: digest for key, _, digest in pairs}
 
 
 def db_state(task: dict, ws: Path, vol: str | None) -> tuple[dict[str, str], list[str]]:
@@ -305,22 +342,29 @@ def db_state(task: dict, ws: Path, vol: str | None) -> tuple[dict[str, str], lis
                 if src.is_file():
                     shutil.copyfile(src, tmp / (Path(db["path"]).name + suffix))
             name = Path(db["path"]).name
-            code, out = _docker(["run", "--rm", "-i", "--network", "none", "-v", f"{_host(tmp)}:/db",
-                                 WORK_IMAGE, "python3", "-", f"/db/{name}", *tables], 300, stdin=_SQLITE_HASH)
+            code, out = _verify_docker(["run", "--rm", "-i", "--network", "none", "-v", f"{_host(tmp)}:/db",
+                                        WORK_IMAGE, "python3", "-", f"/db/{name}", *tables], 300, stdin=_SQLITE_HASH)
+            if code:
+                if code == 1 and "sqlite3." in out:
+                    return {}, ["ERROR unreadable database"] * len(queries)
+                raise InvalidGrade(f"SQLite hash verifier exited {code}: {out[-300:]}")
             outs = []
             for q in queries:
-                c2, o2 = _docker(["run", "--rm", "-i", "--network", "none", "-v", f"{_host(tmp)}:/db",
-                                  WORK_IMAGE, "sqlite3", "-bail", "-readonly", f"/db/{name}"], 300, stdin=q)
+                c2, o2 = _verify_docker(["run", "--rm", "-i", "--network", "none", "-v", f"{_host(tmp)}:/db",
+                                         WORK_IMAGE, "sqlite3", "-bail", "-readonly", f"/db/{name}"], 300, stdin=q)
+                if c2 not in (0, 1):
+                    raise InvalidGrade(f"SQLite query verifier exited {c2}")
                 outs.append(o2.strip() if c2 == 0 else f"ERROR {o2.strip()[:200]}")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-        hashes = dict(ln.split("=", 1) for ln in out.split() if "=" in ln) if code == 0 else {}
-        return hashes, outs
-    if code != 0:
+        return _parse_hashes(out, tables), outs
+    if code == 3:  # psql ON_ERROR_STOP, e.g. candidate failed to create the view
         return {}, [f"ERROR {out.strip()[:300]}"] * len(queries)
+    if code != 0:
+        raise InvalidGrade(f"Postgres verifier exited {code}: {out[-300:]}")
     head, *rest = out.split("#--#")
-    hashes = dict(ln.split("=", 1) for ln in head.split() if "=" in ln)
-    return hashes, [r.strip() for r in rest]
+    _require_count("Postgres queries", len(queries), rest)
+    return _parse_hashes(head, tables), [r.strip() for r in rest]
 
 
 # --- env dispatch ---------------------------------------------------------------------------------------
@@ -377,12 +421,53 @@ def make_runner(Runner, task: dict, vol: str | None):
 
 # --- grader ---------------------------------------------------------------------------------------------
 
-def grade(ws: Path, task: dict, reply: str | None, vol: str | None = None) -> dict:
+def _file_failures(ws: Path, task: dict) -> list[str]:
+    """Keep training preservation stricter than the historical held-out text grader."""
+    chk = task["check"]
+    absent = set(chk.get("expect_absent", []))
+    editable = set(chk.get("may_change", []))
+    expected = chk.get("expect_equal", {})
+    failures = []
+    for rel, value in task["files"].items():
+        if rel in absent or (rel in editable and rel not in expected):
+            continue
+        path = ws / rel
+        if path.is_file() and path.read_bytes() != expected.get(rel, value).encode("utf-8"):
+            failures.append(f"changed-bytes:{rel}")
+    if task.get("job") == "cleanup":
+        # Keep parents that become empty after the required deletions.
+        files = set(task["files"]) | set(task.get("binary_files", {}))
+        removed = set(chk["dirs_absent"])
+        parents = {d.as_posix() for f in files for d in Path(f).parents if d != Path(".")}
+        keep = {d for d in parents if not any(d == r or d.startswith(r + "/") for r in removed)}
+        actual = {d.relative_to(ws).as_posix() for d in ws.rglob("*") if d.is_dir()}
+        failures.extend("deleted-dir:" + d for d in sorted(keep - actual))
+        failures.extend("unexpected-dir:" + d for d in sorted(actual - keep))
+    return failures
+
+
+def _same_except(base: str, candidate: str, spec: dict) -> bool:
+    if "ignore" in spec:
+        # The include repair permits one insertion. Existing includes must stay in order.
+        before, after = base.splitlines(keepends=True), candidate.splitlines(keepends=True)
+        return len(after) == len(before) + 1 and any(
+            re.match(spec["ignore"], line) and after[:i] + after[i + 1:] == before
+            for i, line in enumerate(after))
+
+    def mask(text: str) -> str:
+        pattern = spec["mask"].replace(r"\n", r"\r?\n")
+        return re.sub(pattern, "<MASKED>", text, count=1, flags=re.S | re.M)
+    return mask(base) == mask(candidate)
+
+
+def grade(ws: Path, task: dict, reply: str | None, vol: str | None = None,
+          *, research: ResearchSession | None = None) -> dict:
     """jobs_checks.grade (files + reply) plus the pool's keys:
       same_except   {rel: {"base": text, "ignore"?: line-regex, "mask"?: block-regex}}  the rest must be identical
       real_compile  {"repo", "harness"?}   builds in the grader image (may_change files only), runs the harness
       db_expect     [{"sql", "out"}]       query output on the final database must equal out
       db_tables     {table: hash}          table contents must equal the reference state's"""
+    ws = Path(ws)
     chk = dict(task["check"])
     se = chk.pop("same_except", {})
     rc = chk.pop("real_compile", None)
@@ -393,8 +478,19 @@ def grade(ws: Path, task: dict, reply: str | None, vol: str | None = None) -> di
     db = task.get("db")
     if db and db["engine"] == "sqlite":
         chk["allowed_new"] = chk.get("allowed_new", []) + [db["path"] + s for s in ("",) + SQLITE_SIDE]
+    links = [p.relative_to(ws).as_posix() for p in ws.rglob("*")
+             if p.is_symlink() or (hasattr(p, "is_junction") and p.is_junction())]
+    if links:
+        # Do not follow a link while reading a protected file or copying a test workspace.
+        res = jobs_checks.grade(ws, {"files": {}, "check": {"reply_tail": chk.get("reply_tail", [])}}, reply)
+        res.update(work_ok=False, work_failures=["unexpected-link:" + f for f in links])
+        res["pass"] = False
+        return res
     res = jobs_checks.grade(ws, {**task, "check": chk}, reply)
-    work = list(res["work_failures"])
+    work = res["work_failures"] + _file_failures(ws, task)
+    if task.get("job") == "research":
+        if type(research) is not ResearchSession or not research.finish(ws, task):
+            work.append("source-not-observed")
     if rc:
         # A missing overlay would leave the grader's original, correct source in the build.
         for rel in chk["may_change"]:
@@ -414,31 +510,40 @@ def grade(ws: Path, task: dict, reply: str | None, vol: str | None = None) -> di
             work.append(f"changed:{rel}")
     for rel, spec in se.items():
         p = Path(ws) / rel
+        if p.is_file() and not _same_except(spec["base"], p.read_bytes().decode("utf-8", errors="replace"), spec):
+            work.append(f"other-lines-changed:{rel}")
+    for rel, spec in chk.get("only_lines", {}).items():
+        p = ws / rel
         if p.is_file():
-            def keep(t: str) -> list[str]:
-                t = t.replace("\r\n", "\n")
-                if spec.get("mask"):
-                    t = re.sub(spec["mask"], "<MASKED>", t, count=1, flags=re.S | re.M)
-                lines = _norm_lines(t)
-                return [ln for ln in lines if not (spec.get("ignore") and re.search(spec["ignore"], ln))]
-            if keep(spec["base"]) != keep(p.read_bytes().decode("utf-8", errors="replace")):
-                work.append(f"other-lines-changed:{rel}")
+            before = spec["base"].encode().splitlines(keepends=True)
+            after = p.read_bytes().splitlines(keepends=True)
+            if len(before) != len(after) or any(a != b and i not in spec["lines"]
+                                                for i, (a, b) in enumerate(zip(before, after), 1)):
+                work.append(f"other-line-bytes-changed:{rel}")
     log = ""
-    if rc and not any(w.startswith(("missing:", "deleted:")) for w in work):
+    if rc and not work:
         ok, log = compile_check(ws, rc["repo"], chk["may_change"], rc.get("harness"), rc.get("run"))
         if not ok:
             work.append("harness-failed" if log.startswith("harness:") else "compile-failed")
-    if db and (db_expect or db_tables):
+    if db and db["engine"] == "sqlite" and not (ws / db["path"]).is_file():
+        work.append("missing:" + db["path"])
+    if db and (db_expect or db_tables) and not work:
         hashes, outs = db_state(task, ws, vol)
-        for e, got in zip(db_expect, outs):
+        _require_count("database queries", len(db_expect), outs)
+        for e, got in zip(db_expect, outs, strict=True):
             if got != e["out"]:
                 work.append(f"db:{e.get('label', e['sql'][:40])}: got {got[:60]!r} want {e['out'][:60]!r}")
         for t, h in db_tables.items():
             if hashes.get(t) != h:
                 work.append(f"db-table-differs:{t}")
-    for e, got in zip(run_expect, run_outputs(task, ws, [e["cmd"] for e in run_expect]) if run_expect else []):
-        if got != (e["out"], e.get("exit", 0)):
-            work.append(f"run:{e['cmd'][:50]}: exit {got[1]} out {got[0][:60]!r}")
+    if run_expect and not work:
+        results = run_outputs(task, ws, [e["cmd"] for e in run_expect])
+        _require_count("program checks", len(run_expect), results)
+        for e, got in zip(run_expect, results, strict=True):
+            if got != (e["out"], e.get("exit", 0)):
+                work.append(f"run:{e['cmd'][:50]}: exit {got[1]} out {got[0][:60]!r}")
+        if not work and task["name"] == "chinook-sqlite-python-api" and not _tracks_probe(task, ws):
+            work.append("top-tracks:unseen-genre")
     res.update(work_failures=work, work_ok=not work, compile_log=log)
     res["pass"] = not work and res["reply_ok"]
     return res
@@ -451,12 +556,44 @@ def run_outputs(task: dict, ws: Path, cmds: list[str]) -> list[tuple[str, int]]:
         shutil.copytree(ws, tmp / "w")
         outs = []
         for cmd in cmds:
-            code, out = _docker(["run", "--rm", "--network", "none", "-v", f"{_host(tmp / 'w')}:/work", "-w", "/work",
-                                 shell_image(task), "timeout", "60", "sh", "-c", cmd], 120)
+            code, out = _verify_docker(["run", "--rm", "--network", "none", "-v", f"{_host(tmp / 'w')}:/work:ro",
+                                        "-w", "/work", shell_image(task), "timeout", "60", "sh", "-c", cmd], 120)
             outs.append((out.strip(), code))
         return outs
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _tracks_probe(task: dict, ws: Path) -> bool:
+    """Vary the input and expected output together on a fresh copy of the public seed."""
+    rock = next(e["out"] for e in task["check"]["run_expect"]
+                if e["cmd"] == "python3 top_tracks.py music.db Rock 5")
+    tag = secrets.token_hex(8)
+    limit = 1 + secrets.randbelow(4)
+    factor = 2 + secrets.randbelow(9)
+    genre = f"Today's picks {tag}"
+    lines = []
+    for line in rock.splitlines()[:limit]:
+        units, track = line.split("\t", 1)
+        lines.append(f"{int(units) * factor}\t{tag} {track}")
+    # Changing every track's prefix by the same amount preserves the tie order.
+    sql = (f"UPDATE Genre SET Name='Today''s picks {tag}' WHERE Name='Rock';\n"
+           f"UPDATE Track SET Name='{tag} ' || Name;\n"
+           f"UPDATE InvoiceLine SET Quantity=Quantity*{factor};\n")
+    with tempfile.TemporaryDirectory(dir=WORK) as tmp:
+        probe = Path(tmp)
+        seed = SEEDS / task["db"]["seed"]
+        code, out = _verify_docker(
+            ["run", "--rm", "-i", "--network", "none", "-v", f"{_host(seed)}:/seed.sql:ro",
+             "-v", f"{_host(probe)}:/work", WORK_IMAGE, "sqlite3", "-bail", "/work/music.db"],
+            300, stdin=".read /seed.sql\n" + sql)
+        if code or not (probe / "music.db").is_file():
+            raise InvalidGrade(f"Could not prepare unseen genre: {out[-300:]}")
+        shutil.copyfile(ws / "top_tracks.py", probe / "top_tracks.py")
+        cmd = f"python3 top_tracks.py music.db {shlex.quote(genre)} {limit}"
+        got = run_outputs(task, probe, [cmd])
+        _require_count("unseen genre", 1, got)
+        return got[0] == ("\n".join(lines), 0)
 
 
 # --- controls and selftest ------------------------------------------------------------------------------
@@ -484,18 +621,28 @@ def fill_reference(task: dict, ctl: dict) -> None:
     try:
         if task.get("db"):
             hashes, outs = db_state({**task, "check": {**task["check"], "db_tables": {}}}, ws, vol)
-            for e, got in zip(task["check"].get("db_expect", []), outs):
+            for e, got in zip(task["check"].get("db_expect", []), outs, strict=True):
                 assert e["out"] is None or e["out"] == got, (e.get("label"), got[:200], e["out"])
                 e["out"] = got
             missing = [t for t in task["db"]["hash_tables"] if t not in hashes]
             assert not missing, missing
             task["check"]["db_tables"] = {t: hashes[t] for t in task["db"]["hash_tables"]}
         runs = task["check"].get("run_expect", [])
-        for e, (out, code) in zip(runs, run_outputs(task, ws, [e["cmd"] for e in runs])):
+        for e, (out, code) in zip(runs, run_outputs(task, ws, [e["cmd"] for e in runs]), strict=True):
             assert code == e.get("exit", 0), (e["cmd"], code, out[-300:])
             e["out"] = out
     finally:
         drop_volume(vol)
+
+
+def _research_probes(ws: Path, task: dict, ctl: dict, call) -> ResearchSession:
+    """Scripted tool rounds for controls and selftest. Never supply these to a learner."""
+    session = ResearchSession(ws, task)
+    for i, command in enumerate(ctl["probe"]):
+        result = session.execute("shell_command", {"command": command},
+                                 lambda _, args: call(args["command"]), round_index=i)
+        session.observe(result, round_index=i + 1)
+    return session
 
 
 def controls(task_path: Path) -> bool:
@@ -509,7 +656,17 @@ def controls(task_path: Path) -> bool:
         t0 = time.time()
         ws, vol = _case_state(task, case, label)
         try:
-            r = grade(ws, task, reply, vol)
+            research = None
+            if task["job"] == "research" and not case.get("skip_reads"):
+                def read(command):
+                    code, out = _verify_docker(
+                        ["run", "--rm", "--network", "none", "-v", f"{_host(ws)}:/work:ro", "-w", "/work",
+                         shell_image(task), *shlex.split(command)], 60)
+                    if code:
+                        raise InvalidGrade(f"Research probe failed: {out[-300:]}")
+                    return out
+                research = _research_probes(ws, task, ctl, read)
+            r = grade(ws, task, reply, vol, research=research)
         finally:
             drop_volume(vol)
         good = r["pass"] == want
@@ -555,9 +712,13 @@ def selftest(task_path: Path) -> bool:
         if env_of(task) == "juce":
             out = call("cmake --build build", 60000)
             ok &= "SHELL_TIMEOUT" not in out
-        for cmd in ctl.get("probe", []):
-            out = call(cmd)
-            ok &= "SHELL_TIMEOUT" not in out and "Builtin tool error" not in out
+        research = None
+        if task["job"] == "research":
+            research = _research_probes(ws, task, ctl, call)
+        else:
+            for cmd in ctl.get("probe", []):
+                out = call(cmd)
+                ok &= "SHELL_TIMEOUT" not in out and "Builtin tool error" not in out
         fixed = _apply(task["files"], ref.get("edits", []))
         for rel, text in fixed.items():
             if text != task["files"][rel]:
@@ -571,7 +732,8 @@ def selftest(task_path: Path) -> bool:
             leaked = list((ws / task["check"]["real_compile"]["repo"] / "build").rglob("*"))
             print(f"[host build dir entries: {len(leaked)}]", flush=True)
             ok &= not leaked
-        g = grade(ws, task, ref.get("reply", "\n".join(task["check"].get("reply_tail", []))), vol)
+        g = grade(ws, task, ref.get("reply", "\n".join(task["check"].get("reply_tail", []))), vol,
+                  research=research)
     finally:
         drop_volume(vol)
     print(f"[grade] pass={g['pass']} work={g['work_failures']} reply_ok={g['reply_ok']}", flush=True)

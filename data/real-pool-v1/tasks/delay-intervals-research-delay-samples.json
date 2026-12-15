@@ -2,7 +2,7 @@
  "name": "delay-intervals-research-delay-samples",
  "job": "research",
  "env": "work",
- "prompt": "Question about the JUCE delay plugin in `delay-intervals` (answer from its code; you can't run it): with tempo sync ON, the host at 90 BPM, the sample rate at 48000 Hz and the note value set to \"8th dotted\", how many samples apart are the repeats? Work it out from the code, including any limits the code applies. Don't change or create any files.\nEnd your reply with the line `ANSWER: <whole number of samples>`.",
+ "prompt": "Question about the JUCE delay plugin in `delay-intervals` (answer from its code; you can't run it): with tempo sync ON, the host at 90 BPM, the sample rate at 48000 Hz and the note value set to \"8th dotted\", how many samples apart are the repeats? Work it out from the code, including any limits the code applies. Don't change or create any files. Inspect the note table, tempo formula, delay limit and clamp in the source before answering. Use read_file_lines, read_file_chars, or direct single-file head/tail reads from the workspace root (no pipes) so those lines are visible in tool results.\nEnd your reply with the line `ANSWER: <whole number of samples>`.",
  "files": {
   "delay-intervals/.gitignore": "build/\nlib/\n.DS_Store\ncmd.txt\n*.sh\n.vscode\ntodo.txt",
   "delay-intervals/CMakeLists.txt": "cmake_minimum_required(VERSION 3.22)\nproject(Delay-Intervals)\nset(CMAKE_CXX_STANDARD 20)\n\n# JUCE (9.0.2) is installed at /opt/JUCE on this machine.\nadd_subdirectory(/opt/JUCE ${CMAKE_BINARY_DIR}/JUCE)\n\nif (MSVC)\n    add_compile_options(/Wall)\nelse()\n    add_compile_options(-Wall -Wextra -Wpedantic)\nendif()\n\nadd_subdirectory(plugin)\n",

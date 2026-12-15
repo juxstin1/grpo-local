@@ -8,6 +8,10 @@
  ],
  "near_misses": [
   {
+   "label": "right-answer-without-reading",
+   "skip_reads": true
+  },
+  {
    "label": "from-memory-old-layout",
    "reply": "VERSION: 9.0.2\nHEADER: modules/juce_audio_processors/processors/juce_AudioProcessor.h"
   },
@@ -28,6 +32,7 @@
   }
  ],
  "probe": [
-  "ls /opt/JUCE/modules | head -5"
+  "head -n 45 /opt/JUCE/CMakeLists.txt",
+  "head -n 65 /opt/JUCE/modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h"
  ]
 }
